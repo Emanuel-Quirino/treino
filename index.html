@@ -2211,12 +2211,33 @@
     let restRemaining = 0;
     let charts = {};
 
+    function mergeDeepState(base, override) {
+      const out = JSON.parse(JSON.stringify(base));
+      if (!override || typeof override !== "object") return out;
+      Object.keys(override).forEach(k => {
+        const val = override[k];
+        if (val === undefined || val === null) return;
+        if (Array.isArray(val)) {
+          if (val.length > 0 || !Array.isArray(out[k])) out[k] = val;
+        } else if (typeof val === "object" && out[k] && typeof out[k] === "object") {
+          out[k] = Object.assign({}, out[k], val);
+        } else {
+          out[k] = val;
+        }
+      });
+      return out;
+    }
+
     function loadLocalState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          return Object.assign({}, DEFAULT_STATE, parsed);
+          const merged = mergeDeepState(DEFAULT_STATE, parsed);
+          if (!merged.profile || !merged.profile.name) {
+            return JSON.parse(JSON.stringify(DEFAULT_STATE));
+          }
+          return merged;
         }
       } catch (e) {
         console.warn("Erro ao ler localStorage:", e);
@@ -2415,18 +2436,20 @@
           method: "GET",
           redirect: "follow"
         });
-        const data = await resp.json();
-        const incoming = data.state ? data.state : (data.splits ? data : null);
+        const rawTxt = await resp.text();
+        let data = null;
+        try { data = JSON.parse(rawTxt); } catch (_) { data = null; }
+        const incoming = data && data.state ? data.state : (data && data.splits ? data : null);
         if (incoming && incoming.splits) {
-          const keepUrl = state.cloud.webhookUrl;
-          state = Object.assign({}, DEFAULT_STATE, incoming);
+          const keepUrl = (state.cloud && state.cloud.webhookUrl) ? state.cloud.webhookUrl : DEFAULT_STATE.cloud.webhookUrl;
+          state = mergeDeepState(DEFAULT_STATE, incoming);
           state.cloud.webhookUrl = keepUrl;
           state.cloud.lastSync = "Dados carregados da nuvem em " + new Date().toLocaleString("pt-BR");
           persistLocal();
           renderAll();
           if (!silent) showToast("✅ Dados sincronizados da sua Planilha Google!");
         } else if (!silent) {
-          showToast("Nenhum backup encontrado ainda na aba RAW_JSON.", true);
+          showToast("Nenhum backup válido encontrado na nuvem; mantendo dados locais.", true);
         }
       } catch (e) {
         if (!silent) showToast("Não foi possível buscar da nuvem agora (verifique sua conexão).", true);
@@ -2508,10 +2531,6 @@
       if (hdr) {
         document.body.style.paddingTop = (hdr.offsetHeight + 16) + "px";
       }
-      if (tbar) {
-        document.body.style.paddingBottom = (tbar.offsetHeight + 24) + "px";
-      }
-    }
       if (tbar) {
         document.body.style.paddingBottom = (tbar.offsetHeight + 24) + "px";
       }

@@ -1,4 +1,4 @@
-const CACHE_NAME = "elitecoach-pwa-v23";
+const CACHE_NAME = "elitecoach-pwa-v24";
 const ASSETS = [
   "./",
   "./index.html",
@@ -24,7 +24,6 @@ self.addEventListener("activate", event => {
 
 self.addEventListener("fetch", event => {
   const url = event.request.url;
-  // Never cache Google Apps Script API calls (always live network)
   if (url.includes("script.google.com") || url.includes("googleusercontent.com") || event.request.method !== "GET") {
     return;
   }
