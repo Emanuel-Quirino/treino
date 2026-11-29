@@ -43,7 +43,7 @@
       background: var(--bg-main);
       color: var(--text-main);
       line-height: 1.45;
-      padding-bottom: 96px;
+      padding-bottom: 84px;
     }
 
     /* Top Fixed Header + Navigation Menu */
@@ -468,32 +468,65 @@
       width: 100%;
     }
 
-    /* Floating Rest Timer */
+    /* Always-Visible Full-Width Bottom Rest Timer Dock */
     .timer-bar {
       position: fixed;
-      bottom: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 95;
-      width: calc(100% - 24px);
-      max-width: 520px;
-      background: rgba(19, 28, 49, 0.96);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--accent);
-      border-radius: 16px;
-      padding: 10px 14px;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      width: 100%;
+      background: rgba(9, 14, 26, 0.98);
+      backdrop-filter: blur(14px);
+      border-top: 2px solid var(--accent);
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.65);
+    }
+    .timer-bar-inner {
+      width: 100%;
+      max-width: 1220px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .timer-status-group {
+      display: flex;
+      align-items: center;
       gap: 10px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+    }
+    .timer-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--text-muted);
+      transition: 0.2s ease;
+    }
+    .timer-dot.running {
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+    .timer-dot.finished {
+      background: var(--success);
+      box-shadow: 0 0 12px var(--success);
     }
     .timer-display {
-      font-size: 1.35rem;
+      font-size: 1.4rem;
       font-weight: 900;
       font-variant-numeric: tabular-nums;
       color: var(--accent);
-      min-width: 68px;
+      min-width: 72px;
+      letter-spacing: 0.03em;
+    }
+    .timer-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     /* Modal */
@@ -916,17 +949,22 @@
     </section>
   </main>
 
-  <!-- FLOATING REST TIMER -->
-  <div class="timer-bar">
-    <div style="display:flex; align-items:center; gap:10px;">
-      <span style="font-size:0.78rem; color:var(--text-muted); font-weight:700;">⏱️ DESCANSO</span>
-      <span class="timer-display" id="timerDisplay">00:00</span>
-    </div>
-    <div style="display:flex; gap:6px;">
-      <button class="btn btn-secondary btn-sm" onclick="startRestTimer(60)">60s</button>
-      <button class="btn btn-secondary btn-sm" onclick="startRestTimer(90)">90s</button>
-      <button class="btn btn-secondary btn-sm" onclick="startRestTimer(120)">120s</button>
-      <button class="btn btn-danger btn-sm" onclick="stopRestTimer()">Parar</button>
+  <!-- FIXED BOTTOM REST TIMER -->
+  <div class="timer-bar" id="restTimerBar" role="region" aria-label="Cronômetro de Descanso">
+    <div class="timer-bar-inner">
+      <div class="timer-status-group">
+        <span class="timer-dot" id="timerDot"></span>
+        <span style="font-size:0.78rem; color:var(--text-muted); font-weight:800; letter-spacing:0.04em;">⏱️ DESCANSO</span>
+        <span class="timer-display" id="timerDisplay">00:00</span>
+        <span id="timerStateLabel" class="badge badge-blue">Pronto</span>
+      </div>
+      <div class="timer-controls">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="startRestTimer(60)">60s</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="startRestTimer(90)">90s</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="startRestTimer(120)">120s</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="addRestSeconds(15)">+15s</button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="stopRestTimer()">Parar</button>
+      </div>
     </div>
   </div>
 
@@ -2466,8 +2504,16 @@
 
     function syncHeaderOffset() {
       const hdr = document.getElementById("mainHeader");
+      const tbar = document.getElementById("restTimerBar");
       if (hdr) {
-        document.body.style.paddingTop = (hdr.offsetHeight + 14) + "px";
+        document.body.style.paddingTop = (hdr.offsetHeight + 16) + "px";
+      }
+      if (tbar) {
+        document.body.style.paddingBottom = (tbar.offsetHeight + 24) + "px";
+      }
+    }
+      if (tbar) {
+        document.body.style.paddingBottom = (tbar.offsetHeight + 24) + "px";
       }
     }
 
@@ -3419,24 +3465,63 @@
     // =========================================================================
     // 5. REST TIMER WITH SYNTHESIZED WEB AUDIO BEEP
     // =========================================================================
+    function setTimerVisualState(mode) {
+      const dot = document.getElementById("timerDot");
+      const lbl = document.getElementById("timerStateLabel");
+      const disp = document.getElementById("timerDisplay");
+      if (!dot || !lbl || !disp) return;
+
+      dot.classList.remove("running", "finished");
+      if (mode === "running") {
+        dot.classList.add("running");
+        lbl.className = "badge badge-teal";
+        lbl.textContent = "Contando";
+        disp.style.color = "var(--accent)";
+      } else if (mode === "finished") {
+        dot.classList.add("finished");
+        lbl.className = "badge badge-green";
+        lbl.textContent = "Concluído";
+        disp.style.color = "var(--success)";
+      } else {
+        lbl.className = "badge badge-blue";
+        lbl.textContent = "Pronto";
+        disp.style.color = "var(--accent)";
+      }
+    }
+
     function startRestTimer(seconds) {
       clearInterval(restInterval);
-      restRemaining = seconds;
+      restRemaining = Math.max(1, Number(seconds) || 60);
+      setTimerVisualState("running");
       updateTimerUI();
       restInterval = setInterval(() => {
         restRemaining--;
         updateTimerUI();
         if (restRemaining <= 0) {
           clearInterval(restInterval);
+          restRemaining = 0;
+          updateTimerUI();
+          setTimerVisualState("finished");
           playBeepAlert();
           showToast("🔔 Descanso finalizado! Bora para a próxima série!");
         }
       }, 1000);
     }
 
+    function addRestSeconds(extraSec) {
+      restRemaining = Math.max(0, restRemaining + (Number(extraSec) || 15));
+      if (restRemaining > 0 && !restInterval) {
+        startRestTimer(restRemaining);
+        return;
+      }
+      updateTimerUI();
+    }
+
     function stopRestTimer() {
       clearInterval(restInterval);
+      restInterval = null;
       restRemaining = 0;
+      setTimerVisualState("ready");
       updateTimerUI();
     }
 
