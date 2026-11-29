@@ -6,7 +6,11 @@
   <meta name="theme-color" content="#0b1120" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>EliteCoach Pro V2.2 — Treino, Dieta & Performance</title>
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>EliteCoach Pro — Treino, Dieta & Performance</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
@@ -554,14 +558,21 @@
   <header class="topbar" id="mainHeader">
     <div class="topbar-inner">
       <div class="brand">
-        <div class="brand-logo">EC</div>
+        <div class="brand-logo" aria-label="EliteCoach Ícone">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(-30deg)">
+            <path d="M6.5 6.5v11"/><path d="M17.5 6.5v11"/><path d="M3 8.5v7"/><path d="M21 8.5v7"/><path d="M6.5 12h11"/><path d="M1 12h2"/><path d="M21 12h2"/>
+          </svg>
+        </div>
         <div>
-          <div class="brand-title">EliteCoach Pro <span style="color:var(--accent)">V2.2</span></div>
+          <div class="brand-title">EliteCoach <span style="color:var(--accent)">Pro</span></div>
           <div class="brand-sub" id="headerAthleteSub">Periodização, Nutrição & Cloud Security</div>
         </div>
       </div>
 
       <div class="security-bar">
+        <button type="button" id="btnInstallPwa" class="btn btn-primary btn-sm" style="display:none; border-radius:999px;" onclick="triggerPwaInstall()">
+          📲 Instalar App
+        </button>
         <button type="button" id="btnLockToggle" class="lock-pill locked" onclick="handleLockButtonClick()">
           🔒 Bloqueado (Desbloquear)
         </button>
@@ -3482,6 +3493,41 @@
         pullFromCloud(true);
       }
     });
+
+    // =========================================================================
+    // 7. PWA SERVICE WORKER & 1-TAP INSTALL PROMPT (POCO X7 PRO / ANDROID)
+    // =========================================================================
+    let deferredInstallPrompt = null;
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(err => console.warn("SW:", err));
+      });
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById("btnInstallPwa");
+      if (btn) btn.style.display = "inline-flex";
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      const btn = document.getElementById("btnInstallPwa");
+      if (btn) btn.style.display = "none";
+      showToast("🏋️ Aplicativo instalado na tela inicial com sucesso!");
+    });
+
+    async function triggerPwaInstall() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === "accepted") {
+        document.getElementById("btnInstallPwa").style.display = "none";
+      }
+      deferredInstallPrompt = null;
+    }
   </script>
 </body>
 </html>
