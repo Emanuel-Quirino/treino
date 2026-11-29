@@ -419,73 +419,111 @@
       max-width: 340px;
     }
 
-    /* Dedicated Print & PDF Report Styling */
-    .print-report-header { display: none; }
+    /* Executive PDF Dashboard Summary Sheet (Shown Only During Print/PDF) */
+    #pdfDashboardSheet { display: none; }
 
     @page {
       size: A4 portrait;
-      margin: 14mm 12mm;
+      margin: 11mm 10mm;
     }
 
     @media print {
-      .topbar, .nav-wrap, .timer-bar, .modal-backdrop, .toast, .no-print, .ghost-drawer {
+      .topbar, .nav-wrap, .timer-bar, .modal-backdrop, .toast, .container > .tab-panel {
         display: none !important;
+      }
+      #pdfDashboardSheet {
+        display: block !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        width: 100%;
       }
       html, body {
         background: #ffffff !important;
         color: #0f172a !important;
         padding: 0 !important;
         margin: 0 !important;
-        font-size: 10.5pt;
       }
-      .container {
-        max-width: 100% !important;
-        margin: 0 !important;
-        padding: 0 !important;
+      .pdf-banner {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        border-bottom: 2.5px solid #0f766e;
+        padding-bottom: 8px;
+        margin-bottom: 12px;
       }
-      .print-report-header {
-        display: block !important;
-        border-bottom: 2px solid #0f766e;
-        padding-bottom: 10px;
-        margin-bottom: 14px;
+      .pdf-title { font-size: 15pt; font-weight: 900; color: #0f172a; margin: 0; }
+      .pdf-sub { font-size: 8.5pt; color: #475569; margin-top: 2px; }
+      .pdf-badge {
+        background: #f0fdfa;
+        color: #0f766e;
+        border: 1px solid #0f766e;
+        padding: 3px 8px;
+        border-radius: 6px;
+        font-size: 8pt;
+        font-weight: 800;
       }
-      .print-report-title {
-        font-size: 16pt;
+      .pdf-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .pdf-kpi {
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 8px 10px;
+        background: #f8fafc;
+      }
+      .pdf-kpi-lbl { font-size: 7pt; font-weight: 800; text-transform: uppercase; color: #64748b; }
+      .pdf-kpi-val { font-size: 12.5pt; font-weight: 900; color: #0f172a; margin: 2px 0; }
+      .pdf-kpi-note { font-size: 7.5pt; color: #0f766e; font-weight: 700; }
+      .pdf-two-col {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .pdf-box {
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 10px;
+        background: #ffffff;
+        break-inside: avoid;
+      }
+      .pdf-box-title {
+        font-size: 9.5pt;
         font-weight: 800;
         color: #0f172a;
-        margin: 0 0 4px;
+        border-bottom: 1px solid #e2e8f0;
+        padding-bottom: 5px;
+        margin-bottom: 7px;
       }
-      .print-report-meta {
-        font-size: 9pt;
-        color: #475569;
+      .pdf-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 8pt;
       }
-      .card, .kpi-box, .ex-card {
-        background: #ffffff !important;
-        color: #0f172a !important;
-        border: 1px solid #cbd5e1 !important;
-        box-shadow: none !important;
-        break-inside: avoid;
-        page-break-inside: avoid;
-        margin-bottom: 10px !important;
-        padding: 12px !important;
-      }
-      .ex-name, .kpi-val, strong { color: #0f172a !important; }
-      .badge {
-        border: 1px solid #94a3b8 !important;
-        background: #f1f5f9 !important;
-        color: #0f172a !important;
-      }
-      th {
+      .pdf-table th {
         background: #e2e8f0 !important;
         color: #0f172a !important;
-        border-bottom: 1.5px solid #64748b !important;
+        padding: 5px 6px !important;
+        text-align: left;
+        border-bottom: 1px solid #94a3b8;
       }
-      td, th { padding: 6px 8px !important; border-color: #cbd5e1 !important; }
-      input, select {
-        background: #f8fafc !important;
-        color: #0f172a !important;
-        border: 1px solid #cbd5e1 !important;
-        opacity: 1 !important;
+      .pdf-table td {
+        padding: 5px 6px !important;
+        border-bottom: 1px solid #e2e8f0;
+        color: #1e293b;
+      }
+      .pdf-foot {
+        margin-top: 10px;
+        padding-top: 6px;
+        border-top: 1px solid #cbd5e1;
+        font-size: 7.5pt;
+        color: #64748b;
+        display: flex;
+        justify-content: space-between;
       }
     }
 
@@ -538,11 +576,8 @@
   </header>
 
   <main class="container">
-    <!-- Header shown only when printing / saving to PDF -->
-    <div class="print-report-header" id="printHeader">
-      <h1 class="print-report-title" id="printTitle">EliteCoach Pro — Relatório Técnico</h1>
-      <div class="print-report-meta" id="printMeta"></div>
-    </div>
+    <!-- Executive PDF Dashboard Sheet -->
+    <div id="pdfDashboardSheet" aria-hidden="true"></div>
 
     <!-- DASHBOARD -->
     <section id="tab-dashboard" class="tab-panel">
@@ -2299,6 +2334,12 @@
       }
     }
 
+    function getLocalDateISO() {
+      const now = new Date();
+      const offsetMs = now.getTimezoneOffset() * 60000;
+      return new Date(now.getTime() - offsetMs).toISOString().slice(0, 10);
+    }
+
     function calcMetabolics() {
       const p = state.profile;
       const w = Number(p.weight) || 85;
@@ -2630,7 +2671,7 @@
         summaryExercises.push({ name: ex.name, muscle: ex.muscle, bestLoad, bestReps, est1RM, setsSummary: `${setsToUse.length}x ${bestLoad}kg (${setsToUse.map(s => s.reps).join(",")})` });
         (ex.sets || []).forEach(s => { s.done = false; });
       });
-      state.workoutHistory.push({ id: "wh_" + Date.now(), date: new Date().toISOString().slice(0, 10), split: spKey, splitTitle: sp.title, tonnage: Math.round(sessionTonnage), exercises: summaryExercises });
+      state.workoutHistory.push({ id: "wh_" + Date.now(), date: getLocalDateISO(), split: spKey, splitTitle: sp.title, tonnage: Math.round(sessionTonnage), exercises: summaryExercises });
       await saveCloudAndLock();
     }
 
@@ -2747,7 +2788,7 @@
       if (!requireUnlock()) return;
       const w = Number(document.getElementById("evWeight").value), bf = Number(document.getElementById("evBf").value);
       if (!w || !bf) { showToast("Preencha Peso e % BF!", true); return; }
-      state.evaluations.push({ id: "ev_" + Date.now(), date: document.getElementById("evDate").value || new Date().toISOString().slice(0, 10), weight: w, bf, chest: Number(document.getElementById("evChest").value) || 0, waist: Number(document.getElementById("evWaist").value) || 0, abs: Number(document.getElementById("evAbs").value) || 0, armR: Number(document.getElementById("evArmR").value) || 0, armL: Number(document.getElementById("evArmR").value) || 0, thigh: Number(document.getElementById("evThigh").value) || 0, calf: Number(document.getElementById("evCalf").value) || 0 });
+      state.evaluations.push({ id: "ev_" + Date.now(), date: document.getElementById("evDate").value || getLocalDateISO(), weight: w, bf, chest: Number(document.getElementById("evChest").value) || 0, waist: Number(document.getElementById("evWaist").value) || 0, abs: Number(document.getElementById("evAbs").value) || 0, armR: Number(document.getElementById("evArmR").value) || 0, armL: Number(document.getElementById("evArmR").value) || 0, thigh: Number(document.getElementById("evThigh").value) || 0, calf: Number(document.getElementById("evCalf").value) || 0 });
       state.profile.weight = w; state.profile.bf = bf;
       await saveCloudAndLock();
     }
@@ -2769,21 +2810,213 @@
 
     function updateCloudSettings() { if (!requireUnlock()) { renderCloudTab(); return; } state.cloud.webhookUrl = document.getElementById("cloudWebhookInput").value.trim(); persistLocal(); showToast("URL atualizada!"); }
 
-    function exportPrintableView(sectionLabel = "Relatório") {
+    function buildExecutivePdfDashboard(sectionLabel = "Resumo Geral") {
       const met = calcMetabolics();
-      document.getElementById("printTitle").textContent = `EliteCoach Pro — ${sectionLabel} (${state.profile.name})`;
-      document.getElementById("printMeta").textContent =
-        `Emitido em: ${new Date().toLocaleString("pt-BR")} • Peso: ${state.profile.weight} kg • % BF: ${state.profile.bf}% • Massa Magra: ${met.leanMass} kg • Meta: ${met.targetKcal} kcal (${state.profile.goal})`;
+      const p = state.profile || {};
+      const evals = state.evaluations || [];
+      const firstEv = evals[0] || { weight: p.weight, bf: p.bf };
+      const lastEv = evals[evals.length - 1] || firstEv;
+      const dWeight = +(Number(lastEv.weight || p.weight) - Number(firstEv.weight || p.weight)).toFixed(1);
+      const dBf = +(Number(lastEv.bf || p.bf) - Number(firstEv.bf || p.bf)).toFixed(1);
+
+      const mode = state.dietDayMode || "treino";
+      const activeMeals = (state.meals || []).filter(m => m.dayType === "ambos" || m.dayType === mode);
+      const totP = activeMeals.reduce((s, m) => s + (Number(m.prot) || 0), 0);
+      const totC = activeMeals.reduce((s, m) => s + (Number(m.carb) || 0), 0);
+      const totF = activeMeals.reduce((s, m) => s + (Number(m.fat) || 0), 0);
+      const totKcal = (totP * 4) + (totC * 4) + (totF * 9);
+
+      const hist = state.workoutHistory || [];
+      const totalTon = hist.reduce((s, h) => s + (Number(h.tonnage) || 0), 0);
+      const maxTon = hist.reduce((mx, h) => Math.max(mx, Number(h.tonnage) || 0), 0);
+
+      const top1RMMap = {};
+      hist.forEach(h => {
+        (h.exercises || []).forEach(ex => {
+          const val = Number(ex.est1RM) || calcEpley1RM(ex.bestLoad, ex.bestReps);
+          if (!top1RMMap[ex.name] || val > top1RMMap[ex.name].rm) {
+            top1RMMap[ex.name] = { name: ex.name, rm: val, load: ex.bestLoad, reps: ex.bestReps };
+          }
+        });
+      });
+      const top1RMs = Object.values(top1RMMap).sort((a, b) => b.rm - a.rm).slice(0, 6);
+
+      const recentSessions = hist.slice().reverse().slice(0, 5).map(h => `
+        <tr>
+          <td>${escapeHtml(h.date || "-")}</td>
+          <td><strong>Ficha ${escapeHtml(h.split || "-")}</strong></td>
+          <td>${(h.exercises || []).length} ex.</td>
+          <td><strong>${(Number(h.tonnage) || 0).toLocaleString("pt-BR")} kg</strong></td>
+        </tr>
+      `).join("") || `<tr><td colspan="4">Sem treinos registrados.</td></tr>`;
+
+      const top1RMRows = top1RMs.map(r => `
+        <tr>
+          <td>${escapeHtml(r.name)}</td>
+          <td>${r.load || 0}kg × ${r.reps || 0}</td>
+          <td><strong>${r.rm} kg</strong></td>
+        </tr>
+      `).join("") || `<tr><td colspan="3">Sem registros de 1RM.</td></tr>`;
+
+      const measureSpecs = [
+        { key: "waist", label: "Cintura", unit: "cm" },
+        { key: "abs", label: "Abdômen", unit: "cm" },
+        { key: "chest", label: "Peitoral", unit: "cm" },
+        { key: "armR", label: "Braço Dir.", unit: "cm" },
+        { key: "thigh", label: "Coxa", unit: "cm" },
+        { key: "calf", label: "Panturrilha", unit: "cm" }
+      ];
+      const measureDiffRows = measureSpecs.map(ms => {
+        const vBefore = Number(firstEv[ms.key]) || 0;
+        const vAfter = Number(lastEv[ms.key]) || 0;
+        const diffVal = +(vAfter - vBefore).toFixed(1);
+        const signStr = diffVal > 0 ? `+${diffVal}` : `${diffVal}`;
+        return `
+          <tr>
+            <td>${escapeHtml(ms.label)}</td>
+            <td>${vBefore ? vBefore + " " + ms.unit : "-"}</td>
+            <td><strong>${vAfter ? vAfter + " " + ms.unit : "-"}</strong></td>
+            <td><strong>${(vBefore || vAfter) ? signStr + " " + ms.unit : "-"}</strong></td>
+          </tr>
+        `;
+      }).join("");
+
+      const activeSplitKey = state.activeSplit || "A";
+      const activeSplitObj = (state.splits && state.splits[activeSplitKey]) || { title: "Treino " + activeSplitKey, exercises: [] };
+      const activeSplitRows = (activeSplitObj.exercises || []).map(ex => {
+        const sList = ex.sets || [];
+        const topLoad = sList.reduce((mx, s) => Math.max(mx, Number(s.load) || 0), 0);
+        return `
+          <tr>
+            <td>${escapeHtml(ex.name || "")}</td>
+            <td>${sList.length}x (${escapeHtml(ex.targetReps || "8-12")})</td>
+            <td><strong>${topLoad} kg</strong></td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="3">Sem exercícios na ficha.</td></tr>`;
+
+      const mealRows = activeMeals.map(m => {
+        const pr = Number(m.prot) || 0, cb = Number(m.carb) || 0, ft = Number(m.fat) || 0;
+        const kc = (pr * 4) + (cb * 4) + (ft * 9);
+        return `
+          <tr>
+            <td><strong>${escapeHtml(m.slot || "")}</strong></td>
+            <td>${escapeHtml(m.food || "")}</td>
+            <td>${pr}g</td>
+            <td>${cb}g</td>
+            <td>${ft}g</td>
+            <td><strong>${kc}</strong></td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="6">Nenhuma refeição cadastrada.</td></tr>`;
+
+      const sheetEl = document.getElementById("pdfDashboardSheet");
+      if (!sheetEl) return;
+
+      sheetEl.innerHTML = `
+        <div class="pdf-banner">
+          <div>
+            <h1 class="pdf-title">ELITECOACH PRO — RESUMO EXECUTIVO (${escapeHtml(sectionLabel.toUpperCase())})</h1>
+            <div class="pdf-sub">
+              Atleta: <strong>${escapeHtml(p.name || "Atleta")}</strong> • Objetivo: <strong>${escapeHtml(p.goal || "Bulking")}</strong> • TMB: ${met.tmb} kcal • GET: ${met.get} kcal • Água: ${met.waterGoal} ml/dia
+            </div>
+          </div>
+          <span class="pdf-badge">${new Date().toLocaleDateString("pt-BR")}</span>
+        </div>
+
+        <div class="pdf-kpi-grid">
+          <div class="pdf-kpi">
+            <div class="pdf-kpi-lbl">Peso Atual & Evolução</div>
+            <div class="pdf-kpi-val">${Number(p.weight || 0).toFixed(1)} kg</div>
+            <div class="pdf-kpi-note">Δ Total: ${dWeight >= 0 ? "+" + dWeight : dWeight} kg (${firstEv.date || "-"} → ${lastEv.date || "-"})</div>
+          </div>
+          <div class="pdf-kpi">
+            <div class="pdf-kpi-lbl">% Gordura & Massa Magra</div>
+            <div class="pdf-kpi-val">${Number(p.bf || 0).toFixed(1)}% BF</div>
+            <div class="pdf-kpi-note">MM Est.: ${met.leanMass} kg | Δ BF: ${dBf >= 0 ? "+" + dBf : dBf}%</div>
+          </div>
+          <div class="pdf-kpi">
+            <div class="pdf-kpi-lbl">Meta & Macros (${mode.toUpperCase()})</div>
+            <div class="pdf-kpi-val">${totKcal} kcal</div>
+            <div class="pdf-kpi-note">P: ${totP}g • C: ${totC}g • G: ${totF}g (Alvo: ${met.targetKcal})</div>
+          </div>
+          <div class="pdf-kpi">
+            <div class="pdf-kpi-lbl">Volume & Força</div>
+            <div class="pdf-kpi-val">${totalTon.toLocaleString("pt-BR")} kg</div>
+            <div class="pdf-kpi-note">${hist.length} sessões • Recorde sessão: ${maxTon.toLocaleString("pt-BR")} kg</div>
+          </div>
+        </div>
+
+        <div class="pdf-two-col">
+          <div class="pdf-box">
+            <div class="pdf-box-title">🏋️ Últimas Sessões de Treino</div>
+            <table class="pdf-table">
+              <thead>
+                <tr><th>Data</th><th>Ficha</th><th>Exerc.</th><th>Tonelagem</th></tr>
+              </thead>
+              <tbody>${recentSessions}</tbody>
+            </table>
+          </div>
+          <div class="pdf-box">
+            <div class="pdf-box-title">💪 Maiores 1RM Estimados (Epley)</div>
+            <table class="pdf-table">
+              <thead>
+                <tr><th>Exercício</th><th>Melhor Série</th><th>1RM</th></tr>
+              </thead>
+              <tbody>${top1RMRows}</tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="pdf-two-col">
+          <div class="pdf-box">
+            <div class="pdf-box-title">📏 Comparativo de Medidas (${escapeHtml(firstEv.date || "-")} → ${escapeHtml(lastEv.date || "-")})</div>
+            <table class="pdf-table">
+              <thead>
+                <tr><th>Medida</th><th>Antes</th><th>Atual</th><th>Δ</th></tr>
+              </thead>
+              <tbody>${measureDiffRows}</tbody>
+            </table>
+          </div>
+          <div class="pdf-box">
+            <div class="pdf-box-title">🎯 Ficha Ativa (${escapeHtml(activeSplitObj.title || ("Treino " + activeSplitKey))})</div>
+            <table class="pdf-table">
+              <thead>
+                <tr><th>Exercício</th><th>Séries/Reps</th><th>Carga</th></tr>
+              </thead>
+              <tbody>${activeSplitRows}</tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="pdf-box">
+          <div class="pdf-box-title">🥗 Plano Alimentar Ativo (${mode === "treino" ? "Dia de Treino — Alto Carb" : "Dia de Descanso"})</div>
+          <table class="pdf-table">
+            <thead>
+              <tr><th>Horário / Refeição</th><th>Alimentos & Quantidades</th><th>Prot</th><th>Carb</th><th>Gord</th><th>Kcal</th></tr>
+            </thead>
+            <tbody>${mealRows}</tbody>
+          </table>
+        </div>
+
+        <div class="pdf-foot">
+          <span>EliteCoach Pro — Relatório Consolidado de Performance</span>
+          <span>Gerado em ${new Date().toLocaleString("pt-BR")}</span>
+        </div>
+      `;
+    }
+
+    function exportPrintableView(sectionLabel = "Resumo Geral") {
+      buildExecutivePdfDashboard(sectionLabel);
       window.print();
     }
 
     function validateImportedState(st) {
       if (!st || typeof st !== "object") return "Estrutura JSON inválida.";
-      if (!st.splits || typeof st.splits !== "object") return "Bloco de fichas de treino ausente ou inválido.";
-      const requiredSplits = ["A", "B", "C", "D", "E"];
-      for (const k of requiredSplits) {
+      if (!st.splits || typeof st.splits !== "object") return "Bloco de fichas de treino ausente.";
+      for (const k of ["A", "B", "C", "D", "E"]) {
         if (!st.splits[k] || !Array.isArray(st.splits[k].exercises)) {
-          return `Ficha ${k} incompleta ou sem lista de exercícios.`;
+          return `Ficha ${k} incompleta ou sem exercícios.`;
         }
       }
       if (!Array.isArray(st.meals)) return "Lista de refeições inválida.";
@@ -2831,12 +3064,14 @@
     }
 
     function exportUTF8CSV() {
-      const rows = [["Ficha", "Divisao", "Exercicio", "Grupo_Muscular", "Series", "Carga_kg", "Reps", "1RM_Estimado"]];
+      const rows = [["Ficha", "Divisão", "Exercício", "Grupo Muscular", "Séries", "Carga (kg)", "Repetições", "1RM Estimado (kg)"]];
       ["A", "B", "C", "D", "E"].forEach(k => {
         const sp = (state.splits && state.splits[k]) || { title: "", exercises: [] };
         (sp.exercises || []).forEach(ex => {
           const s0 = (ex.sets && ex.sets[0]) ? ex.sets[0] : { load: 0, reps: 0 };
-          rows.push([k, sp.title || "", ex.name || "", ex.muscle || "", (ex.sets || []).length, Number(s0.load) || 0, Number(s0.reps) || 0, calcEpley1RM(s0.load, s0.reps)]);
+          const loadNum = Number(s0.load) || 0;
+          const repsNum = Number(s0.reps) || 0;
+          rows.push([k, sp.title || "", ex.name || "", ex.muscle || "", (ex.sets || []).length, loadNum, repsNum, calcEpley1RM(loadNum, repsNum)]);
         });
       });
       const csv = "\uFEFF" + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\r\n");
@@ -2849,8 +3084,7 @@
 <?mso-application progid="Excel.Sheet"?>
 <Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">`;
 
-      // Aba 1: Treinos (A-E)
-      xml += `<Worksheet ss:Name="Treinos"><Table><Row><Cell><Data ss:Type="String">Ficha</Data></Cell><Cell><Data ss:Type="String">Divisao</Data></Cell><Cell><Data ss:Type="String">Exercicio</Data></Cell><Cell><Data ss:Type="String">Grupo_Muscular</Data></Cell><Cell><Data ss:Type="String">Series</Data></Cell><Cell><Data ss:Type="String">Carga_kg</Data></Cell><Cell><Data ss:Type="String">Reps</Data></Cell><Cell><Data ss:Type="String">1RM_Estimado</Data></Cell></Row>`;
+      xml += `<Worksheet ss:Name="Treinos"><Table><Row><Cell><Data ss:Type="String">Ficha</Data></Cell><Cell><Data ss:Type="String">Divisão</Data></Cell><Cell><Data ss:Type="String">Exercício</Data></Cell><Cell><Data ss:Type="String">Grupo Muscular</Data></Cell><Cell><Data ss:Type="String">Séries</Data></Cell><Cell><Data ss:Type="String">Carga (kg)</Data></Cell><Cell><Data ss:Type="String">Repetições</Data></Cell><Cell><Data ss:Type="String">1RM Estimado (kg)</Data></Cell></Row>`;
       ["A", "B", "C", "D", "E"].forEach(k => {
         const sp = (state.splits && state.splits[k]) || { title: "", exercises: [] };
         (sp.exercises || []).forEach(ex => {
@@ -2862,8 +3096,7 @@
       });
       xml += `</Table></Worksheet>`;
 
-      // Aba 2: Dieta
-      xml += `<Worksheet ss:Name="Dieta"><Table><Row><Cell><Data ss:Type="String">Refeicao</Data></Cell><Cell><Data ss:Type="String">Dia</Data></Cell><Cell><Data ss:Type="String">Alimentos</Data></Cell><Cell><Data ss:Type="String">Prot_g</Data></Cell><Cell><Data ss:Type="String">Carb_g</Data></Cell><Cell><Data ss:Type="String">Gord_g</Data></Cell><Cell><Data ss:Type="String">Kcal</Data></Cell></Row>`;
+      xml += `<Worksheet ss:Name="Dieta"><Table><Row><Cell><Data ss:Type="String">Refeição</Data></Cell><Cell><Data ss:Type="String">Dia</Data></Cell><Cell><Data ss:Type="String">Alimentos</Data></Cell><Cell><Data ss:Type="String">Proteína (g)</Data></Cell><Cell><Data ss:Type="String">Carboidrato (g)</Data></Cell><Cell><Data ss:Type="String">Gordura (g)</Data></Cell><Cell><Data ss:Type="String">Calorias (kcal)</Data></Cell></Row>`;
       (state.meals || []).forEach(m => {
         const p = Number(m.prot) || 0, c = Number(m.carb) || 0, f = Number(m.fat) || 0;
         const kcal = (p * 4) + (c * 4) + (f * 9);
@@ -2871,8 +3104,7 @@
       });
       xml += `</Table></Worksheet>`;
 
-      // Aba 3: Evolucao
-      xml += `<Worksheet ss:Name="Evolucao"><Table><Row><Cell><Data ss:Type="String">Data</Data></Cell><Cell><Data ss:Type="String">Peso_kg</Data></Cell><Cell><Data ss:Type="String">BF_%</Data></Cell><Cell><Data ss:Type="String">Massa_Magra_kg</Data></Cell><Cell><Data ss:Type="String">Cintura_cm</Data></Cell><Cell><Data ss:Type="String">Braco_cm</Data></Cell><Cell><Data ss:Type="String">Coxa_cm</Data></Cell></Row>`;
+      xml += `<Worksheet ss:Name="Evolucao"><Table><Row><Cell><Data ss:Type="String">Data</Data></Cell><Cell><Data ss:Type="String">Peso (kg)</Data></Cell><Cell><Data ss:Type="String">% Gordura (BF)</Data></Cell><Cell><Data ss:Type="String">Massa Magra (kg)</Data></Cell><Cell><Data ss:Type="String">Cintura (cm)</Data></Cell><Cell><Data ss:Type="String">Braço (cm)</Data></Cell><Cell><Data ss:Type="String">Coxa (cm)</Data></Cell></Row>`;
       (state.evaluations || []).forEach(ev => {
         const w = Number(ev.weight) || 0, bf = Number(ev.bf) || 0;
         const mm = +(w * (1 - bf / 100)).toFixed(1);
@@ -2880,14 +3112,13 @@
       });
       xml += `</Table></Worksheet>`;
 
-      // Aba 4: Historico
-      xml += `<Worksheet ss:Name="Historico"><Table><Row><Cell><Data ss:Type="String">Data</Data></Cell><Cell><Data ss:Type="String">Ficha</Data></Cell><Cell><Data ss:Type="String">Divisao</Data></Cell><Cell><Data ss:Type="String">Tonelagem_kg</Data></Cell></Row>`;
+      xml += `<Worksheet ss:Name="Historico"><Table><Row><Cell><Data ss:Type="String">Data</Data></Cell><Cell><Data ss:Type="String">Ficha</Data></Cell><Cell><Data ss:Type="String">Divisão</Data></Cell><Cell><Data ss:Type="String">Tonelagem (kg)</Data></Cell></Row>`;
       (state.workoutHistory || []).forEach(h => {
         xml += `<Row><Cell><Data ss:Type="String">${escapeXml(h.date || "")}</Data></Cell><Cell><Data ss:Type="String">${escapeXml(h.split || "")}</Data></Cell><Cell><Data ss:Type="String">${escapeXml(h.splitTitle || "")}</Data></Cell><Cell><Data ss:Type="Number">${Number(h.tonnage) || 0}</Data></Cell></Row>`;
       });
       xml += `</Table></Worksheet></Workbook>`;
 
-      triggerDownload(new Blob([xml], { type: "application/vnd.ms-excel;charset=utf-8;" }), `EliteCoach-Pro-V27.xls`);
+      triggerDownload(new Blob([xml], { type: "application/vnd.ms-excel;charset=utf-8;" }), `EliteCoach-Pro-V28.xls`);
       showToast("📗 Pasta de trabalho .XLS (4 abas) exportada!");
     }
 
@@ -2958,7 +3189,7 @@
     async function triggerPwaInstall() { if (!deferredInstallPrompt) return; deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; deferredInstallPrompt = null; }
 
     window.addEventListener("DOMContentLoaded", () => {
-      document.getElementById("evDate").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("evDate").value = getLocalDateISO();
       isUnlocked = false; sessionMasterKey = null;
       syncHeaderOffset();
       window.addEventListener("resize", syncHeaderOffset);
