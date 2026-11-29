@@ -46,7 +46,6 @@
       padding-bottom: 84px;
     }
 
-    /* Top Fixed Header + Navigation Menu */
     .topbar {
       position: fixed;
       top: 0;
@@ -68,11 +67,7 @@
       gap: 12px;
       flex-wrap: wrap;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; }
     .brand-logo {
       width: 38px;
       height: 38px;
@@ -86,23 +81,10 @@
       color: #fff;
       box-shadow: 0 4px 14px rgba(20, 184, 166, 0.35);
     }
-    .brand-title {
-      font-weight: 800;
-      font-size: 1.05rem;
-      letter-spacing: -0.02em;
-    }
-    .brand-sub {
-      font-size: 0.74rem;
-      color: var(--text-muted);
-    }
+    .brand-title { font-weight: 800; font-size: 1.05rem; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 0.74rem; color: var(--text-muted); }
 
-    /* Security Status & Actions */
-    .security-bar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .security-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .lock-pill {
       display: inline-flex;
       align-items: center;
@@ -119,9 +101,6 @@
       background: rgba(239, 68, 68, 0.12);
       color: #fca5a5;
       border-color: rgba(239, 68, 68, 0.35);
-    }
-    .lock-pill.locked:hover {
-      background: rgba(239, 68, 68, 0.22);
     }
     .lock-pill.unlocked {
       background: rgba(16, 185, 129, 0.16);
@@ -140,11 +119,8 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      box-shadow: 0 4px 15px rgba(16, 185, 129, 0.35);
     }
-    .btn-save-lock:hover { filter: brightness(1.08); }
 
-    /* Fixed Navigation Tabs inside Header */
     .nav-wrap {
       max-width: 1220px;
       margin: 10px auto 0;
@@ -158,9 +134,7 @@
       scrollbar-width: none;
       justify-content: center;
     }
-    @media (max-width: 860px) {
-      .nav-tabs { justify-content: flex-start; }
-    }
+    @media (max-width: 860px) { .nav-tabs { justify-content: flex-start; } }
     .nav-tabs::-webkit-scrollbar { display: none; }
     .tab-btn {
       background: var(--bg-card);
@@ -172,21 +146,14 @@
       font-size: 0.86rem;
       white-space: nowrap;
       cursor: pointer;
-      transition: all 0.18s ease;
     }
     .tab-btn.active {
       background: var(--accent);
       color: #042f2e;
       border-color: var(--accent);
-      box-shadow: 0 4px 14px rgba(20, 184, 166, 0.3);
     }
 
-    /* Main Container */
-    .container {
-      max-width: 1220px;
-      margin: 16px auto;
-      padding: 0 16px;
-    }
+    .container { max-width: 1220px; margin: 16px auto; padding: 0 16px; }
     .grid { display: grid; gap: 16px; }
     .grid-2 { grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); }
     .grid-3 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
@@ -207,49 +174,19 @@
       margin-bottom: 14px;
       flex-wrap: wrap;
     }
-    .card-title {
-      margin: 0;
-      font-size: 1rem;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .card-title { margin: 0; font-size: 1rem; font-weight: 800; }
 
-    /* KPI Cards */
     .kpi-box {
       background: var(--bg-card-alt);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px;
     }
-    .kpi-label {
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-muted);
-      font-weight: 700;
-    }
-    .kpi-val {
-      font-size: 1.48rem;
-      font-weight: 900;
-      margin: 4px 0 2px;
-      color: var(--text-main);
-    }
-    .kpi-sub {
-      font-size: 0.78rem;
-      color: var(--accent);
-      font-weight: 600;
-    }
+    .kpi-label { font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; }
+    .kpi-val { font-size: 1.48rem; font-weight: 900; margin: 4px 0 2px; }
+    .kpi-sub { font-size: 0.78rem; color: var(--accent); font-weight: 600; }
 
-    /* Forms & Inputs */
-    label.lbl {
-      display: block;
-      font-size: 0.76rem;
-      color: var(--text-muted);
-      font-weight: 700;
-      margin-bottom: 5px;
-    }
+    label.lbl { display: block; font-size: 0.76rem; color: var(--text-muted); font-weight: 700; margin-bottom: 5px; }
     input, select, textarea {
       width: 100%;
       background: var(--bg-input);
@@ -261,15 +198,8 @@
       font-family: inherit;
       outline: none;
     }
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--accent);
-    }
-    input:disabled, select:disabled, textarea:disabled, button:disabled {
-      opacity: 0.52;
-      cursor: not-allowed !important;
-    }
+    input:disabled, select:disabled, textarea:disabled, button:disabled { opacity: 0.52; cursor: not-allowed !important; }
 
-    /* Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -281,17 +211,13 @@
       font-size: 0.85rem;
       border: 1px solid transparent;
       cursor: pointer;
-      transition: 0.16s ease;
     }
     .btn-primary { background: var(--accent); color: #042f2e; }
-    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); color: #fff; }
     .btn-secondary { background: var(--bg-card-alt); color: var(--text-main); border-color: var(--border-light); }
-    .btn-secondary:hover:not(:disabled) { border-color: var(--accent); }
     .btn-danger { background: var(--danger-soft); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
     .btn-amber { background: var(--amber-soft); color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); }
     .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
 
-    /* Readonly Notice Banner */
     .readonly-banner {
       background: rgba(245, 158, 11, 0.1);
       border: 1px dashed rgba(245, 158, 11, 0.4);
@@ -307,13 +233,7 @@
       flex-wrap: wrap;
     }
 
-    /* Split Pills & Exercise Cards */
-    .split-bar {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
+    .split-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
     .split-pill {
       flex: 1;
       min-width: 56px;
@@ -340,31 +260,13 @@
       padding: 14px;
       margin-bottom: 14px;
     }
-    .ex-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      margin-bottom: 8px;
-      flex-wrap: wrap;
-    }
-    .ex-name {
-      font-weight: 800;
-      font-size: 1rem;
-      color: #fff;
-    }
-    .badge {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 700;
-    }
+    .ex-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+    .ex-name { font-weight: 800; font-size: 1rem; color: #fff; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
     .badge-teal { background: var(--accent-soft); color: #5eead4; }
     .badge-blue { background: rgba(59, 130, 246, 0.16); color: #93c5fd; }
     .badge-amber { background: var(--amber-soft); color: #fcd34d; }
     .badge-green { background: var(--success-soft); color: #6ee7b7; }
-    .badge-red { background: var(--danger-soft); color: #fca5a5; }
 
     .ghost-bar {
       background: rgba(15, 23, 42, 0.75);
@@ -381,7 +283,35 @@
       margin-bottom: 10px;
     }
 
-    /* Touch Set Row for Poco X7 Pro */
+    .ghost-drawer {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px dashed rgba(20, 184, 166, 0.45);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .ghost-drawer-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .ghost-drawer-title { font-size: 0.85rem; font-weight: 800; color: #5eead4; display: flex; align-items: center; gap: 8px; }
+    .ghost-session-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; margin-top: 10px; }
+    .ghost-ex-chip {
+      background: rgba(19, 28, 49, 0.65);
+      border: 1px solid rgba(51, 65, 85, 0.55);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 0.79rem;
+    }
+    .ghost-ex-chip strong { color: #e2e8f0; display: block; margin-bottom: 2px; }
+    .ghost-ex-meta { color: #94a3b8; font-size: 0.75rem; }
+
+    .glossary-item {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+    }
+    .glossary-term { font-weight: 800; font-size: 0.88rem; color: var(--accent); margin-bottom: 3px; }
+    .glossary-desc { font-size: 0.8rem; color: var(--text-muted); line-height: 1.42; }
+
     .set-row {
       display: grid;
       grid-template-columns: 36px 1fr 1fr 48px;
@@ -390,12 +320,7 @@
       padding: 7px 0;
       border-top: 1px solid rgba(51, 65, 85, 0.45);
     }
-    .set-num {
-      font-weight: 800;
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      text-align: center;
-    }
+    .set-num { font-weight: 800; font-size: 0.82rem; color: var(--text-muted); text-align: center; }
     .stepper {
       display: flex;
       align-items: center;
@@ -415,16 +340,7 @@
       cursor: pointer;
       flex-shrink: 0;
     }
-    .step-btn:active:not(:disabled) { background: var(--accent); color: #042f2e; }
-    .stepper input {
-      border: none;
-      text-align: center;
-      padding: 4px;
-      font-weight: 800;
-      font-size: 0.92rem;
-      background: transparent;
-      min-width: 0;
-    }
+    .stepper input { border: none; text-align: center; padding: 4px; font-weight: 800; font-size: 0.92rem; background: transparent; min-width: 0; }
     .check-btn {
       width: 44px;
       height: 38px;
@@ -436,39 +352,15 @@
       font-weight: 900;
       cursor: pointer;
     }
-    .check-btn.done {
-      background: var(--success);
-      color: #022c22;
-      border-color: var(--success);
-    }
+    .check-btn.done { background: var(--success); color: #022c22; border-color: var(--success); }
 
-    /* Tables */
     .table-wrap { overflow-x: auto; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.86rem;
-    }
-    th, td {
-      padding: 10px 11px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-    }
-    th {
-      color: var(--text-muted);
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      background: rgba(15, 23, 42, 0.55);
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 10px 11px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; background: rgba(15, 23, 42, 0.55); }
 
-    /* Charts */
-    .chart-box {
-      position: relative;
-      height: 255px;
-      width: 100%;
-    }
+    .chart-box { position: relative; height: 255px; width: 100%; }
 
-    /* Always-Visible Full-Width Bottom Rest Timer Dock */
     .timer-bar {
       position: fixed;
       bottom: 0;
@@ -485,51 +377,14 @@
       justify-content: center;
       box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.65);
     }
-    .timer-bar-inner {
-      width: 100%;
-      max-width: 1220px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .timer-status-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .timer-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 999px;
-      background: var(--text-muted);
-      transition: 0.2s ease;
-    }
-    .timer-dot.running {
-      background: var(--accent);
-      box-shadow: 0 0 10px var(--accent);
-    }
-    .timer-dot.finished {
-      background: var(--success);
-      box-shadow: 0 0 12px var(--success);
-    }
-    .timer-display {
-      font-size: 1.4rem;
-      font-weight: 900;
-      font-variant-numeric: tabular-nums;
-      color: var(--accent);
-      min-width: 72px;
-      letter-spacing: 0.03em;
-    }
-    .timer-controls {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
+    .timer-bar-inner { width: 100%; max-width: 1220px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .timer-status-group { display: flex; align-items: center; gap: 10px; }
+    .timer-dot { width: 10px; height: 10px; border-radius: 999px; background: var(--text-muted); transition: 0.2s ease; }
+    .timer-dot.running { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+    .timer-dot.finished { background: var(--success); box-shadow: 0 0 12px var(--success); }
+    .timer-display { font-size: 1.4rem; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--accent); min-width: 72px; }
+    .timer-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -552,7 +407,6 @@
       box-shadow: 0 24px 48px rgba(0, 0, 0, 0.65);
     }
 
-    /* Toast */
     .toast {
       position: fixed;
       top: 76px;
@@ -570,24 +424,15 @@
       max-width: 340px;
     }
 
-
-
     @media (max-width: 640px) {
       .set-row { grid-template-columns: 28px 1fr 1fr 42px; gap: 6px; }
       .step-btn { width: 31px; height: 36px; }
       .kpi-val { font-size: 1.25rem; }
     }
-
-    @media print {
-      .topbar, .nav-wrap, .timer-bar, .readonly-banner, .no-print { display: none !important; }
-      body { background: #fff; color: #000; padding: 0; }
-      .card, .ex-card, .kpi-box { background: #fff; color: #000; border: 1px solid #cbd5e1; box-shadow: none; }
-    }
   </style>
 </head>
 <body>
 
-  <!-- FIXED TOPBAR + MENU -->
   <header class="topbar" id="mainHeader">
     <div class="topbar-inner">
       <div class="brand">
@@ -615,7 +460,6 @@
       </div>
     </div>
 
-    <!-- FIXED TABS -->
     <div class="nav-wrap">
       <div class="nav-tabs" id="navTabs">
         <button type="button" class="tab-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">📊 Dashboard</button>
@@ -628,29 +472,24 @@
     </div>
   </header>
 
-  <!-- MAIN CONTENT -->
   <main class="container">
     <div id="readonlyNotice" class="readonly-banner">
       <span>🔒 <strong>Modo Somente Leitura Ativo:</strong> Seus dados estão protegidos contra edições acidentais. Digite a Senha Mestre para editar cargas, fichas ou dieta.</span>
-      <button class="btn btn-amber btn-sm" onclick="openUnlockModal()">🔑 Digitar Senha Mestre</button>
+      <button type="button" class="btn btn-amber btn-sm" onclick="openUnlockModal()">🔑 Digitar Senha Mestre</button>
     </div>
 
-    <!-- TAB: DASHBOARD -->
+    <!-- DASHBOARD -->
     <section id="tab-dashboard" class="tab-panel">
       <div class="grid grid-4" id="dashboardKpis" style="margin-bottom:16px;"></div>
 
       <div class="grid grid-2" style="margin-bottom:16px;">
-        <!-- Athlete Profile -->
         <div class="card">
           <div class="card-header">
             <h2 class="card-title">👤 Perfil Biométrico & Metas</h2>
             <span class="badge badge-teal" id="goalBadge">Bulking</span>
           </div>
           <div class="grid grid-2" style="gap:10px;">
-            <div>
-              <label class="lbl">Nome do Atleta</label>
-              <input type="text" id="profName" data-editable="true" onchange="updateProfileFromUI()" />
-            </div>
+            <div><label class="lbl">Nome do Atleta</label><input type="text" id="profName" data-editable="true" onchange="updateProfileFromUI()" /></div>
             <div>
               <label class="lbl">Sexo Biológico</label>
               <select id="profSex" data-editable="true" onchange="updateProfileFromUI()">
@@ -658,22 +497,10 @@
                 <option value="F">Feminino</option>
               </select>
             </div>
-            <div>
-              <label class="lbl">Idade (anos)</label>
-              <input type="number" id="profAge" data-editable="true" onchange="updateProfileFromUI()" />
-            </div>
-            <div>
-              <label class="lbl">Altura (cm)</label>
-              <input type="number" id="profHeight" data-editable="true" onchange="updateProfileFromUI()" />
-            </div>
-            <div>
-              <label class="lbl">Peso Atual (kg)</label>
-              <input type="number" step="0.1" id="profWeight" data-editable="true" onchange="updateProfileFromUI()" />
-            </div>
-            <div>
-              <label class="lbl">% Gordura (BF)</label>
-              <input type="number" step="0.1" id="profBf" data-editable="true" onchange="updateProfileFromUI()" />
-            </div>
+            <div><label class="lbl">Idade (anos)</label><input type="number" id="profAge" data-editable="true" onchange="updateProfileFromUI()" /></div>
+            <div><label class="lbl">Altura (cm)</label><input type="number" id="profHeight" data-editable="true" onchange="updateProfileFromUI()" /></div>
+            <div><label class="lbl">Peso Atual (kg)</label><input type="number" step="0.1" id="profWeight" data-editable="true" onchange="updateProfileFromUI()" /></div>
+            <div><label class="lbl">% Gordura (BF)</label><input type="number" step="0.1" id="profBf" data-editable="true" onchange="updateProfileFromUI()" /></div>
             <div>
               <label class="lbl">Fator de Atividade</label>
               <select id="profActivity" data-editable="true" onchange="updateProfileFromUI()">
@@ -694,32 +521,26 @@
             </div>
           </div>
 
-          <!-- Hydration Tracker -->
           <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
               <span style="font-size:0.84rem; font-weight:700;">💧 Hidratação Diária (40 ml/kg)</span>
-              <span id="waterLabel" class="badge badge-blue">0 / 3300 ml</span>
+              <span id="waterLabel" class="badge badge-blue">0 / 3400 ml</span>
             </div>
             <div style="background:#090d16; height:10px; border-radius:99px; overflow:hidden; margin-bottom:10px;">
               <div id="waterBar" style="height:100%; width:0%; background:linear-gradient(90deg,#38bdf8,#14b8a6); transition:0.25s;"></div>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button class="btn btn-secondary btn-sm" data-editable="true" onclick="addWater(250)">+250 ml</button>
-              <button class="btn btn-secondary btn-sm" data-editable="true" onclick="addWater(500)">+500 ml</button>
-              <button class="btn btn-secondary btn-sm" data-editable="true" onclick="addWater(-250)">-250 ml</button>
-              <button class="btn btn-danger btn-sm" data-editable="true" onclick="resetWater()">Zerar</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-editable="true" onclick="addWater(250)">+250 ml</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-editable="true" onclick="addWater(500)">+500 ml</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-editable="true" onclick="addWater(-250)">-250 ml</button>
+              <button type="button" class="btn btn-danger btn-sm" data-editable="true" onclick="resetWater()">Zerar</button>
             </div>
           </div>
         </div>
 
-        <!-- Body Evolution Chart -->
         <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">📉 Peso Corporal vs % Gordura</h2>
-          </div>
-          <div class="chart-box">
-            <canvas id="chartBodyEvo"></canvas>
-          </div>
+          <div class="card-header"><h2 class="card-title">📉 Peso Corporal vs % Gordura</h2></div>
+          <div class="chart-box"><canvas id="chartBodyEvo"></canvas></div>
         </div>
       </div>
 
@@ -729,23 +550,17 @@
             <h2 class="card-title">🎯 Volume Semanal (Séries por Grupamento)</h2>
             <span class="badge badge-teal">Faixa Alvo: 10–20 séries</span>
           </div>
-          <div class="chart-box">
-            <canvas id="chartMuscleVol"></canvas>
-          </div>
+          <div class="chart-box"><canvas id="chartMuscleVol"></canvas></div>
         </div>
 
         <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">🍽️ Distribuição de Macronutrientes (Dia Atual)</h2>
-          </div>
-          <div class="chart-box">
-            <canvas id="chartMacros"></canvas>
-          </div>
+          <div class="card-header"><h2 class="card-title">🍽️ Distribuição de Macronutrientes (Dia Atual)</h2></div>
+          <div class="chart-box"><canvas id="chartMacros"></canvas></div>
         </div>
       </div>
     </section>
 
-    <!-- TAB: WORKOUT -->
+    <!-- WORKOUT -->
     <section id="tab-workout" class="tab-panel" style="display:none;">
       <div class="split-bar" id="splitSelector"></div>
 
@@ -756,16 +571,20 @@
             <div style="font-size:0.8rem; color:var(--text-muted);" id="splitLiveStats">Tonelagem da sessão: 0 kg</div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-secondary btn-sm" id="btnToggleCrud" data-editable="true" onclick="toggleSplitEditMode()">✏️ Editar Ficha (CRUD)</button>
-            <button class="btn btn-primary btn-sm" data-editable="true" onclick="finishWorkoutAndLock()">✅ Finalizar Treino, Salvar & Trancar</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="toggleGhostSessionPanel()">👻 Histórico Ghost da Ficha</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="openGlossaryModal()">📖 Siglas (RIR, 1RM, BF...)</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnToggleCrud" data-editable="true" onclick="toggleSplitEditMode()">✏️ Editar Ficha (CRUD)</button>
+            <button type="button" class="btn btn-primary btn-sm" data-editable="true" onclick="finishWorkoutAndLock()">✅ Finalizar Treino, Salvar & Trancar</button>
           </div>
         </div>
+
+        <div id="ghostSessionPanel" class="ghost-drawer" style="display:none;"></div>
 
         <div id="crudSplitTitleBox" style="display:none; margin-bottom:14px; padding:12px; background:var(--bg-input); border-radius:10px; border:1px dashed var(--accent);">
           <label class="lbl">Título da Divisão</label>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <input type="text" id="inputSplitTitle" style="flex:1;" onchange="renameCurrentSplit(this.value)" />
-            <button class="btn btn-primary btn-sm" onclick="addNewExercise()">➕ Novo Exercício</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="addNewExercise()">➕ Novo Exercício</button>
           </div>
         </div>
 
@@ -773,14 +592,14 @@
       </div>
     </section>
 
-    <!-- TAB: NUTRITION -->
+    <!-- NUTRITION -->
     <section id="tab-nutrition" class="tab-panel" style="display:none;">
       <div class="card" style="margin-bottom:16px;">
         <div class="card-header">
           <h2 class="card-title">⚡ Carb Cycling: Estratégia do Dia</h2>
           <div style="display:flex; gap:8px;">
-            <button class="btn btn-sm" id="btnDietTreino" onclick="setDietDayMode('treino')">🔥 Dia de Treino (Alto Carb)</button>
-            <button class="btn btn-sm" id="btnDietDescanso" onclick="setDietDayMode('descanso')">🧘 Dia de Descanso</button>
+            <button type="button" class="btn btn-sm" id="btnDietTreino" onclick="setDietDayMode('treino')">🔥 Dia de Treino (Alto Carb)</button>
+            <button type="button" class="btn btn-sm" id="btnDietDescanso" onclick="setDietDayMode('descanso')">🧘 Dia de Descanso</button>
           </div>
         </div>
         <div class="grid grid-4" id="nutritionKpis"></div>
@@ -790,20 +609,13 @@
         <div class="card" style="grid-column: 1 / -1;">
           <div class="card-header">
             <h2 class="card-title">🍲 Plano Alimentar Detalhado</h2>
-            <button class="btn btn-primary btn-sm" data-editable="true" onclick="openMealModal()">➕ Adicionar Refeição</button>
+            <button type="button" class="btn btn-primary btn-sm" data-editable="true" onclick="openMealModal()">➕ Adicionar Refeição</button>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Refeição / Horário</th>
-                  <th>Dia</th>
-                  <th>Alimentos & Quantidades</th>
-                  <th>Prot (g)</th>
-                  <th>Carb (g)</th>
-                  <th>Gord (g)</th>
-                  <th>Kcal</th>
-                  <th class="no-print">Ações</th>
+                  <th>Refeição / Horário</th><th>Dia</th><th>Alimentos & Quantidades</th><th>Prot (g)</th><th>Carb (g)</th><th>Gord (g)</th><th>Kcal</th><th>Ações</th>
                 </tr>
               </thead>
               <tbody id="mealTableBody"></tbody>
@@ -816,7 +628,7 @@
             <h2 class="card-title">💊 Protocolo de Suplementação & Ergogênicos</h2>
             <div style="display:flex; gap:8px;">
               <input type="text" id="newSuppInput" placeholder="Ex: Creatina 6g pós-treino" data-editable="true" style="max-width:240px;" />
-              <button class="btn btn-secondary btn-sm" data-editable="true" onclick="addSupplement()">Adicionar</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-editable="true" onclick="addSupplement()">Adicionar</button>
             </div>
           </div>
           <div id="suppList" class="grid grid-2" style="gap:10px;"></div>
@@ -824,7 +636,7 @@
       </div>
     </section>
 
-    <!-- TAB: EVOLUTION -->
+    <!-- EVOLUTION -->
     <section id="tab-evolution" class="tab-panel" style="display:none;">
       <div class="card" style="margin-bottom:16px;">
         <div class="card-header">
@@ -844,15 +656,11 @@
             <h2 class="card-title">💪 Progressão de Força (1RM Epley)</h2>
             <select id="sel1RMExercise" style="width:auto; max-width:240px;" onchange="render1RMChart()"></select>
           </div>
-          <div class="chart-box">
-            <canvas id="chart1RM"></canvas>
-          </div>
+          <div class="chart-box"><canvas id="chart1RM"></canvas></div>
         </div>
 
         <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">📏 Registrar Nova Avaliação Física</h2>
-          </div>
+          <div class="card-header"><h2 class="card-title">📏 Registrar Nova Avaliação Física</h2></div>
           <div class="grid grid-3" style="gap:8px;">
             <div><label class="lbl">Data</label><input type="date" id="evDate" data-editable="true" /></div>
             <div><label class="lbl">Peso (kg)</label><input type="number" step="0.1" id="evWeight" data-editable="true" /></div>
@@ -864,20 +672,16 @@
             <div><label class="lbl">Coxa (cm)</label><input type="number" step="0.1" id="evThigh" data-editable="true" /></div>
             <div><label class="lbl">Panturrilha (cm)</label><input type="number" step="0.1" id="evCalf" data-editable="true" /></div>
           </div>
-          <button class="btn btn-primary" style="margin-top:12px; width:100%;" data-editable="true" onclick="addEvaluationAndLock()">💾 Salvar Avaliação & Sincronizar</button>
+          <button type="button" class="btn btn-primary" style="margin-top:12px; width:100%;" data-editable="true" onclick="addEvaluationAndLock()">💾 Salvar Avaliação & Sincronizar</button>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">📋 Histórico Completo de Medidas</h2>
-        </div>
+        <div class="card-header"><h2 class="card-title">📋 Histórico Completo de Medidas</h2></div>
         <div class="table-wrap">
           <table>
             <thead>
-              <tr>
-                <th>Data</th><th>Peso</th><th>BF%</th><th>Massa Magra</th><th>Peito</th><th>Cintura</th><th>Braço</th><th>Coxa</th><th class="no-print">Ação</th>
-              </tr>
+              <tr><th>Data</th><th>Peso</th><th>BF%</th><th>Massa Magra</th><th>Peito</th><th>Cintura</th><th>Braço</th><th>Coxa</th><th>Ação</th></tr>
             </thead>
             <tbody id="evalTableBody"></tbody>
           </table>
@@ -885,59 +689,52 @@
       </div>
     </section>
 
-    <!-- TAB: HISTORY -->
+    <!-- HISTORY -->
     <section id="tab-history" class="tab-panel" style="display:none;">
       <div class="card">
         <div class="card-header">
           <h2 class="card-title">🗂️ Histórico de Sessões & Recordes</h2>
           <select id="filterHistorySplit" style="width:auto;" onchange="renderHistory()">
             <option value="ALL">Todas as Fichas</option>
-            <option value="A">Ficha A</option>
-            <option value="B">Ficha B</option>
-            <option value="C">Ficha C</option>
-            <option value="D">Ficha D</option>
-            <option value="E">Ficha E</option>
+            <option value="A">Ficha A</option><option value="B">Ficha B</option><option value="C">Ficha C</option><option value="D">Ficha D</option><option value="E">Ficha E</option>
           </select>
         </div>
         <div id="historyContainer"></div>
       </div>
     </section>
 
-    <!-- TAB: CLOUD, SECURITY & EXCEL -->
+    <!-- CLOUD & EXCEL -->
     <section id="tab-cloud" class="tab-panel" style="display:none;">
-      <div class="grid grid-2" style="margin-bottom:16px;">
+      <div class="grid grid-2">
         <div class="card">
           <div class="card-header">
             <h2 class="card-title">☁️ Conexão Google Planilhas + Senha Mestre</h2>
             <span class="badge badge-green">Conectado</span>
           </div>
           <p style="font-size:0.83rem; color:var(--text-muted); margin-top:0;">
-            Seu aplicativo já está apontado para a sua Planilha Google. Leitura (Pull) é livre; gravação na nuvem exige desbloqueio com a sua <strong>Senha Mestre</strong> e tranca automaticamente após salvar.
+            Leitura (Pull) é livre; gravação na nuvem exige desbloqueio com a sua <strong>Senha Mestre</strong> e tranca automaticamente após salvar.
           </p>
           <div style="margin-bottom:10px;">
             <label class="lbl">URL do Web App Google Apps Script (/exec)</label>
             <input type="password" id="cloudWebhookInput" data-editable="true" onchange="updateCloudSettings()" autocomplete="off" />
           </div>
           <div style="font-size:0.8rem; color:var(--accent); margin-bottom:14px;" id="cloudLastSyncLabel"></div>
-
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <button class="btn btn-secondary" onclick="pullFromCloud(false)">⬇️ Carregar Dados da Planilha (Pull)</button>
-            <button class="btn btn-primary" data-editable="true" onclick="saveCloudAndLock()">⬆️ Salvar na Planilha & Trancar (Push)</button>
+            <button type="button" class="btn btn-secondary" onclick="pullFromCloud(false)">⬇️ Carregar Dados da Planilha (Pull)</button>
+            <button type="button" class="btn btn-primary" data-editable="true" onclick="saveCloudAndLock()">⬆️ Salvar na Planilha & Trancar (Push)</button>
           </div>
         </div>
 
         <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">📊 Exportação Excel Online, CSV, PDF & Backup</h2>
-          </div>
+          <div class="card-header"><h2 class="card-title">📊 Exportação Excel Online, CSV, PDF & Backup</h2></div>
           <p style="font-size:0.83rem; color:var(--text-muted); margin-top:0;">
-            Baixe relatórios completos compatíveis com Microsoft Excel Online, Google Sheets ou imprima sua ficha em PDF.
+            Baixe relatórios compatíveis com Excel Online, Google Planilhas ou salve um backup completo.
           </p>
           <div class="grid grid-2" style="gap:10px;">
-            <button class="btn btn-secondary" onclick="exportMultiTabXLS()">📗 Baixar .XLS (4 Abas)</button>
-            <button class="btn btn-secondary" onclick="exportUTF8CSV()">📄 Baixar .CSV (UTF-8)</button>
-            <button class="btn btn-secondary" onclick="window.print()">🖨️ Gerar PDF / Imprimir</button>
-            <button class="btn btn-secondary" onclick="exportJSONBackup()">💾 Baixar Backup .JSON</button>
+            <button type="button" class="btn btn-secondary" onclick="exportMultiTabXLS()">📗 Baixar .XLS (4 Abas)</button>
+            <button type="button" class="btn btn-secondary" onclick="exportUTF8CSV()">📄 Baixar .CSV (UTF-8)</button>
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Gerar PDF / Imprimir</button>
+            <button type="button" class="btn btn-secondary" onclick="exportJSONBackup()">💾 Baixar Backup .JSON</button>
           </div>
           <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
             <label class="lbl">Restaurar Backup .JSON (Requer Desbloqueio)</label>
@@ -945,16 +742,14 @@
           </div>
         </div>
       </div>
-
     </section>
   </main>
 
-  <!-- FIXED BOTTOM REST TIMER -->
   <div class="timer-bar" id="restTimerBar" role="region" aria-label="Cronômetro de Descanso">
     <div class="timer-bar-inner">
       <div class="timer-status-group">
         <span class="timer-dot" id="timerDot"></span>
-        <span style="font-size:0.78rem; color:var(--text-muted); font-weight:800; letter-spacing:0.04em;">⏱️ DESCANSO</span>
+        <span style="font-size:0.78rem; color:var(--text-muted); font-weight:800;">⏱️ DESCANSO</span>
         <span class="timer-display" id="timerDisplay">00:00</span>
         <span id="timerStateLabel" class="badge badge-blue">Pronto</span>
       </div>
@@ -968,12 +763,11 @@
     </div>
   </div>
 
-  <!-- MODAL: MASTER PASSWORD UNLOCK -->
   <div class="modal-backdrop" id="modalUnlock">
     <div class="modal-card">
       <h3 style="margin:0 0 8px; font-size:1.15rem;">🔑 Desbloquear Modo Edição</h3>
       <p style="margin:0 0 14px; font-size:0.84rem; color:var(--text-muted);">
-        Digite sua <strong>Senha Mestre</strong> cadastrada no Google Apps Script. Ao salvar suas alterações, o sistema sincronizará e voltará a trancar automaticamente.
+        Digite sua <strong>Senha Mestre</strong>. Ao salvar, o sistema sincronizará e trancará automaticamente.
       </p>
       <form onsubmit="submitUnlockPassword(event)">
         <label class="lbl">Senha Mestre</label>
@@ -987,16 +781,12 @@
     </div>
   </div>
 
-  <!-- MODAL: ADD/EDIT MEAL -->
   <div class="modal-backdrop" id="modalMeal">
     <div class="modal-card">
       <h3 style="margin:0 0 12px; font-size:1.1rem;" id="modalMealTitle">Adicionar Refeição</h3>
       <input type="hidden" id="mealEditId" />
       <div class="grid" style="gap:10px;">
-        <div>
-          <label class="lbl">Horário & Nome da Refeição</label>
-          <input type="text" id="mealSlot" placeholder="Ex: 07:30 • Café da Manhã" />
-        </div>
+        <div><label class="lbl">Horário & Nome da Refeição</label><input type="text" id="mealSlot" /></div>
         <div>
           <label class="lbl">Tipo de Dia (Carb Cycling)</label>
           <select id="mealDayType">
@@ -1005,10 +795,7 @@
             <option value="descanso">Apenas Dia de Descanso</option>
           </select>
         </div>
-        <div>
-          <label class="lbl">Alimentos & Gramaturas</label>
-          <input type="text" id="mealFood" placeholder="Ex: 4 Ovos + 60g Aveia + 1 Banana" />
-        </div>
+        <div><label class="lbl">Alimentos & Gramaturas</label><input type="text" id="mealFood" /></div>
         <div class="grid grid-3" style="gap:8px;">
           <div><label class="lbl">Proteína (g)</label><input type="number" id="mealProt" value="0" /></div>
           <div><label class="lbl">Carbo (g)</label><input type="number" id="mealCarb" value="0" /></div>
@@ -1016,20 +803,35 @@
         </div>
       </div>
       <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
-        <button class="btn btn-secondary" onclick="closeMealModal()">Cancelar</button>
-        <button class="btn btn-primary" onclick="saveMealFromModal()">Salvar Refeição</button>
+        <button type="button" class="btn btn-secondary" onclick="closeMealModal()">Cancelar</button>
+        <button type="button" class="btn btn-primary" onclick="saveMealFromModal()">Salvar Refeição</button>
       </div>
     </div>
   </div>
 
-  <!-- TOAST -->
+  <div class="modal-backdrop" id="modalGlossary" onclick="if(event.target===this)closeGlossaryModal()">
+    <div class="modal-card" style="max-width:640px; max-height:85vh; overflow-y:auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+        <h3 style="margin:0; font-size:1.12rem;">📖 Glossário de Siglas & Termos Técnicos</h3>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeGlossaryModal()">✕ Fechar</button>
+      </div>
+      <div class="grid grid-2" style="gap:9px;">
+        <div class="glossary-item"><div class="glossary-term">RIR (Repetitions in Reserve)</div><div class="glossary-desc">Repetições que ainda sobrariam com boa técnica antes da falha muscular (ex.: RIR 1–2 = parar deixando 1 ou 2 na reserva).</div></div>
+        <div class="glossary-item"><div class="glossary-term">1RM (1 Repetition Maximum)</div><div class="glossary-desc">Carga máxima estimada para 1 repetição completa, calculada pela fórmula de Epley.</div></div>
+        <div class="glossary-item"><div class="glossary-term">BF (Body Fat / % Gordura)</div><div class="glossary-desc">Percentual de gordura corporal em relação ao peso total.</div></div>
+        <div class="glossary-item"><div class="glossary-term">TMB & GET</div><div class="glossary-desc">TMB = gasto calórico em repouso absoluto; GET = gasto energético total com atividade diária.</div></div>
+        <div class="glossary-item"><div class="glossary-term">Carb Cycling</div><div class="glossary-desc">Alternância de carboidratos entre Dia de Treino e Dia de Descanso.</div></div>
+        <div class="glossary-item"><div class="glossary-term">Histórico Ghost</div><div class="glossary-desc">Consulta em destaque suave de treinos anteriores da ficha para comparar e puxar cargas.</div></div>
+        <div class="glossary-item"><div class="glossary-term">Push / Pull / RDL</div><div class="glossary-desc">Push = empurrar; Pull = puxar; RDL = Romanian Deadlift (levantamento terra romeno).</div></div>
+        <div class="glossary-item"><div class="glossary-term">PWA, JSON, CSV & XLS</div><div class="glossary-desc">PWA = app instalável no celular; JSON = backup completo; CSV e XLS = formatos de planilha.</div></div>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toastBox"></div>
 
   <script>
-    // =========================================================================
-    // 1. INITIAL STATE & SECURITY VARIABLES (Volatile in-memory key only)
-    // =========================================================================
-    const STORAGE_KEY = "elitecoach_pro_v21_state";
+    const STORAGE_KEY = "elitecoach_pro_v26_state";
     const DEFAULT_STATE = {
   "activeTab": "dashboard",
   "activeSplit": "A",
@@ -2206,10 +2008,12 @@
 
     let state = loadLocalState();
     let isUnlocked = false;
-    let sessionMasterKey = null; // Never persisted to localStorage
+    let sessionMasterKey = null;
     let restInterval = null;
     let restRemaining = 0;
     let charts = {};
+    let showGhostDrawer = false;
+    let selectedGhostHistoryId = null;
 
     function mergeDeepState(base, override) {
       const out = JSON.parse(JSON.stringify(base));
@@ -2234,23 +2038,14 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           const merged = mergeDeepState(DEFAULT_STATE, parsed);
-          if (!merged.profile || !merged.profile.name) {
-            return JSON.parse(JSON.stringify(DEFAULT_STATE));
-          }
-          return merged;
+          if (merged.profile && merged.profile.name) return merged;
         }
-      } catch (e) {
-        console.warn("Erro ao ler localStorage:", e);
-      }
+      } catch (e) {}
       return JSON.parse(JSON.stringify(DEFAULT_STATE));
     }
 
     function persistLocal() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.warn("Erro ao gravar localStorage:", e);
-      }
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
     function showToast(msg, isError = false) {
@@ -2262,9 +2057,6 @@
       box._timer = setTimeout(() => { box.style.display = "none"; }, 3800);
     }
 
-    // =========================================================================
-    // 2. MASTER PASSWORD LOCK / UNLOCK ENGINE
-    // =========================================================================
     function requireUnlock() {
       if (!isUnlocked) {
         showToast("🔒 Modo leitura! Clique no cadeado e digite a Senha Mestre para editar.", true);
@@ -2278,7 +2070,6 @@
       const lockBtn = document.getElementById("btnLockToggle");
       const saveLockBtn = document.getElementById("btnSaveAndLock");
       const banner = document.getElementById("readonlyNotice");
-
       if (isUnlocked) {
         lockBtn.className = "lock-pill unlocked";
         lockBtn.innerHTML = "🔓 Edição Liberada (Trancar)";
@@ -2291,23 +2082,15 @@
         banner.style.display = "flex";
         state.editSplitMode = false;
       }
-
-      document.querySelectorAll("[data-editable='true']").forEach(el => {
-        el.disabled = !isUnlocked;
-      });
+      document.querySelectorAll("[data-editable='true']").forEach(el => { el.disabled = !isUnlocked; });
       const whInput = document.getElementById("cloudWebhookInput");
-      if (whInput) {
-        whInput.type = isUnlocked ? "url" : "password";
-      }
+      if (whInput) whInput.type = isUnlocked ? "url" : "password";
       syncHeaderOffset();
     }
 
     function handleLockButtonClick() {
-      if (isUnlocked) {
-        lockSystemImmediately("🔒 Interface trancada manualmente.");
-      } else {
-        openUnlockModal();
-      }
+      if (isUnlocked) lockSystemImmediately("🔒 Interface trancada manualmente.");
+      else openUnlockModal();
     }
 
     function lockSystemImmediately(msg) {
@@ -2333,44 +2116,32 @@
       e.preventDefault();
       const pwd = document.getElementById("inputMasterPwd").value.trim();
       if (!pwd) return;
-
       const btn = document.getElementById("btnConfirmUnlock");
       const errBox = document.getElementById("unlockErrorMsg");
       btn.disabled = true;
       btn.textContent = "⏳ Verificando no Google...";
       errBox.style.display = "none";
-
       const url = (state.cloud && state.cloud.webhookUrl) ? state.cloud.webhookUrl.trim() : "";
-
       try {
         if (url && navigator.onLine) {
-          const verifyResp = await fetch(`${url}?action=verify&pwd=${encodeURIComponent(pwd)}`, {
-            method: "GET",
-            redirect: "follow"
-          });
+          const verifyResp = await fetch(`${url}?action=verify&pwd=${encodeURIComponent(pwd)}`, { method: "GET", redirect: "follow" });
           const text = await verifyResp.text();
           let parsed = null;
           try { parsed = JSON.parse(text); } catch (_) {}
-
-          if (parsed && typeof parsed.valid === "boolean") {
-            if (!parsed.valid) {
-              errBox.textContent = "❌ Senha Mestre incorreta! Acesso negado pelo servidor.";
-              errBox.style.display = "block";
-              btn.disabled = false;
-              btn.textContent = "🔓 Validar & Desbloquear";
-              return;
-            }
+          if (parsed && typeof parsed.valid === "boolean" && !parsed.valid) {
+            errBox.textContent = "❌ Senha Mestre incorreta! Acesso negado pelo servidor.";
+            errBox.style.display = "block";
+            btn.disabled = false;
+            btn.textContent = "🔓 Validar & Desbloquear";
+            return;
           }
-          // If server hasn't been updated to V2.1 verify endpoint yet, still hold sessionMasterKey for doPost validation
         }
-
         sessionMasterKey = pwd;
         isUnlocked = true;
         closeUnlockModal();
         renderAll();
         showToast("🔓 Edição desbloqueada! Ao salvar, o sistema trancará automaticamente.");
       } catch (err) {
-        // Offline in gym fallback: unlock locally with key stored for next push
         sessionMasterKey = pwd;
         isUnlocked = true;
         closeUnlockModal();
@@ -2385,57 +2156,39 @@
     async function saveCloudAndLock() {
       if (!requireUnlock()) return;
       persistLocal();
-
       const url = (state.cloud && state.cloud.webhookUrl) ? state.cloud.webhookUrl.trim() : "";
       if (!url) {
-        lockSystemImmediately("💾 Salvo localmente e trancado! (Configure a URL na aba Nuvem)");
+        lockSystemImmediately("💾 Salvo localmente e trancado!");
         return;
       }
-
       showToast("☁️ Sincronizando com Google Planilhas e trancando...");
       try {
-        const payload = {
-          action: "push",
-          masterKey: sessionMasterKey,
-          state: state
-        };
         const resp = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload),
+          body: JSON.stringify({ action: "push", masterKey: sessionMasterKey, state }),
           redirect: "follow"
         });
         const resText = await resp.text();
         let resJson = null;
         try { resJson = JSON.parse(resText); } catch (_) {}
-
         if (resJson && resJson.status === "error") {
           showToast("❌ Google recusou gravação: " + (resJson.message || "Senha Mestre inválida!"), true);
           return;
         }
-
-        const stamp = new Date().toLocaleString("pt-BR");
-        state.cloud.lastSync = "Última sincronização com sucesso: " + stamp;
+        state.cloud.lastSync = "Última sincronização com sucesso: " + new Date().toLocaleString("pt-BR");
         persistLocal();
         lockSystemImmediately("✅ Salvo na Planilha Google e Bloqueado com sucesso! 🔒");
       } catch (err) {
-        console.error(err);
-        lockSystemImmediately("💾 Salvo no aparelho e trancado! (Sem rede no momento para nuvem)");
+        lockSystemImmediately("💾 Salvo no aparelho e trancado!");
       }
     }
 
     async function pullFromCloud(silent = false) {
       const url = (state.cloud && state.cloud.webhookUrl) ? state.cloud.webhookUrl.trim() : "";
-      if (!url) {
-        if (!silent) showToast("Informe a URL do Google Apps Script primeiro.", true);
-        return;
-      }
-      if (!silent) showToast("⬇️ Buscando dados mais recentes da Planilha Google...");
+      if (!url) return;
       try {
-        const resp = await fetch(`${url}?action=pull&t=${Date.now()}`, {
-          method: "GET",
-          redirect: "follow"
-        });
+        const resp = await fetch(`${url}?action=pull&t=${Date.now()}`, { method: "GET", redirect: "follow" });
         const rawTxt = await resp.text();
         let data = null;
         try { data = JSON.parse(rawTxt); } catch (_) { data = null; }
@@ -2449,44 +2202,28 @@
           renderAll();
           if (!silent) showToast("✅ Dados sincronizados da sua Planilha Google!");
         } else if (!silent) {
-          showToast("Nenhum backup válido encontrado na nuvem; mantendo dados locais.", true);
+          showToast("Nenhum backup encontrado na nuvem; mantendo dados atuais.", true);
         }
       } catch (e) {
-        if (!silent) showToast("Não foi possível buscar da nuvem agora (verifique sua conexão).", true);
+        if (!silent) showToast("Não foi possível buscar da nuvem agora.", true);
       }
     }
 
-    // =========================================================================
-    // 3. SCIENTIFIC CALCULATIONS (Mifflin-St Jeor + Epley 1RM)
-    // =========================================================================
     function calcMetabolics() {
       const p = state.profile;
-      const w = Number(p.weight) || 80;
-      const h = Number(p.height) || 175;
-      const a = Number(p.age) || 25;
+      const w = Number(p.weight) || 85;
+      const h = Number(p.height) || 178;
+      const a = Number(p.age) || 27;
       const act = Number(p.activity) || 1.55;
-
-      const tmb = p.sex === "M"
-        ? (10 * w) + (6.25 * h) - (5 * a) + 5
-        : (10 * w) + (6.25 * h) - (5 * a) - 161;
-
+      const tmb = p.sex === "M" ? (10 * w) + (6.25 * h) - (5 * a) + 5 : (10 * w) + (6.25 * h) - (5 * a) - 161;
       const get = tmb * act;
       let targetKcal = get;
       if (p.goal === "Cutting") targetKcal = get - 450;
       else if (p.goal === "Bulking") targetKcal = get + 320;
-
-      const fatMass = w * ((Number(p.bf) || 14) / 100);
+      const fatMass = w * ((Number(p.bf) || 13.4) / 100);
       const leanMass = w - fatMass;
       const waterGoal = Math.round(w * 40);
-
-      return {
-        tmb: Math.round(tmb),
-        get: Math.round(get),
-        targetKcal: Math.round(targetKcal),
-        leanMass: leanMass.toFixed(1),
-        fatMass: fatMass.toFixed(1),
-        waterGoal
-      };
+      return { tmb: Math.round(tmb), get: Math.round(get), targetKcal: Math.round(targetKcal), leanMass: leanMass.toFixed(1), fatMass: fatMass.toFixed(1), waterGoal };
     }
 
     function calcEpley1RM(load, reps) {
@@ -2500,19 +2237,12 @@
     function getLastExerciseRecord(exName) {
       const hist = state.workoutHistory || [];
       for (let i = hist.length - 1; i >= 0; i--) {
-        const found = (hist[i].exercises || []).find(
-          e => e.name.toLowerCase().trim() === exName.toLowerCase().trim()
-        );
-        if (found) {
-          return { date: hist[i].date, ...found };
-        }
+        const found = (hist[i].exercises || []).find(e => e.name.toLowerCase().trim() === exName.toLowerCase().trim());
+        if (found) return { date: hist[i].date, ...found };
       }
       return null;
     }
 
-    // =========================================================================
-    // 4. NAVIGATION & RENDERING
-    // =========================================================================
     function switchTab(tabId) {
       state.activeTab = tabId;
       document.querySelectorAll(".tab-panel").forEach(sec => {
@@ -2528,18 +2258,13 @@
     function syncHeaderOffset() {
       const hdr = document.getElementById("mainHeader");
       const tbar = document.getElementById("restTimerBar");
-      if (hdr) {
-        document.body.style.paddingTop = (hdr.offsetHeight + 16) + "px";
-      }
-      if (tbar) {
-        document.body.style.paddingBottom = (tbar.offsetHeight + 24) + "px";
-      }
+      if (hdr) document.body.style.paddingTop = (hdr.offsetHeight + 16) + "px";
+      if (tbar) document.body.style.paddingBottom = (tbar.offsetHeight + 24) + "px";
     }
 
     function renderAll() {
       document.getElementById("headerAthleteSub").textContent =
         `${state.profile.name} • ${state.profile.weight}kg (${state.profile.bf}% BF) • ${state.profile.goal}`;
-
       renderDashboard();
       renderWorkout();
       renderNutrition();
@@ -2549,44 +2274,25 @@
       applyLockStateUI();
     }
 
-    // --- DASHBOARD ---
     function renderDashboard() {
       const m = calcMetabolics();
       const p = state.profile;
-
       document.getElementById("profName").value = p.name || "";
       document.getElementById("profSex").value = p.sex || "M";
-      document.getElementById("profAge").value = p.age || 25;
-      document.getElementById("profHeight").value = p.height || 175;
-      document.getElementById("profWeight").value = p.weight || 80;
-      document.getElementById("profBf").value = p.bf || 14;
+      document.getElementById("profAge").value = p.age || 27;
+      document.getElementById("profHeight").value = p.height || 178;
+      document.getElementById("profWeight").value = p.weight || 85;
+      document.getElementById("profBf").value = p.bf || 13.4;
       document.getElementById("profActivity").value = String(p.activity || 1.55);
       document.getElementById("profGoal").value = p.goal === "Manutenção" ? "Manutencao" : (p.goal || "Bulking");
       document.getElementById("goalBadge").textContent = p.goal || "Bulking";
-
       const totalTonnage = (state.workoutHistory || []).reduce((acc, h) => acc + (Number(h.tonnage) || 0), 0);
 
       document.getElementById("dashboardKpis").innerHTML = `
-        <div class="kpi-box">
-          <div class="kpi-label">Meta Calórica (${p.goal})</div>
-          <div class="kpi-val">${m.targetKcal} <small style="font-size:0.8rem">kcal</small></div>
-          <div class="kpi-sub">TMB: ${m.tmb} kcal | GET: ${m.get} kcal</div>
-        </div>
-        <div class="kpi-box">
-          <div class="kpi-label">Composição Corporal</div>
-          <div class="kpi-val">${m.leanMass} <small style="font-size:0.8rem">kg MM</small></div>
-          <div class="kpi-sub">Massa Gorda: ${m.fatMass} kg (${p.bf}% BF)</div>
-        </div>
-        <div class="kpi-box">
-          <div class="kpi-label">Sessões Registradas</div>
-          <div class="kpi-val">${(state.workoutHistory || []).length}</div>
-          <div class="kpi-sub">Tonelagem acum.: ${totalTonnage.toLocaleString('pt-BR')} kg</div>
-        </div>
-        <div class="kpi-box">
-          <div class="kpi-label">Status de Segurança</div>
-          <div class="kpi-val" style="color:${isUnlocked ? '#10b981' : '#f59e0b'}">${isUnlocked ? 'Aberto' : 'Trancado'}</div>
-          <div class="kpi-sub">${isUnlocked ? 'Pronto para editar' : 'Protegido por Senha Mestre'}</div>
-        </div>
+        <div class="kpi-box"><div class="kpi-label">Meta Calórica (${p.goal})</div><div class="kpi-val">${m.targetKcal} <small style="font-size:0.8rem">kcal</small></div><div class="kpi-sub">TMB: ${m.tmb} kcal | GET: ${m.get} kcal</div></div>
+        <div class="kpi-box"><div class="kpi-label">Composição Corporal</div><div class="kpi-val">${m.leanMass} <small style="font-size:0.8rem">kg MM</small></div><div class="kpi-sub">Massa Gorda: ${m.fatMass} kg (${p.bf}% BF)</div></div>
+        <div class="kpi-box"><div class="kpi-label">Sessões Registradas</div><div class="kpi-val">${(state.workoutHistory || []).length}</div><div class="kpi-sub">Tonelagem acum.: ${totalTonnage.toLocaleString('pt-BR')} kg</div></div>
+        <div class="kpi-box"><div class="kpi-label">Status de Segurança</div><div class="kpi-val" style="color:${isUnlocked ? '#10b981' : '#f59e0b'}">${isUnlocked ? 'Aberto' : 'Trancado'}</div><div class="kpi-sub">${isUnlocked ? 'Pronto para editar' : 'Protegido por Senha Mestre'}</div></div>
       `;
 
       const wNow = Number(state.waterMl) || 0;
@@ -2594,13 +2300,10 @@
       document.getElementById("waterLabel").textContent = `${wNow} / ${m.waterGoal} ml (${pct}%)`;
       document.getElementById("waterBar").style.width = pct + "%";
 
-      if (state.activeTab === "dashboard" && window.Chart) {
-        renderDashboardCharts();
-      }
+      if (state.activeTab === "dashboard" && window.Chart) renderDashboardCharts();
     }
 
     function renderDashboardCharts() {
-      // 1. Body Evolution Chart
       const evals = state.evaluations || [];
       const ctx1 = document.getElementById("chartBodyEvo");
       if (charts.bodyEvo) charts.bodyEvo.destroy();
@@ -2609,27 +2312,12 @@
         data: {
           labels: evals.map(e => e.date),
           datasets: [
-            {
-              label: "Peso (kg)",
-              data: evals.map(e => e.weight),
-              borderColor: "#14b8a6",
-              backgroundColor: "rgba(20,184,166,0.15)",
-              tension: 0.3,
-              fill: true,
-              yAxisID: "y"
-            },
-            {
-              label: "% BF",
-              data: evals.map(e => e.bf),
-              borderColor: "#f59e0b",
-              tension: 0.3,
-              yAxisID: "y1"
-            }
+            { label: "Peso (kg)", data: evals.map(e => e.weight), borderColor: "#14b8a6", backgroundColor: "rgba(20,184,166,0.15)", tension: 0.3, fill: true, yAxisID: "y" },
+            { label: "% BF", data: evals.map(e => e.bf), borderColor: "#f59e0b", tension: 0.3, yAxisID: "y1" }
           ]
         },
         options: {
-          responsive: true,
-          maintainAspectRatio: false,
+          responsive: true, maintainAspectRatio: false,
           plugins: { legend: { labels: { color: "#cbd5e1" } } },
           scales: {
             x: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(51,65,85,0.3)" } },
@@ -2639,7 +2327,6 @@
         }
       });
 
-      // 2. Muscle Volume Chart
       const volMap = {};
       Object.values(state.splits || {}).forEach(sp => {
         (sp.exercises || []).forEach(ex => {
@@ -2653,48 +2340,25 @@
         type: "bar",
         data: {
           labels: Object.keys(volMap),
-          datasets: [{
-            label: "Séries Semanais",
-            data: Object.values(volMap),
-            backgroundColor: Object.values(volMap).map(v => v >= 10 && v <= 20 ? "#14b8a6" : "#3b82f6"),
-            borderRadius: 6
-          }]
+          datasets: [{ label: "Séries Semanais", data: Object.values(volMap), backgroundColor: Object.values(volMap).map(v => v >= 10 && v <= 20 ? "#14b8a6" : "#3b82f6"), borderRadius: 6 }]
         },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: {
-            x: { ticks: { color: "#94a3b8" }, grid: { display: false } },
-            y: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(51,65,85,0.3)" } }
-          }
-        }
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: "#94a3b8" } }, y: { ticks: { color: "#94a3b8" } } } }
       });
 
-      // 3. Macros Chart
       const dayMode = state.dietDayMode || "treino";
       const activeMeals = (state.meals || []).filter(m => m.dayType === "ambos" || m.dayType === dayMode);
       const totP = activeMeals.reduce((s, m) => s + Number(m.prot || 0), 0);
       const totC = activeMeals.reduce((s, m) => s + Number(m.carb || 0), 0);
       const totF = activeMeals.reduce((s, m) => s + Number(m.fat || 0), 0);
-
       const ctx3 = document.getElementById("chartMacros");
       if (charts.macros) charts.macros.destroy();
       charts.macros = new Chart(ctx3, {
         type: "doughnut",
         data: {
           labels: [`Proteína (${totP}g)`, `Carboidrato (${totC}g)`, `Gordura (${totF}g)`],
-          datasets: [{
-            data: [totP * 4, totC * 4, totF * 9],
-            backgroundColor: ["#3b82f6", "#14b8a6", "#f59e0b"],
-            borderWidth: 0
-          }]
+          datasets: [{ data: [totP * 4, totC * 4, totF * 9], backgroundColor: ["#3b82f6", "#14b8a6", "#f59e0b"], borderWidth: 0 }]
         },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { position: "bottom", labels: { color: "#cbd5e1" } } }
-        }
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom", labels: { color: "#cbd5e1" } } } }
       });
     }
 
@@ -2702,10 +2366,10 @@
       if (!requireUnlock()) { renderDashboard(); return; }
       state.profile.name = document.getElementById("profName").value.trim() || "Atleta";
       state.profile.sex = document.getElementById("profSex").value;
-      state.profile.age = Number(document.getElementById("profAge").value) || 25;
-      state.profile.height = Number(document.getElementById("profHeight").value) || 175;
-      state.profile.weight = Number(document.getElementById("profWeight").value) || 80;
-      state.profile.bf = Number(document.getElementById("profBf").value) || 14;
+      state.profile.age = Number(document.getElementById("profAge").value) || 27;
+      state.profile.height = Number(document.getElementById("profHeight").value) || 178;
+      state.profile.weight = Number(document.getElementById("profWeight").value) || 85;
+      state.profile.bf = Number(document.getElementById("profBf").value) || 13.4;
       state.profile.activity = Number(document.getElementById("profActivity").value) || 1.55;
       state.profile.goal = document.getElementById("profGoal").value;
       persistLocal();
@@ -2726,264 +2390,136 @@
       renderDashboard();
     }
 
-    // --- WORKOUTS (A-E, Ghost Load, 1RM, CRUD) ---
+    function toggleGhostSessionPanel() {
+      showGhostDrawer = !showGhostDrawer;
+      renderGhostSessionPanel();
+    }
+
+    function renderGhostSessionPanel() {
+      const panel = document.getElementById("ghostSessionPanel");
+      if (!panel) return;
+      if (!showGhostDrawer) { panel.style.display = "none"; return; }
+      const spKey = state.activeSplit || "A";
+      const list = (state.workoutHistory || []).filter(h => h.split === spKey).slice().reverse();
+      panel.style.display = "block";
+      if (list.length === 0) {
+        panel.innerHTML = `<div class="ghost-drawer-header"><div class="ghost-drawer-title">👻 Histórico Ghost — Treino ${spKey}</div><button type="button" class="btn btn-secondary btn-sm" onclick="toggleGhostSessionPanel()">Ocultar</button></div><p style="margin:8px 0 0; font-size:0.8rem; color:var(--text-muted);">Nenhuma sessão registrada para a ficha Treino ${spKey} ainda.</p>`;
+        return;
+      }
+      const activeSess = list.find(s => s.id === selectedGhostHistoryId) || list[0];
+      selectedGhostHistoryId = activeSess.id;
+      const optionsHtml = list.map((s, idx) => `<option value="${s.id}" ${s.id === activeSess.id ? 'selected' : ''}>${s.date} ${idx === 0 ? '(Última)' : ''} • ${(s.tonnage || 0).toLocaleString('pt-BR')} kg</option>`).join("");
+      const chipsHtml = (activeSess.exercises || []).map(ex => `<div class="ghost-ex-chip"><strong>${escapeHtml(ex.name)}</strong><div class="ghost-ex-meta">${escapeHtml(ex.setsSummary || (ex.bestLoad + 'kg × ' + ex.bestReps + ' reps'))} • 1RM: ${ex.est1RM || 0}kg</div></div>`).join("");
+      panel.innerHTML = `<div class="ghost-drawer-header"><div class="ghost-drawer-title">👻 Histórico Ghost — Treino ${spKey} <span class="badge badge-teal">Tonelagem: ${(activeSess.tonnage || 0).toLocaleString('pt-BR')} kg</span></div><div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;"><select style="width:auto; max-width:290px; padding:6px 9px; font-size:0.78rem;" onchange="selectedGhostHistoryId=this.value;renderGhostSessionPanel()">${optionsHtml}</select><button type="button" class="btn btn-secondary btn-sm" data-editable="true" onclick="applyGhostLoadsToCurrentSplit('${activeSess.id}')">⚡ Puxar Cargas</button><button type="button" class="btn btn-secondary btn-sm" onclick="toggleGhostSessionPanel()">Ocultar</button></div></div><div class="ghost-session-grid">${chipsHtml}</div>`;
+      applyLockStateUI();
+    }
+
+    function applyGhostLoadsToCurrentSplit(histId) {
+      if (!requireUnlock()) return;
+      const spKey = state.activeSplit || "A";
+      const sp = state.splits[spKey];
+      const sess = (state.workoutHistory || []).find(h => h.id === histId);
+      if (!sp || !sess) return;
+      let count = 0;
+      (sp.exercises || []).forEach(ex => {
+        const match = (sess.exercises || []).find(e => e.name.toLowerCase().trim() === ex.name.toLowerCase().trim());
+        if (match && Number(match.bestLoad) > 0) {
+          (ex.sets || []).forEach(s => { s.load = Number(match.bestLoad); if (Number(match.bestReps) > 0) s.reps = Number(match.bestReps); s.done = false; });
+          count++;
+        }
+      });
+      persistLocal();
+      renderWorkout();
+      applyLockStateUI();
+      showToast(`⚡ Cargas da sessão de ${sess.date} aplicadas em ${count} exercício(s)!`);
+    }
+
+    function openGlossaryModal() { document.getElementById("modalGlossary").classList.add("open"); }
+    function closeGlossaryModal() { document.getElementById("modalGlossary").classList.remove("open"); }
+
     function renderWorkout() {
       const spKey = state.activeSplit || "A";
       const splitKeys = ["A", "B", "C", "D", "E"];
-      document.getElementById("splitSelector").innerHTML = splitKeys.map(k => `
-        <button class="split-pill ${k === spKey ? 'active' : ''}" onclick="selectSplit('${k}')">
-          Treino ${k}
-        </button>
-      `).join("");
-
+      document.getElementById("splitSelector").innerHTML = splitKeys.map(k => `<button type="button" class="split-pill ${k === spKey ? 'active' : ''}" onclick="selectSplit('${k}')">Treino ${k}</button>`).join("");
       const sp = state.splits[spKey] || { title: `Treino ${spKey}`, exercises: [] };
       document.getElementById("splitTitleHeading").textContent = sp.title;
       document.getElementById("inputSplitTitle").value = sp.title;
       document.getElementById("crudSplitTitleBox").style.display = (isUnlocked && state.editSplitMode) ? "block" : "none";
       document.getElementById("btnToggleCrud").textContent = state.editSplitMode ? "✅ Concluir Edição da Ficha" : "✏️ Editar Ficha (CRUD)";
 
-      let liveTonnage = 0;
-      let doneSetsCount = 0;
-      let totalSetsCount = 0;
-
+      let liveTonnage = 0, doneSetsCount = 0, totalSetsCount = 0;
       const listHtml = (sp.exercises || []).map((ex, exIdx) => {
         const sets = ex.sets || [];
         totalSetsCount += sets.length;
-        let bestLoadToday = 0;
-        let bestRepsToday = 0;
-        let best1RMToday = 0;
-
+        let bestLoadToday = 0, bestRepsToday = 0, best1RMToday = 0;
         sets.forEach(s => {
-          if (s.done) {
-            doneSetsCount++;
-            liveTonnage += (Number(s.load) || 0) * (Number(s.reps) || 0);
-          }
+          if (s.done) { doneSetsCount++; liveTonnage += (Number(s.load) || 0) * (Number(s.reps) || 0); }
           const e1rm = calcEpley1RM(s.load, s.reps);
-          if (e1rm > best1RMToday) {
-            best1RMToday = e1rm;
-            bestLoadToday = Number(s.load) || 0;
-            bestRepsToday = Number(s.reps) || 0;
-          }
+          if (e1rm > best1RMToday) { best1RMToday = e1rm; bestLoadToday = Number(s.load) || 0; bestRepsToday = Number(s.reps) || 0; }
         });
-
-        // Ghost Load Comparison
         const prev = getLastExerciseRecord(ex.name);
-        let ghostHtml = `<span style="color:var(--text-muted)">Sem histórico anterior registrado para este exercício</span>`;
+        let ghostHtml = `<span style="color:var(--text-muted)">Sem histórico anterior registrado</span>`;
         if (prev) {
           const diffLoad = +(bestLoadToday - prev.bestLoad).toFixed(1);
-          const diffReps = bestRepsToday - prev.bestReps;
-          let statusBadge = `<span class="badge badge-blue">Meta igualada</span>`;
-          if (diffLoad > 0) statusBadge = `<span class="badge badge-green">🔥 +${diffLoad} kg de sobrecarga!</span>`;
-          else if (diffLoad === 0 && diffReps > 0) statusBadge = `<span class="badge badge-green">⚡ +${diffReps} rep(s)</span>`;
-          else if (diffLoad < 0) statusBadge = `<span class="badge badge-amber">⚠️ ${diffLoad} kg vs último</span>`;
-
-          ghostHtml = `
-            <span>👻 <strong>Último (${prev.date}):</strong> ${prev.bestLoad}kg × ${prev.bestReps} reps (1RM: ${prev.est1RM}kg)</span>
-            ${statusBadge}
-          `;
+          let badge = `<span class="badge badge-blue">Meta igualada</span>`;
+          if (diffLoad > 0) badge = `<span class="badge badge-green">🔥 +${diffLoad} kg</span>`;
+          else if (diffLoad < 0) badge = `<span class="badge badge-amber">⚠️ ${diffLoad} kg</span>`;
+          ghostHtml = `<span>👻 <strong>Último (${prev.date}):</strong> ${prev.bestLoad}kg × ${prev.bestReps} reps (1RM: ${prev.est1RM}kg)</span>${badge}`;
         }
-
         const crudControls = (isUnlocked && state.editSplitMode) ? `
           <div style="background:rgba(15,23,42,0.85); padding:10px; border-radius:9px; margin-bottom:10px; border:1px dashed var(--border-light);">
-            <div class="grid grid-3" style="gap:8px; margin-bottom:8px;">
-              <div>
-                <label class="lbl">Nome do Exercício</label>
-                <input type="text" value="${escapeHtml(ex.name)}" onchange="updateExField(${exIdx}, 'name', this.value)" />
-              </div>
-              <div>
-                <label class="lbl">Grupo Muscular</label>
-                <input type="text" value="${escapeHtml(ex.muscle)}" onchange="updateExField(${exIdx}, 'muscle', this.value)" />
-              </div>
-              <div>
-                <label class="lbl">Técnica / RIR</label>
-                <input type="text" value="${escapeHtml(ex.tech || '')}" onchange="updateExField(${exIdx}, 'tech', this.value)" />
-              </div>
-              <div>
-                <label class="lbl">Faixa de Reps Alvo</label>
-                <input type="text" value="${escapeHtml(ex.targetReps || '8-12')}" onchange="updateExField(${exIdx}, 'targetReps', this.value)" />
-              </div>
-              <div>
-                <label class="lbl">Descanso (seg)</label>
-                <input type="number" value="${Number(ex.rest || 90)}" onchange="updateExField(${exIdx}, 'rest', Number(this.value))" />
-              </div>
+            <div class="grid grid-3" style="gap:8px;">
+              <div><label class="lbl">Nome do Exercício</label><input type="text" value="${escapeHtml(ex.name)}" onchange="updateExField(${exIdx}, 'name', this.value)" /></div>
+              <div><label class="lbl">Grupo Muscular</label><input type="text" value="${escapeHtml(ex.muscle)}" onchange="updateExField(${exIdx}, 'muscle', this.value)" /></div>
+              <div><label class="lbl">Técnica / RIR</label><input type="text" value="${escapeHtml(ex.tech || '')}" onchange="updateExField(${exIdx}, 'tech', this.value)" /></div>
+              <div><label class="lbl">Faixa de Reps Alvo</label><input type="text" value="${escapeHtml(ex.targetReps || '8-12')}" onchange="updateExField(${exIdx}, 'targetReps', this.value)" /></div>
+              <div><label class="lbl">Descanso (seg)</label><input type="number" value="${Number(ex.rest || 90)}" onchange="updateExField(${exIdx}, 'rest', Number(this.value))" /></div>
               <div style="display:flex; align-items:flex-end; gap:6px; flex-wrap:wrap;">
-                <button class="btn btn-secondary btn-sm" onclick="addSetToEx(${exIdx})">+ Série</button>
-                <button class="btn btn-secondary btn-sm" onclick="removeSetFromEx(${exIdx})">- Série</button>
-                <button class="btn btn-secondary btn-sm" onclick="moveEx(${exIdx}, -1)">↑</button>
-                <button class="btn btn-secondary btn-sm" onclick="moveEx(${exIdx}, 1)">↓</button>
-                <button class="btn btn-danger btn-sm" onclick="deleteEx(${exIdx})">🗑️</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="addSetToEx(${exIdx})">+ Série</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="removeSetFromEx(${exIdx})">- Série</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="moveEx(${exIdx}, -1)">↑</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="moveEx(${exIdx}, 1)">↓</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="deleteEx(${exIdx})">🗑️</button>
               </div>
             </div>
-          </div>
-        ` : "";
+          </div>` : "";
 
         const setsHtml = sets.map((s, sIdx) => `
           <div class="set-row">
             <div class="set-num">${sIdx + 1}ª</div>
             <div class="stepper">
-              <button class="step-btn" data-editable="true" onclick="stepSet(${exIdx}, ${sIdx}, 'load', -2.5)">−</button>
+              <button type="button" class="step-btn" data-editable="true" onclick="stepSet(${exIdx}, ${sIdx}, 'load', -2.5)">−</button>
               <input type="number" step="0.5" value="${s.load}" data-editable="true" onchange="editSetDirect(${exIdx}, ${sIdx}, 'load', this.value)" />
-              <button class="step-btn" data-editable="true" onclick="stepSet(${exIdx}, ${sIdx}, 'load', 2.5)">+</button>
+              <button type="button" class="step-btn" data-editable="true" onclick="stepSet(${exIdx}, ${sIdx}, 'load', 2.5)">+</button>
             </div>
             <div class="stepper">
-              <button class="step-btn" data-editable="true" onclick="stepSet(${exIdx}, ${sIdx}, 'reps', -1)">−</button>
+              <button type="button" class="step-btn" data-editable="true" onclick="stepSet(${exIdx}, ${sIdx}, 'reps', -1)">−</button>
               <input type="number" value="${s.reps}" data-editable="true" onchange="editSetDirect(${exIdx}, ${sIdx}, 'reps', this.value)" />
-              <button class="step-btn" data-editable="true" onclick="stepSet(${exIdx}, ${sIdx}, 'reps', 1)">+</button>
+              <button type="button" class="step-btn" data-editable="true" onclick="stepSet(${exIdx}, ${sIdx}, 'reps', 1)">+</button>
             </div>
-            <button class="check-btn ${s.done ? 'done' : ''}" data-editable="true" onclick="toggleSetDone(${exIdx}, ${sIdx}, ${Number(ex.rest || 90)})">
-              ✓
-            </button>
-          </div>
-        `).join("");
+            <button type="button" class="check-btn ${s.done ? 'done' : ''}" data-editable="true" onclick="toggleSetDone(${exIdx}, ${sIdx}, ${Number(ex.rest || 90)})">✓</button>
+          </div>`).join("");
 
-        return `
-          <div class="ex-card">
-            <div class="ex-top">
-              <div>
-                <div class="ex-name">${escapeHtml(ex.name)}</div>
-                <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;">
-                  <span class="badge badge-teal">${escapeHtml(ex.muscle)}</span>
-                  <span class="badge badge-blue">Alvo: ${escapeHtml(ex.targetReps || '8-12')} reps</span>
-                  <span class="badge badge-amber">⏱️ ${ex.rest || 90}s</span>
-                  ${ex.tech ? `<span class="badge" style="background:#1e293b;color:#cbd5e1;">${escapeHtml(ex.tech)}</span>` : ""}
-                </div>
-              </div>
-              <div style="text-align:right;">
-                <div style="font-size:0.74rem; color:var(--text-muted); font-weight:700;">1RM ESTIMADO</div>
-                <div style="font-size:1.1rem; font-weight:900; color:var(--accent);">${best1RMToday} kg</div>
-              </div>
-            </div>
-            <div class="ghost-bar">${ghostHtml}</div>
-            ${crudControls}
-            <div style="display:grid; grid-template-columns:36px 1fr 1fr 48px; gap:8px; font-size:0.72rem; color:var(--text-muted); font-weight:700; text-align:center; padding-bottom:4px;">
-              <span>SÉRIE</span><span>CARGA (KG)</span><span>REPETIÇÕES</span><span>FEITO</span>
-            </div>
-            ${setsHtml}
-          </div>
-        `;
+        return `<div class="ex-card"><div class="ex-top"><div><div class="ex-name">${escapeHtml(ex.name)}</div><div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;"><span class="badge badge-teal">${escapeHtml(ex.muscle)}</span><span class="badge badge-blue">Alvo: ${escapeHtml(ex.targetReps || '8-12')} reps</span><span class="badge badge-amber">⏱️ ${ex.rest || 90}s</span>${ex.tech ? `<span class="badge" style="background:#1e293b;color:#cbd5e1;">${escapeHtml(ex.tech)}</span>` : ""}</div></div><div style="text-align:right;"><div style="font-size:0.74rem; color:var(--text-muted); font-weight:700;">1RM ESTIMADO</div><div style="font-size:1.1rem; font-weight:900; color:var(--accent);">${best1RMToday} kg</div></div></div><div class="ghost-bar">${ghostHtml}</div>${crudControls}${setsHtml}</div>`;
       }).join("");
 
       document.getElementById("exerciseList").innerHTML = listHtml;
-      document.getElementById("splitLiveStats").textContent =
-        `Séries concluídas: ${doneSetsCount}/${totalSetsCount} • Tonelagem validada hoje: ${liveTonnage.toLocaleString('pt-BR')} kg`;
+      document.getElementById("splitLiveStats").textContent = `Séries concluídas: ${doneSetsCount}/${totalSetsCount} • Tonelagem validada hoje: ${liveTonnage.toLocaleString('pt-BR')} kg`;
+      renderGhostSessionPanel();
     }
 
-    function selectSplit(k) {
-      state.activeSplit = k;
-      renderWorkout();
-      applyLockStateUI();
-    }
-
-    function stepSet(exIdx, sIdx, field, delta) {
-      if (!requireUnlock()) return;
-      const s = state.splits[state.activeSplit].exercises[exIdx].sets[sIdx];
-      s[field] = Math.max(0, +(Number(s[field] || 0) + delta).toFixed(1));
-      persistLocal();
-      renderWorkout();
-      applyLockStateUI();
-    }
-
-    function editSetDirect(exIdx, sIdx, field, val) {
-      if (!requireUnlock()) { renderWorkout(); applyLockStateUI(); return; }
-      const s = state.splits[state.activeSplit].exercises[exIdx].sets[sIdx];
-      s[field] = Math.max(0, Number(val) || 0);
-      persistLocal();
-      renderWorkout();
-      applyLockStateUI();
-    }
-
-    function toggleSetDone(exIdx, sIdx, restSec) {
-      if (!requireUnlock()) return;
-      const s = state.splits[state.activeSplit].exercises[exIdx].sets[sIdx];
-      s.done = !s.done;
-      if (s.done) startRestTimer(restSec || 90);
-      persistLocal();
-      renderWorkout();
-      applyLockStateUI();
-    }
-
-    function toggleSplitEditMode() {
-      if (!requireUnlock()) return;
-      state.editSplitMode = !state.editSplitMode;
-      renderWorkout();
-      applyLockStateUI();
-    }
-
-    function renameCurrentSplit(val) {
-      if (!requireUnlock()) return;
-      state.splits[state.activeSplit].title = val;
-      persistLocal();
-      renderWorkout();
-      applyLockStateUI();
-    }
-
-    function addNewExercise() {
-      if (!requireUnlock()) return;
-      state.splits[state.activeSplit].exercises.push({
-        id: "ex_" + Date.now(),
-        name: "Novo Exercício",
-        muscle: "Peitoral",
-        tech: "RIR 1-2",
-        rest: 90,
-        targetReps: "8-12",
-        sets: [
-          { load: 20, reps: 10, done: false },
-          { load: 20, reps: 10, done: false },
-          { load: 20, reps: 10, done: false }
-        ]
-      });
-      persistLocal();
-      renderWorkout();
-      applyLockStateUI();
-    }
-
-    function updateExField(exIdx, field, val) {
-      if (!requireUnlock()) return;
-      state.splits[state.activeSplit].exercises[exIdx][field] = val;
-      persistLocal();
-      renderWorkout();
-      applyLockStateUI();
-    }
-
-    function addSetToEx(exIdx) {
-      if (!requireUnlock()) return;
-      const sets = state.splits[state.activeSplit].exercises[exIdx].sets;
-      const last = sets[sets.length - 1] || { load: 20, reps: 10 };
-      sets.push({ load: last.load, reps: last.reps, done: false });
-      persistLocal();
-      renderWorkout();
-      applyLockStateUI();
-    }
-
-    function removeSetFromEx(exIdx) {
-      if (!requireUnlock()) return;
-      const sets = state.splits[state.activeSplit].exercises[exIdx].sets;
-      if (sets.length > 1) sets.pop();
-      persistLocal();
-      renderWorkout();
-      applyLockStateUI();
-    }
-
-    function moveEx(exIdx, dir) {
-      if (!requireUnlock()) return;
-      const arr = state.splits[state.activeSplit].exercises;
-      const target = exIdx + dir;
-      if (target < 0 || target >= arr.length) return;
-      const tmp = arr[exIdx];
-      arr[exIdx] = arr[target];
-      arr[target] = tmp;
-      persistLocal();
-      renderWorkout();
-      applyLockStateUI();
-    }
-
-    function deleteEx(exIdx) {
-      if (!requireUnlock()) return;
-      state.splits[state.activeSplit].exercises.splice(exIdx, 1);
-      persistLocal();
-      renderWorkout();
-      applyLockStateUI();
-    }
+    function selectSplit(k) { state.activeSplit = k; renderWorkout(); applyLockStateUI(); }
+    function stepSet(exIdx, sIdx, field, delta) { if (!requireUnlock()) return; const s = state.splits[state.activeSplit].exercises[exIdx].sets[sIdx]; s[field] = Math.max(0, +(Number(s[field] || 0) + delta).toFixed(1)); persistLocal(); renderWorkout(); applyLockStateUI(); }
+    function editSetDirect(exIdx, sIdx, field, val) { if (!requireUnlock()) { renderWorkout(); applyLockStateUI(); return; } const s = state.splits[state.activeSplit].exercises[exIdx].sets[sIdx]; s[field] = Math.max(0, Number(val) || 0); persistLocal(); renderWorkout(); applyLockStateUI(); }
+    function toggleSetDone(exIdx, sIdx, restSec) { if (!requireUnlock()) return; const s = state.splits[state.activeSplit].exercises[exIdx].sets[sIdx]; s.done = !s.done; if (s.done) startRestTimer(restSec || 90); persistLocal(); renderWorkout(); applyLockStateUI(); }
+    function toggleSplitEditMode() { if (!requireUnlock()) return; state.editSplitMode = !state.editSplitMode; renderWorkout(); applyLockStateUI(); }
+    function renameCurrentSplit(val) { if (!requireUnlock()) return; state.splits[state.activeSplit].title = val; persistLocal(); renderWorkout(); applyLockStateUI(); }
+    function addNewExercise() { if (!requireUnlock()) return; state.splits[state.activeSplit].exercises.push({ id: "ex_" + Date.now(), name: "Novo Exercício", muscle: "Peitoral", tech: "RIR 1-2", rest: 90, targetReps: "8-12", sets: [{ load: 20, reps: 10, done: false }, { load: 20, reps: 10, done: false }, { load: 20, reps: 10, done: false }] }); persistLocal(); renderWorkout(); applyLockStateUI(); }
+    function updateExField(exIdx, field, val) { if (!requireUnlock()) return; state.splits[state.activeSplit].exercises[exIdx][field] = val; persistLocal(); renderWorkout(); applyLockStateUI(); }
+    function addSetToEx(exIdx) { if (!requireUnlock()) return; const sets = state.splits[state.activeSplit].exercises[exIdx].sets; const last = sets[sets.length - 1] || { load: 20, reps: 10 }; sets.push({ load: last.load, reps: last.reps, done: false }); persistLocal(); renderWorkout(); applyLockStateUI(); }
+    function removeSetFromEx(exIdx) { if (!requireUnlock()) return; const sets = state.splits[state.activeSplit].exercises[exIdx].sets; if (sets.length > 1) sets.pop(); persistLocal(); renderWorkout(); applyLockStateUI(); }
+    function moveEx(exIdx, dir) { if (!requireUnlock()) return; const arr = state.splits[state.activeSplit].exercises; const t = exIdx + dir; if (t < 0 || t >= arr.length) return; [arr[exIdx], arr[t]] = [arr[t], arr[exIdx]]; persistLocal(); renderWorkout(); applyLockStateUI(); }
+    function deleteEx(exIdx) { if (!requireUnlock()) return; state.splits[state.activeSplit].exercises.splice(exIdx, 1); persistLocal(); renderWorkout(); applyLockStateUI(); }
 
     async function finishWorkoutAndLock() {
       if (!requireUnlock()) return;
@@ -2991,121 +2527,47 @@
       const sp = state.splits[spKey];
       let sessionTonnage = 0;
       const summaryExercises = [];
-
       (sp.exercises || []).forEach(ex => {
         const doneSets = (ex.sets || []).filter(s => s.done);
         const setsToUse = doneSets.length > 0 ? doneSets : (ex.sets || []);
-        if (setsToUse.length === 0) return;
-
+        if (!setsToUse.length) return;
         let bestLoad = 0, bestReps = 0, est1RM = 0;
         setsToUse.forEach(s => {
           sessionTonnage += (Number(s.load) || 0) * (Number(s.reps) || 0);
           const rm = calcEpley1RM(s.load, s.reps);
-          if (rm > est1RM) {
-            est1RM = rm;
-            bestLoad = Number(s.load) || 0;
-            bestReps = Number(s.reps) || 0;
-          }
+          if (rm > est1RM) { est1RM = rm; bestLoad = Number(s.load) || 0; bestReps = Number(s.reps) || 0; }
         });
-
-        summaryExercises.push({
-          name: ex.name,
-          muscle: ex.muscle,
-          bestLoad,
-          bestReps,
-          est1RM,
-          setsSummary: `${setsToUse.length}x ${bestLoad}kg (${setsToUse.map(s => s.reps).join(",")})`
-        });
-
-        // Reset done flags for next week's workout
+        summaryExercises.push({ name: ex.name, muscle: ex.muscle, bestLoad, bestReps, est1RM, setsSummary: `${setsToUse.length}x ${bestLoad}kg (${setsToUse.map(s => s.reps).join(",")})` });
         (ex.sets || []).forEach(s => { s.done = false; });
       });
-
-      state.workoutHistory.push({
-        id: "wh_" + Date.now(),
-        date: new Date().toISOString().slice(0, 10),
-        split: spKey,
-        splitTitle: sp.title,
-        tonnage: Math.round(sessionTonnage),
-        exercises: summaryExercises
-      });
-
+      state.workoutHistory.push({ id: "wh_" + Date.now(), date: new Date().toISOString().slice(0, 10), split: spKey, splitTitle: sp.title, tonnage: Math.round(sessionTonnage), exercises: summaryExercises });
       await saveCloudAndLock();
     }
 
-    // --- NUTRITION & CARB CYCLING ---
-    function setDietDayMode(mode) {
-      state.dietDayMode = mode;
-      renderNutrition();
-      applyLockStateUI();
-    }
-
+    function setDietDayMode(mode) { state.dietDayMode = mode; renderNutrition(); applyLockStateUI(); }
     function renderNutrition() {
       const mode = state.dietDayMode || "treino";
       document.getElementById("btnDietTreino").className = `btn btn-sm ${mode === 'treino' ? 'btn-primary' : 'btn-secondary'}`;
       document.getElementById("btnDietDescanso").className = `btn btn-sm ${mode === 'descanso' ? 'btn-primary' : 'btn-secondary'}`;
-
       const met = calcMetabolics();
-      const w = Number(state.profile.weight) || 80;
+      const w = Number(state.profile.weight) || 85;
       const activeMeals = (state.meals || []).filter(m => m.dayType === "ambos" || m.dayType === mode);
-
       const totP = activeMeals.reduce((s, m) => s + Number(m.prot || 0), 0);
       const totC = activeMeals.reduce((s, m) => s + Number(m.carb || 0), 0);
       const totF = activeMeals.reduce((s, m) => s + Number(m.fat || 0), 0);
       const totKcal = (totP * 4) + (totC * 4) + (totF * 9);
-
       document.getElementById("nutritionKpis").innerHTML = `
-        <div class="kpi-box">
-          <div class="kpi-label">Calorias Planejadas (${mode.toUpperCase()})</div>
-          <div class="kpi-val">${totKcal} <small style="font-size:0.8rem">kcal</small></div>
-          <div class="kpi-sub">Meta alvo: ${met.targetKcal} kcal</div>
-        </div>
-        <div class="kpi-box">
-          <div class="kpi-label">Proteínas</div>
-          <div class="kpi-val">${totP}g</div>
-          <div class="kpi-sub">${(totP / w).toFixed(2)} g/kg corporal</div>
-        </div>
-        <div class="kpi-box">
-          <div class="kpi-label">Carboidratos</div>
-          <div class="kpi-val">${totC}g</div>
-          <div class="kpi-sub">${(totC / w).toFixed(2)} g/kg corporal</div>
-        </div>
-        <div class="kpi-box">
-          <div class="kpi-label">Lipídios (Gorduras)</div>
-          <div class="kpi-val">${totF}g</div>
-          <div class="kpi-sub">${(totF / w).toFixed(2)} g/kg corporal</div>
-        </div>
+        <div class="kpi-box"><div class="kpi-label">Calorias Planejadas (${mode.toUpperCase()})</div><div class="kpi-val">${totKcal} <small style="font-size:0.8rem">kcal</small></div><div class="kpi-sub">Meta alvo: ${met.targetKcal} kcal</div></div>
+        <div class="kpi-box"><div class="kpi-label">Proteínas</div><div class="kpi-val">${totP}g</div><div class="kpi-sub">${(totP / w).toFixed(2)} g/kg corporal</div></div>
+        <div class="kpi-box"><div class="kpi-label">Carboidratos</div><div class="kpi-val">${totC}g</div><div class="kpi-sub">${(totC / w).toFixed(2)} g/kg corporal</div></div>
+        <div class="kpi-box"><div class="kpi-label">Lipídios (Gorduras)</div><div class="kpi-val">${totF}g</div><div class="kpi-sub">${(totF / w).toFixed(2)} g/kg corporal</div></div>
       `;
-
       document.getElementById("mealTableBody").innerHTML = activeMeals.map(m => {
         const kcal = (Number(m.prot) * 4) + (Number(m.carb) * 4) + (Number(m.fat) * 9);
         const badgeClass = m.dayType === "treino" ? "badge-teal" : (m.dayType === "descanso" ? "badge-amber" : "badge-blue");
-        return `
-          <tr>
-            <td><strong>${escapeHtml(m.slot)}</strong></td>
-            <td><span class="badge ${badgeClass}">${m.dayType}</span></td>
-            <td>${escapeHtml(m.food)}</td>
-            <td>${m.prot}g</td>
-            <td>${m.carb}g</td>
-            <td>${m.fat}g</td>
-            <td><strong>${kcal}</strong></td>
-            <td class="no-print">
-              <button class="btn btn-secondary btn-sm" data-editable="true" onclick="openMealModal('${m.id}')">✏️</button>
-              <button class="btn btn-danger btn-sm" data-editable="true" onclick="deleteMeal('${m.id}')">🗑️</button>
-            </td>
-          </tr>
-        `;
+        return `<tr><td><strong>${escapeHtml(m.slot)}</strong></td><td><span class="badge ${badgeClass}">${m.dayType}</span></td><td>${escapeHtml(m.food)}</td><td>${m.prot}g</td><td>${m.carb}g</td><td>${m.fat}g</td><td><strong>${kcal}</strong></td><td><button type="button" class="btn btn-secondary btn-sm" data-editable="true" onclick="openMealModal('${m.id}')">✏️</button> <button type="button" class="btn btn-danger btn-sm" data-editable="true" onclick="deleteMeal('${m.id}')">🗑️</button></td></tr>`;
       }).join("");
-
-      document.getElementById("suppList").innerHTML = (state.supplements || []).map((sp, idx) => `
-        <div style="display:flex; align-items:center; justify-content:space-between; background:var(--bg-card-alt); padding:10px 12px; border-radius:10px; border:1px solid var(--border);">
-          <label style="display:flex; align-items:center; gap:10px; cursor:pointer; font-size:0.86rem;">
-            <input type="checkbox" style="width:18px; height:18px;" data-editable="true" ${sp.done ? 'checked' : ''} onchange="toggleSupp(${idx})" />
-            <span style="${sp.done ? 'text-decoration:line-through; color:var(--text-muted);' : ''}">${escapeHtml(sp.name)}</span>
-          </label>
-          <button class="btn btn-danger btn-sm" data-editable="true" onclick="deleteSupp(${idx})">✕</button>
-        </div>
-      `).join("");
+      document.getElementById("suppList").innerHTML = (state.supplements || []).map((sp, idx) => `<div style="display:flex; align-items:center; justify-content:space-between; background:var(--bg-card-alt); padding:10px 12px; border-radius:10px; border:1px solid var(--border);"><label style="display:flex; align-items:center; gap:10px; cursor:pointer; font-size:0.86rem;"><input type="checkbox" style="width:18px; height:18px;" data-editable="true" ${sp.done ? 'checked' : ''} onchange="toggleSupp(${idx})" /><span style="${sp.done ? 'text-decoration:line-through; color:var(--text-muted);' : ''}">${escapeHtml(sp.name)}</span></label><button type="button" class="btn btn-danger btn-sm" data-editable="true" onclick="deleteSupp(${idx})">✕</button></div>`).join("");
     }
 
     function openMealModal(mealId = null) {
@@ -3121,89 +2583,32 @@
       document.getElementById("mealFat").value = m ? m.fat : 8;
       document.getElementById("modalMeal").classList.add("open");
     }
-
-    function closeMealModal() {
-      document.getElementById("modalMeal").classList.remove("open");
-    }
-
+    function closeMealModal() { document.getElementById("modalMeal").classList.remove("open"); }
     function saveMealFromModal() {
       if (!requireUnlock()) return;
       const editId = document.getElementById("mealEditId").value;
-      const obj = {
-        id: editId || ("ml_" + Date.now()),
-        slot: document.getElementById("mealSlot").value.trim(),
-        dayType: document.getElementById("mealDayType").value,
-        food: document.getElementById("mealFood").value.trim(),
-        prot: Number(document.getElementById("mealProt").value) || 0,
-        carb: Number(document.getElementById("mealCarb").value) || 0,
-        fat: Number(document.getElementById("mealFat").value) || 0
-      };
-      if (editId) {
-        const idx = state.meals.findIndex(x => x.id === editId);
-        if (idx >= 0) state.meals[idx] = obj;
-      } else {
-        state.meals.push(obj);
-      }
-      persistLocal();
-      closeMealModal();
-      renderNutrition();
-      applyLockStateUI();
+      const obj = { id: editId || ("ml_" + Date.now()), slot: document.getElementById("mealSlot").value.trim(), dayType: document.getElementById("mealDayType").value, food: document.getElementById("mealFood").value.trim(), prot: Number(document.getElementById("mealProt").value) || 0, carb: Number(document.getElementById("mealCarb").value) || 0, fat: Number(document.getElementById("mealFat").value) || 0 };
+      if (editId) { const idx = state.meals.findIndex(x => x.id === editId); if (idx >= 0) state.meals[idx] = obj; } else state.meals.push(obj);
+      persistLocal(); closeMealModal(); renderNutrition(); applyLockStateUI();
     }
+    function deleteMeal(id) { if (!requireUnlock()) return; state.meals = state.meals.filter(m => m.id !== id); persistLocal(); renderNutrition(); applyLockStateUI(); }
+    function addSupplement() { if (!requireUnlock()) return; const inp = document.getElementById("newSuppInput"); if (!inp.value.trim()) return; state.supplements.push({ id: "sp_" + Date.now(), name: inp.value.trim(), done: false }); inp.value = ""; persistLocal(); renderNutrition(); applyLockStateUI(); }
+    function toggleSupp(idx) { if (!requireUnlock()) { renderNutrition(); applyLockStateUI(); return; } state.supplements[idx].done = !state.supplements[idx].done; persistLocal(); renderNutrition(); applyLockStateUI(); }
+    function deleteSupp(idx) { if (!requireUnlock()) return; state.supplements.splice(idx, 1); persistLocal(); renderNutrition(); applyLockStateUI(); }
 
-    function deleteMeal(id) {
-      if (!requireUnlock()) return;
-      state.meals = state.meals.filter(m => m.id !== id);
-      persistLocal();
-      renderNutrition();
-      applyLockStateUI();
-    }
-
-    function addSupplement() {
-      if (!requireUnlock()) return;
-      const inp = document.getElementById("newSuppInput");
-      if (!inp.value.trim()) return;
-      state.supplements.push({ id: "sp_" + Date.now(), name: inp.value.trim(), done: false });
-      inp.value = "";
-      persistLocal();
-      renderNutrition();
-      applyLockStateUI();
-    }
-
-    function toggleSupp(idx) {
-      if (!requireUnlock()) { renderNutrition(); applyLockStateUI(); return; }
-      state.supplements[idx].done = !state.supplements[idx].done;
-      persistLocal();
-      renderNutrition();
-      applyLockStateUI();
-    }
-
-    function deleteSupp(idx) {
-      if (!requireUnlock()) return;
-      state.supplements.splice(idx, 1);
-      persistLocal();
-      renderNutrition();
-      applyLockStateUI();
-    }
-
-    // --- EVOLUTION & 1RM ---
     function renderEvolution() {
       const evals = state.evaluations || [];
       const selB = document.getElementById("selEvalBefore");
       const selA = document.getElementById("selEvalAfter");
-
       if (evals.length > 0 && selB.options.length !== evals.length) {
         selB.innerHTML = evals.map((e, i) => `<option value="${i}">${e.date} (${e.weight}kg)</option>`).join("");
         selA.innerHTML = evals.map((e, i) => `<option value="${i}">${e.date} (${e.weight}kg)</option>`).join("");
-        selB.value = "0";
-        selA.value = String(evals.length - 1);
+        selB.value = "0"; selA.value = String(evals.length - 1);
       }
-
       if (evals.length >= 1) {
         const ev1 = evals[Number(selB.value) || 0] || evals[0];
         const ev2 = evals[Number(selA.value) || (evals.length - 1)] || evals[evals.length - 1];
-        const mm1 = ev1.weight * (1 - ev1.bf / 100);
-        const mm2 = ev2.weight * (1 - ev2.bf / 100);
-
+        const mm1 = ev1.weight * (1 - ev1.bf / 100), mm2 = ev2.weight * (1 - ev2.bf / 100);
         const metrics = [
           { label: "Peso Corporal", v1: ev1.weight, v2: ev2.weight, unit: "kg", goodUp: true },
           { label: "% Gordura (BF)", v1: ev1.bf, v2: ev2.bf, unit: "%", goodUp: false },
@@ -3214,52 +2619,22 @@
           { label: "Coxa", v1: ev1.thigh || 0, v2: ev2.thigh || 0, unit: "cm", goodUp: true },
           { label: "Panturrilha", v1: ev1.calf || 0, v2: ev2.calf || 0, unit: "cm", goodUp: true }
         ];
-
         document.getElementById("evoCompareCards").innerHTML = metrics.map(m => {
           const diff = +(m.v2 - m.v1).toFixed(1);
           const sign = diff > 0 ? `+${diff}` : `${diff}`;
-          const isPositiveGood = (diff > 0 && m.goodUp) || (diff < 0 && !m.goodUp);
-          const badgeCls = diff === 0 ? "badge-blue" : (isPositiveGood ? "badge-green" : "badge-amber");
-          return `
-            <div class="kpi-box">
-              <div class="kpi-label">${m.label}</div>
-              <div class="kpi-val">${m.v2}${m.unit} <span class="badge ${badgeCls}">${sign}${m.unit}</span></div>
-              <div class="kpi-sub">Antes: ${m.v1}${m.unit}</div>
-            </div>
-          `;
+          const isGood = (diff > 0 && m.goodUp) || (diff < 0 && !m.goodUp);
+          const badgeCls = diff === 0 ? "badge-blue" : (isGood ? "badge-green" : "badge-amber");
+          return `<div class="kpi-box"><div class="kpi-label">${m.label}</div><div class="kpi-val">${m.v2}${m.unit} <span class="badge ${badgeCls}">${sign}${m.unit}</span></div><div class="kpi-sub">Antes: ${m.v1}${m.unit}</div></div>`;
         }).join("");
       }
-
-      document.getElementById("evalTableBody").innerHTML = evals.map((ev, idx) => {
-        const mm = (ev.weight * (1 - ev.bf / 100)).toFixed(1);
-        return `
-          <tr>
-            <td><strong>${ev.date}</strong></td>
-            <td>${ev.weight} kg</td>
-            <td>${ev.bf}%</td>
-            <td><strong>${mm} kg</strong></td>
-            <td>${ev.chest || '-'} cm</td>
-            <td>${ev.waist || '-'} cm</td>
-            <td>${ev.armR || '-'} cm</td>
-            <td>${ev.thigh || '-'} cm</td>
-            <td class="no-print">
-              <button class="btn btn-danger btn-sm" data-editable="true" onclick="deleteEval(${idx})">🗑️</button>
-            </td>
-          </tr>
-        `;
-      }).join("");
-
-      // Populate 1RM exercise selector
+      document.getElementById("evalTableBody").innerHTML = evals.map((ev, idx) => `<tr><td><strong>${ev.date}</strong></td><td>${ev.weight} kg</td><td>${ev.bf}%</td><td><strong>${(ev.weight * (1 - ev.bf / 100)).toFixed(1)} kg</strong></td><td>${ev.chest || '-'} cm</td><td>${ev.waist || '-'} cm</td><td>${ev.armR || '-'} cm</td><td>${ev.thigh || '-'} cm</td><td><button type="button" class="btn btn-danger btn-sm" data-editable="true" onclick="deleteEval(${idx})">🗑️</button></td></tr>`).join("");
       const exNames = new Set();
       (state.workoutHistory || []).forEach(h => (h.exercises || []).forEach(e => exNames.add(e.name)));
       const sel1RM = document.getElementById("sel1RMExercise");
       const currentVal = sel1RM.value;
       sel1RM.innerHTML = Array.from(exNames).map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
       if (currentVal && exNames.has(currentVal)) sel1RM.value = currentVal;
-
-      if (state.activeTab === "evolution" && window.Chart) {
-        render1RMChart();
-      }
+      if (state.activeTab === "evolution" && window.Chart) render1RMChart();
     }
 
     function render1RMChart() {
@@ -3269,136 +2644,42 @@
         const found = (h.exercises || []).find(e => e.name === exName);
         if (found) pts.push({ date: h.date, rm: found.est1RM });
       });
-
       const ctx = document.getElementById("chart1RM");
       if (charts.rmChart) charts.rmChart.destroy();
       charts.rmChart = new Chart(ctx, {
         type: "line",
-        data: {
-          labels: pts.map(p => p.date),
-          datasets: [{
-            label: `1RM Estimado — ${exName || 'Exercício'}`,
-            data: pts.map(p => p.rm),
-            borderColor: "#3b82f6",
-            backgroundColor: "rgba(59,130,246,0.18)",
-            fill: true,
-            tension: 0.25
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { labels: { color: "#cbd5e1" } } },
-          scales: {
-            x: { ticks: { color: "#94a3b8" } },
-            y: { ticks: { color: "#94a3b8" } }
-          }
-        }
+        data: { labels: pts.map(p => p.date), datasets: [{ label: `1RM Estimado — ${exName || 'Exercício'}`, data: pts.map(p => p.rm), borderColor: "#3b82f6", backgroundColor: "rgba(59,130,246,0.18)", fill: true, tension: 0.25 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: "#cbd5e1" } } } }
       });
     }
 
     async function addEvaluationAndLock() {
       if (!requireUnlock()) return;
-      const w = Number(document.getElementById("evWeight").value);
-      const bf = Number(document.getElementById("evBf").value);
-      if (!w || !bf) {
-        showToast("Preencha pelo menos Peso e % BF!", true);
-        return;
-      }
-      const newEv = {
-        id: "ev_" + Date.now(),
-        date: document.getElementById("evDate").value || new Date().toISOString().slice(0, 10),
-        weight: w,
-        bf: bf,
-        chest: Number(document.getElementById("evChest").value) || 0,
-        waist: Number(document.getElementById("evWaist").value) || 0,
-        abs: Number(document.getElementById("evAbs").value) || 0,
-        armR: Number(document.getElementById("evArmR").value) || 0,
-        armL: Number(document.getElementById("evArmR").value) || 0,
-        thigh: Number(document.getElementById("evThigh").value) || 0,
-        calf: Number(document.getElementById("evCalf").value) || 0
-      };
-      state.evaluations.push(newEv);
-      state.profile.weight = w;
-      state.profile.bf = bf;
+      const w = Number(document.getElementById("evWeight").value), bf = Number(document.getElementById("evBf").value);
+      if (!w || !bf) { showToast("Preencha Peso e % BF!", true); return; }
+      state.evaluations.push({ id: "ev_" + Date.now(), date: document.getElementById("evDate").value || new Date().toISOString().slice(0, 10), weight: w, bf, chest: Number(document.getElementById("evChest").value) || 0, waist: Number(document.getElementById("evWaist").value) || 0, abs: Number(document.getElementById("evAbs").value) || 0, armR: Number(document.getElementById("evArmR").value) || 0, armL: Number(document.getElementById("evArmR").value) || 0, thigh: Number(document.getElementById("evThigh").value) || 0, calf: Number(document.getElementById("evCalf").value) || 0 });
+      state.profile.weight = w; state.profile.bf = bf;
       await saveCloudAndLock();
     }
 
-    function deleteEval(idx) {
-      if (!requireUnlock()) return;
-      if (state.evaluations.length <= 1) return;
-      state.evaluations.splice(idx, 1);
-      persistLocal();
-      renderEvolution();
-      applyLockStateUI();
-    }
+    function deleteEval(idx) { if (!requireUnlock() || state.evaluations.length <= 1) return; state.evaluations.splice(idx, 1); persistLocal(); renderEvolution(); applyLockStateUI(); }
 
-    // --- HISTORY ---
     function renderHistory() {
       const filter = document.getElementById("filterHistorySplit").value;
-      const list = (state.workoutHistory || [])
-        .filter(h => filter === "ALL" || h.split === filter)
-        .slice()
-        .reverse();
-
-      if (list.length === 0) {
-        document.getElementById("historyContainer").innerHTML = `<p style="color:var(--text-muted)">Nenhuma sessão registrada para este filtro.</p>`;
-        return;
-      }
-
-      document.getElementById("historyContainer").innerHTML = list.map(h => `
-        <div class="ex-card">
-          <div class="ex-top">
-            <div>
-              <span class="badge badge-teal">Ficha ${h.split}</span>
-              <strong style="margin-left:6px;">${escapeHtml(h.splitTitle)}</strong>
-              <div style="font-size:0.78rem; color:var(--text-muted); margin-top:3px;">📅 Data: ${h.date}</div>
-            </div>
-            <div style="text-align:right;">
-              <span class="badge badge-green">Tonelagem: ${(h.tonnage || 0).toLocaleString('pt-BR')} kg</span>
-              <button class="btn btn-danger btn-sm no-print" style="margin-left:6px;" data-editable="true" onclick="deleteHistoryItem('${h.id}')">🗑️</button>
-            </div>
-          </div>
-          <div class="grid grid-2" style="gap:8px; margin-top:8px;">
-            ${(h.exercises || []).map(e => `
-              <div style="background:rgba(15,23,42,0.65); padding:8px 10px; border-radius:8px; font-size:0.8rem;">
-                <strong>${escapeHtml(e.name)}</strong><br/>
-                <span style="color:var(--text-muted)">${escapeHtml(e.setsSummary || '')}</span> •
-                <span style="color:var(--accent); font-weight:700;">1RM: ${e.est1RM}kg</span>
-              </div>
-            `).join("")}
-          </div>
-        </div>
-      `).join("");
+      const list = (state.workoutHistory || []).filter(h => filter === "ALL" || h.split === filter).slice().reverse();
+      document.getElementById("historyContainer").innerHTML = list.length ? list.map(h => `<div class="ex-card"><div class="ex-top"><div><span class="badge badge-teal">Ficha ${h.split}</span> <strong style="margin-left:6px;">${escapeHtml(h.splitTitle)}</strong><div style="font-size:0.78rem; color:var(--text-muted); margin-top:3px;">📅 Data: ${h.date}</div></div><div><span class="badge badge-green">Tonelagem: ${(h.tonnage || 0).toLocaleString('pt-BR')} kg</span> <button type="button" class="btn btn-danger btn-sm" data-editable="true" onclick="deleteHistoryItem('${h.id}')">🗑️</button></div></div><div class="grid grid-2" style="gap:8px; margin-top:8px;">${(h.exercises || []).map(e => `<div style="background:rgba(15,23,42,0.65); padding:8px 10px; border-radius:8px; font-size:0.8rem;"><strong>${escapeHtml(e.name)}</strong><br/><span style="color:var(--text-muted)">${escapeHtml(e.setsSummary || '')}</span> • <span style="color:var(--accent); font-weight:700;">1RM: ${e.est1RM}kg</span></div>`).join("")}</div></div>`).join("") : `<p style="color:var(--text-muted)">Nenhuma sessão registrada.</p>`;
     }
 
-    function deleteHistoryItem(id) {
-      if (!requireUnlock()) return;
-      state.workoutHistory = state.workoutHistory.filter(h => h.id !== id);
-      persistLocal();
-      renderHistory();
-      applyLockStateUI();
-    }
+    function deleteHistoryItem(id) { if (!requireUnlock()) return; state.workoutHistory = state.workoutHistory.filter(h => h.id !== id); persistLocal(); renderHistory(); applyLockStateUI(); }
 
-    // --- CLOUD & EXPORTS ---
     function renderCloudTab() {
       document.getElementById("cloudWebhookInput").value = (state.cloud && state.cloud.webhookUrl) || "";
       document.getElementById("cloudLastSyncLabel").textContent = (state.cloud && state.cloud.lastSync) || "";
     }
 
-    function updateCloudSettings() {
-      if (!requireUnlock()) { renderCloudTab(); return; }
-      state.cloud.webhookUrl = document.getElementById("cloudWebhookInput").value.trim();
-      persistLocal();
-      showToast("URL do Google Apps Script atualizada!");
-    }
+    function updateCloudSettings() { if (!requireUnlock()) { renderCloudTab(); return; } state.cloud.webhookUrl = document.getElementById("cloudWebhookInput").value.trim(); persistLocal(); showToast("URL atualizada!"); }
 
-
-
-    function exportJSONBackup() {
-      const blob = new Blob([JSON.stringify({ action: "push", state }, null, 2)], { type: "application/json" });
-      triggerDownload(blob, `EliteCoach-Backup-${new Date().toISOString().slice(0,10)}.json`);
-    }
+    function exportJSONBackup() { triggerDownload(new Blob([JSON.stringify({ action: "push", state }, null, 2)], { type: "application/json" }), `EliteCoach-Backup-${new Date().toISOString().slice(0,10)}.json`); }
 
     function importJSONBackup(ev) {
       if (!requireUnlock()) { ev.target.value = ""; return; }
@@ -3409,15 +2690,8 @@
         try {
           const parsed = JSON.parse(e.target.result);
           const st = parsed.state || parsed;
-          if (st && st.splits) {
-            state = Object.assign({}, DEFAULT_STATE, st);
-            persistLocal();
-            renderAll();
-            showToast("✅ Backup JSON restaurado com sucesso!");
-          }
-        } catch (err) {
-          showToast("Arquivo JSON inválido.", true);
-        }
+          if (st && st.splits) { state = mergeDeepState(DEFAULT_STATE, st); persistLocal(); renderAll(); showToast("✅ Backup JSON restaurado!"); }
+        } catch (err) { showToast("Arquivo JSON inválido.", true); }
       };
       reader.readAsText(file);
     }
@@ -3435,41 +2709,17 @@
     }
 
     function exportMultiTabXLS() {
-      let xml = `<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?>
-      <Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">`;
-
-      // Tab 1: Treinos
-      xml += `<Worksheet ss:Name="Treinos"><Table><Row><Cell><Data ss:Type="String">Ficha</Data></Cell><Cell><Data ss:Type="String">Exercicio</Data></Cell><Cell><Data ss:Type="String">Musculo</Data></Cell><Cell><Data ss:Type="String">Series</Data></Cell><Cell><Data ss:Type="String">Carga_kg</Data></Cell><Cell><Data ss:Type="String">Reps</Data></Cell></Row>`;
+      let xml = `<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Treinos"><Table><Row><Cell><Data ss:Type="String">Ficha</Data></Cell><Cell><Data ss:Type="String">Exercicio</Data></Cell><Cell><Data ss:Type="String">Musculo</Data></Cell><Cell><Data ss:Type="String">Series</Data></Cell><Cell><Data ss:Type="String">Carga_kg</Data></Cell><Cell><Data ss:Type="String">Reps</Data></Cell></Row>`;
       Object.entries(state.splits || {}).forEach(([k, sp]) => {
         (sp.exercises || []).forEach(ex => {
           const s0 = (ex.sets && ex.sets[0]) ? ex.sets[0] : { load: 0, reps: 0 };
           xml += `<Row><Cell><Data ss:Type="String">${escapeXml(k)}</Data></Cell><Cell><Data ss:Type="String">${escapeXml(ex.name)}</Data></Cell><Cell><Data ss:Type="String">${escapeXml(ex.muscle)}</Data></Cell><Cell><Data ss:Type="Number">${(ex.sets || []).length}</Data></Cell><Cell><Data ss:Type="Number">${s0.load}</Data></Cell><Cell><Data ss:Type="Number">${s0.reps}</Data></Cell></Row>`;
         });
       });
-      xml += `</Table></Worksheet>`;
-
-      // Tab 2: Dieta
-      xml += `<Worksheet ss:Name="Dieta"><Table><Row><Cell><Data ss:Type="String">Refeicao</Data></Cell><Cell><Data ss:Type="String">Dia</Data></Cell><Cell><Data ss:Type="String">Alimentos</Data></Cell><Cell><Data ss:Type="String">Prot_g</Data></Cell><Cell><Data ss:Type="String">Carb_g</Data></Cell><Cell><Data ss:Type="String">Gord_g</Data></Cell></Row>`;
-      (state.meals || []).forEach(m => {
-        xml += `<Row><Cell><Data ss:Type="String">${escapeXml(m.slot)}</Data></Cell><Cell><Data ss:Type="String">${escapeXml(m.dayType)}</Data></Cell><Cell><Data ss:Type="String">${escapeXml(m.food)}</Data></Cell><Cell><Data ss:Type="Number">${m.prot}</Data></Cell><Cell><Data ss:Type="Number">${m.carb}</Data></Cell><Cell><Data ss:Type="Number">${m.fat}</Data></Cell></Row>`;
-      });
-      xml += `</Table></Worksheet>`;
-
-      // Tab 3: Evolucao
-      xml += `<Worksheet ss:Name="Evolucao"><Table><Row><Cell><Data ss:Type="String">Data</Data></Cell><Cell><Data ss:Type="String">Peso_kg</Data></Cell><Cell><Data ss:Type="String">BF_%</Data></Cell><Cell><Data ss:Type="String">Cintura_cm</Data></Cell><Cell><Data ss:Type="String">Braco_cm</Data></Cell></Row>`;
-      (state.evaluations || []).forEach(ev => {
-        xml += `<Row><Cell><Data ss:Type="String">${escapeXml(ev.date)}</Data></Cell><Cell><Data ss:Type="Number">${ev.weight}</Data></Cell><Cell><Data ss:Type="Number">${ev.bf}</Data></Cell><Cell><Data ss:Type="Number">${ev.waist || 0}</Data></Cell><Cell><Data ss:Type="Number">${ev.armR || 0}</Data></Cell></Row>`;
-      });
-      xml += `</Table></Worksheet>`;
-
-      // Tab 4: Historico
-      xml += `<Worksheet ss:Name="Historico"><Table><Row><Cell><Data ss:Type="String">Data</Data></Cell><Cell><Data ss:Type="String">Ficha</Data></Cell><Cell><Data ss:Type="String">Tonelagem_kg</Data></Cell></Row>`;
-      (state.workoutHistory || []).forEach(h => {
-        xml += `<Row><Cell><Data ss:Type="String">${escapeXml(h.date)}</Data></Cell><Cell><Data ss:Type="String">${escapeXml(h.split)}</Data></Cell><Cell><Data ss:Type="Number">${h.tonnage || 0}</Data></Cell></Row>`;
-      });
+      xml += `</Table></Worksheet><Worksheet ss:Name="Dieta"><Table><Row><Cell><Data ss:Type="String">Refeicao</Data></Cell><Cell><Data ss:Type="String">Dia</Data></Cell><Cell><Data ss:Type="String">Alimentos</Data></Cell><Cell><Data ss:Type="String">Prot_g</Data></Cell><Cell><Data ss:Type="String">Carb_g</Data></Cell><Cell><Data ss:Type="String">Gord_g</Data></Cell></Row>`;
+      (state.meals || []).forEach(m => { xml += `<Row><Cell><Data ss:Type="String">${escapeXml(m.slot)}</Data></Cell><Cell><Data ss:Type="String">${escapeXml(m.dayType)}</Data></Cell><Cell><Data ss:Type="String">${escapeXml(m.food)}</Data></Cell><Cell><Data ss:Type="Number">${m.prot}</Data></Cell><Cell><Data ss:Type="Number">${m.carb}</Data></Cell><Cell><Data ss:Type="Number">${m.fat}</Data></Cell></Row>`; });
       xml += `</Table></Worksheet></Workbook>`;
-
-      triggerDownload(new Blob([xml], { type: "application/vnd.ms-excel" }), "EliteCoach-Pro-V21.xls");
+      triggerDownload(new Blob([xml], { type: "application/vnd.ms-excel" }), "EliteCoach-Pro-V26.xls");
     }
 
     function triggerDownload(blob, filename) {
@@ -3481,31 +2731,13 @@
       document.body.removeChild(a);
     }
 
-    // =========================================================================
-    // 5. REST TIMER WITH SYNTHESIZED WEB AUDIO BEEP
-    // =========================================================================
     function setTimerVisualState(mode) {
-      const dot = document.getElementById("timerDot");
-      const lbl = document.getElementById("timerStateLabel");
-      const disp = document.getElementById("timerDisplay");
+      const dot = document.getElementById("timerDot"), lbl = document.getElementById("timerStateLabel"), disp = document.getElementById("timerDisplay");
       if (!dot || !lbl || !disp) return;
-
       dot.classList.remove("running", "finished");
-      if (mode === "running") {
-        dot.classList.add("running");
-        lbl.className = "badge badge-teal";
-        lbl.textContent = "Contando";
-        disp.style.color = "var(--accent)";
-      } else if (mode === "finished") {
-        dot.classList.add("finished");
-        lbl.className = "badge badge-green";
-        lbl.textContent = "Concluído";
-        disp.style.color = "var(--success)";
-      } else {
-        lbl.className = "badge badge-blue";
-        lbl.textContent = "Pronto";
-        disp.style.color = "var(--accent)";
-      }
+      if (mode === "running") { dot.classList.add("running"); lbl.className = "badge badge-teal"; lbl.textContent = "Contando"; disp.style.color = "var(--accent)"; }
+      else if (mode === "finished") { dot.classList.add("finished"); lbl.className = "badge badge-green"; lbl.textContent = "Concluído"; disp.style.color = "var(--success)"; }
+      else { lbl.className = "badge badge-blue"; lbl.textContent = "Pronto"; disp.style.color = "var(--accent)"; }
     }
 
     function startRestTimer(seconds) {
@@ -3517,121 +2749,52 @@
         restRemaining--;
         updateTimerUI();
         if (restRemaining <= 0) {
-          clearInterval(restInterval);
-          restRemaining = 0;
-          updateTimerUI();
-          setTimerVisualState("finished");
-          playBeepAlert();
-          showToast("🔔 Descanso finalizado! Bora para a próxima série!");
+          clearInterval(restInterval); restRemaining = 0; updateTimerUI(); setTimerVisualState("finished"); playBeepAlert(); showToast("🔔 Descanso finalizado!");
         }
       }, 1000);
     }
 
     function addRestSeconds(extraSec) {
       restRemaining = Math.max(0, restRemaining + (Number(extraSec) || 15));
-      if (restRemaining > 0 && !restInterval) {
-        startRestTimer(restRemaining);
-        return;
-      }
+      if (restRemaining > 0 && !restInterval) { startRestTimer(restRemaining); return; }
       updateTimerUI();
     }
 
-    function stopRestTimer() {
-      clearInterval(restInterval);
-      restInterval = null;
-      restRemaining = 0;
-      setTimerVisualState("ready");
-      updateTimerUI();
-    }
-
-    function updateTimerUI() {
-      const m = String(Math.floor(restRemaining / 60)).padStart(2, "0");
-      const s = String(restRemaining % 60).padStart(2, "0");
-      document.getElementById("timerDisplay").textContent = `${m}:${s}`;
-    }
+    function stopRestTimer() { clearInterval(restInterval); restInterval = null; restRemaining = 0; setTimerVisualState("ready"); updateTimerUI(); }
+    function updateTimerUI() { document.getElementById("timerDisplay").textContent = `${String(Math.floor(restRemaining / 60)).padStart(2, "0")}:${String(restRemaining % 60).padStart(2, "0")}`; }
 
     function playBeepAlert() {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         [0, 0.22, 0.44].forEach(delay => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.value = 880;
-          gain.gain.value = 0.22;
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + delay);
-          osc.stop(ctx.currentTime + delay + 0.15);
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = "sine"; osc.frequency.value = 880; gain.gain.value = 0.22;
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + delay); osc.stop(ctx.currentTime + delay + 0.15);
         });
       } catch (e) {}
     }
 
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
+    function escapeHtml(str) { return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+    function escapeXml(str) { return escapeHtml(str).replace(/'/g, "&apos;"); }
 
-    function escapeXml(str) {
-      return escapeHtml(str).replace(/'/g, "&apos;");
+    let deferredInstallPrompt = null;
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
     }
+    window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstallPrompt = e; const btn = document.getElementById("btnInstallPwa"); if (btn) btn.style.display = "inline-flex"; });
+    window.addEventListener("appinstalled", () => { deferredInstallPrompt = null; const btn = document.getElementById("btnInstallPwa"); if (btn) btn.style.display = "none"; showToast("🏋️ Aplicativo instalado na tela inicial!"); });
+    async function triggerPwaInstall() { if (!deferredInstallPrompt) return; deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; deferredInstallPrompt = null; }
 
-    // =========================================================================
-    // 6. BOOTSTRAP (Starts Locked & Pulls Fresh Cloud State Silently)
-    // =========================================================================
     window.addEventListener("DOMContentLoaded", () => {
       document.getElementById("evDate").value = new Date().toISOString().slice(0, 10);
-      isUnlocked = false;
-      sessionMasterKey = null;
+      isUnlocked = false; sessionMasterKey = null;
       syncHeaderOffset();
       window.addEventListener("resize", syncHeaderOffset);
-      if (window.ResizeObserver) {
-        new ResizeObserver(syncHeaderOffset).observe(document.getElementById("mainHeader"));
-      }
+      if (window.ResizeObserver) new ResizeObserver(syncHeaderOffset).observe(document.getElementById("mainHeader"));
       renderAll();
-      // Silently fetch latest state from user's Google Sheet on open
-      if (navigator.onLine) {
-        pullFromCloud(true);
-      }
+      if (navigator.onLine) pullFromCloud(true);
     });
-
-    // =========================================================================
-    // 7. PWA SERVICE WORKER & 1-TAP INSTALL PROMPT (POCO X7 PRO / ANDROID)
-    // =========================================================================
-    let deferredInstallPrompt = null;
-
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(err => console.warn("SW:", err));
-      });
-    }
-
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      const btn = document.getElementById("btnInstallPwa");
-      if (btn) btn.style.display = "inline-flex";
-    });
-
-    window.addEventListener("appinstalled", () => {
-      deferredInstallPrompt = null;
-      const btn = document.getElementById("btnInstallPwa");
-      if (btn) btn.style.display = "none";
-      showToast("🏋️ Aplicativo instalado na tela inicial com sucesso!");
-    });
-
-    async function triggerPwaInstall() {
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      const { outcome } = await deferredInstallPrompt.userChoice;
-      if (outcome === "accepted") {
-        document.getElementById("btnInstallPwa").style.display = "none";
-      }
-      deferredInstallPrompt = null;
-    }
   </script>
 </body>
 </html>
