@@ -85,6 +85,30 @@
     .brand-title { font-weight: 800; font-size: 1.05rem; letter-spacing: -0.02em; }
     .brand-sub { font-size: 0.74rem; color: var(--text-muted); }
 
+    .student-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-light);
+      border-radius: 999px;
+      padding: 4px 10px;
+    }
+    .student-switcher select {
+      width: auto;
+      background: transparent;
+      border: none;
+      padding: 3px 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+    .student-switcher select option {
+      background: var(--bg-card);
+      color: var(--text-main);
+    }
+
     .security-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .lock-pill {
       display: inline-flex;
@@ -573,6 +597,13 @@
       </div>
 
       <div class="security-bar">
+        <div class="student-switcher" title="Alternar entre alunos cadastrados">
+          <span style="font-size:0.78rem; font-weight:800; color:var(--accent);">👥 Aluno:</span>
+          <select id="studentSelect" onchange="switchStudentProfile(this.value)"></select>
+          <button type="button" class="btn btn-secondary btn-sm" style="padding:3px 8px; font-size:0.74rem; border-radius:999px;" onclick="openNewStudentModal()">
+            + Novo
+          </button>
+        </div>
         <button type="button" id="btnInstallPwa" class="btn btn-primary btn-sm" style="display:none; border-radius:999px;" onclick="triggerPwaInstall()">
           📲 Instalar App
         </button>
@@ -967,6 +998,58 @@
         <div class="glossary-item"><div class="glossary-term">Push / Pull / RDL</div><div class="glossary-desc">Push = empurrar; Pull = puxar; RDL = Romanian Deadlift (levantamento terra romeno).</div></div>
         <div class="glossary-item"><div class="glossary-term">PWA, JSON, CSV & XLS</div><div class="glossary-desc">PWA = app instalável no celular; JSON = backup completo; CSV e XLS = formatos de planilha.</div></div>
       </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modalNewStudent" onclick="if(event.target===this)closeNewStudentModal()">
+    <div class="modal-card" style="max-width:480px;">
+      <h3 style="margin:0 0 8px; font-size:1.15rem;">👤 Cadastrar Novo Aluno</h3>
+      <p style="margin:0 0 14px; font-size:0.83rem; color:var(--text-muted);">
+        Salva os dados do aluno atual com segurança e cria um perfil independente com treinos, dieta e histórico próprios.
+      </p>
+      <form onsubmit="submitNewStudentForm(event)">
+        <div class="grid grid-2" style="gap:10px;">
+          <div style="grid-column: 1 / -1;">
+            <label class="lbl">Nome Completo do Novo Aluno</label>
+            <input type="text" id="newStuName" placeholder="Ex: Marina Silva" required />
+          </div>
+          <div>
+            <label class="lbl">Sexo Biológico</label>
+            <select id="newStuSex">
+              <option value="M">Masculino</option>
+              <option value="F">Feminino</option>
+            </select>
+          </div>
+          <div>
+            <label class="lbl">Idade (anos)</label>
+            <input type="number" id="newStuAge" value="25" required />
+          </div>
+          <div>
+            <label class="lbl">Altura (cm)</label>
+            <input type="number" id="newStuHeight" value="170" required />
+          </div>
+          <div>
+            <label class="lbl">Peso Inicial (kg)</label>
+            <input type="number" step="0.1" id="newStuWeight" value="70" required />
+          </div>
+          <div>
+            <label class="lbl">% Gordura (BF)</label>
+            <input type="number" step="0.1" id="newStuBf" value="16" required />
+          </div>
+          <div>
+            <label class="lbl">Objetivo</label>
+            <select id="newStuGoal">
+              <option value="Cutting">Cutting (-450 kcal)</option>
+              <option value="Manutencao">Manutenção (Normocalórica)</option>
+              <option value="Bulking" selected>Bulking Limpo (+320 kcal)</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+          <button type="button" class="btn btn-secondary" onclick="closeNewStudentModal()">Cancelar</button>
+          <button type="submit" class="btn btn-primary">✅ Criar Aluno & Alternar</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -2187,7 +2270,10 @@
     }
 
     function persistLocal() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      try {
+        syncCurrentStudentIntoVault();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
     }
 
     function showToast(msg, isError = false) {
@@ -2424,6 +2510,7 @@
       renderEvolution();
       renderHistory();
       renderCloudTab();
+      renderStudentSwitcher();
       applyLockStateUI();
     }
 
@@ -2917,7 +3004,7 @@
         `;
       }).join("") || `<tr><td colspan="3">Sem exercícios na ficha.</td></tr>`;
 
-      const isFullReport = sectionLabel === "Completo";
+      const isFullReport = (sectionLabel === "Completo" || sectionLabel === "Resumo Geral");
       const allSplitKeys = ["A", "B", "C", "D", "E"];
       const activeSplitsForPdf = allSplitKeys
         .map(k => ({ key: k, data: state.splits && state.splits[k] }))
@@ -3268,6 +3355,157 @@
       renderAll();
       if (navigator.onLine) pullFromCloud(true);
     });
+
+    // =========================================================================
+    // MULTI-STUDENT REGISTRY (ISOLATED PER STUDENT WITHOUT DATA LOSS)
+    // =========================================================================
+    const STUDENTS_VAULT_KEY = "elitecoach_pro_students_v31";
+
+    function getStudentKeyFromName(name) {
+      return String(name || "aluno")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "_")
+        .replace(/^_|_$/g, "") || "aluno_padrao";
+    }
+
+    function loadStudentsVault() {
+      try {
+        const raw = localStorage.getItem(STUDENTS_VAULT_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object" && parsed.records) return parsed;
+        }
+      } catch (e) {}
+      const initialKey = getStudentKeyFromName(DEFAULT_STATE.profile.name);
+      return {
+        activeId: initialKey,
+        records: {
+          [initialKey]: JSON.parse(JSON.stringify(DEFAULT_STATE))
+        }
+      };
+    }
+
+    function saveStudentsVault(vault) {
+      try {
+        localStorage.setItem(STUDENTS_VAULT_KEY, JSON.stringify(vault));
+      } catch (e) {}
+    }
+
+    function syncCurrentStudentIntoVault() {
+      const vault = loadStudentsVault();
+      const stuId = state.activeStudentId || getStudentKeyFromName(state.profile && state.profile.name);
+      state.activeStudentId = stuId;
+      vault.activeId = stuId;
+      vault.records[stuId] = JSON.parse(JSON.stringify(state));
+      state.studentsRegistry = Object.keys(vault.records).map(id => ({
+        id,
+        name: (vault.records[id].profile && vault.records[id].profile.name) || id,
+        goal: (vault.records[id].profile && vault.records[id].profile.goal) || "Bulking",
+        weight: (vault.records[id].profile && vault.records[id].profile.weight) || 0
+      }));
+      saveStudentsVault(vault);
+    }
+
+    function renderStudentSwitcher() {
+      const sel = document.getElementById("studentSelect");
+      if (!sel) return;
+      const vault = loadStudentsVault();
+      const currentId = state.activeStudentId || vault.activeId || getStudentKeyFromName(state.profile && state.profile.name);
+      if (!vault.records[currentId]) {
+        vault.records[currentId] = JSON.parse(JSON.stringify(state));
+        vault.activeId = currentId;
+        saveStudentsVault(vault);
+      }
+      const ids = Object.keys(vault.records);
+      sel.innerHTML = ids.map(id => {
+        const rec = vault.records[id];
+        const nm = (rec.profile && rec.profile.name) || id;
+        return `<option value="${escapeHtml(id)}" ${id === currentId ? "selected" : ""}>${escapeHtml(nm)}</option>`;
+      }).join("");
+    }
+
+    function switchStudentProfile(targetId) {
+      if (!targetId) return;
+      syncCurrentStudentIntoVault();
+      const vault = loadStudentsVault();
+      const targetState = vault.records[targetId];
+      if (!targetState) return;
+      const keepWebhook = (state.cloud && state.cloud.webhookUrl) ? state.cloud.webhookUrl : DEFAULT_STATE.cloud.webhookUrl;
+      state = mergeDeepState(DEFAULT_STATE, targetState);
+      state.activeStudentId = targetId;
+      if (!state.cloud) state.cloud = {};
+      if (!state.cloud.webhookUrl) state.cloud.webhookUrl = keepWebhook;
+      vault.activeId = targetId;
+      saveStudentsVault(vault);
+      persistLocal();
+      renderAll();
+      showToast(`👤 Alternado para o aluno: ${state.profile.name}`);
+    }
+
+    function openNewStudentModal() {
+      document.getElementById("newStuName").value = "";
+      document.getElementById("modalNewStudent").classList.add("open");
+      setTimeout(() => document.getElementById("newStuName").focus(), 80);
+    }
+
+    function closeNewStudentModal() {
+      document.getElementById("modalNewStudent").classList.remove("open");
+    }
+
+    function submitNewStudentForm(e) {
+      e.preventDefault();
+      const nameVal = document.getElementById("newStuName").value.trim();
+      if (!nameVal) return;
+
+      syncCurrentStudentIntoVault();
+
+      const vault = loadStudentsVault();
+      let baseId = getStudentKeyFromName(nameVal);
+      let finalId = baseId;
+      let counter = 2;
+      while (vault.records[finalId]) {
+        finalId = `${baseId}_${counter}`;
+        counter++;
+      }
+
+      const freshStudent = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      freshStudent.activeStudentId = finalId;
+      freshStudent.activeTab = "dashboard";
+      freshStudent.activeSplit = "A";
+      freshStudent.editSplitMode = false;
+      freshStudent.workoutHistory = [];
+      freshStudent.profile = {
+        name: nameVal,
+        sex: document.getElementById("newStuSex").value || "M",
+        age: Number(document.getElementById("newStuAge").value) || 25,
+        height: Number(document.getElementById("newStuHeight").value) || 170,
+        weight: Number(document.getElementById("newStuWeight").value) || 70,
+        bf: Number(document.getElementById("newStuBf").value) || 16,
+        activity: 1.55,
+        goal: document.getElementById("newStuGoal").value || "Bulking"
+      };
+      freshStudent.evaluations = [{
+        id: "ev_" + Date.now(),
+        date: getLocalDateISO(),
+        weight: freshStudent.profile.weight,
+        bf: freshStudent.profile.bf,
+        chest: 0, waist: 0, abs: 0, armR: 0, armL: 0, thigh: 0, calf: 0
+      }];
+      freshStudent.cloud.webhookUrl = (state.cloud && state.cloud.webhookUrl) ? state.cloud.webhookUrl : DEFAULT_STATE.cloud.webhookUrl;
+
+      vault.records[finalId] = freshStudent;
+      vault.activeId = finalId;
+      saveStudentsVault(vault);
+
+      state = freshStudent;
+      persistLocal();
+      closeNewStudentModal();
+      renderAll();
+      showToast(`✅ Aluno "${nameVal}" cadastrado! Dados do aluno anterior preservados.`);
+    }
+
   </script>
 </body>
 </html>
