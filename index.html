@@ -591,7 +591,7 @@
           </svg>
         </div>
         <div>
-          <div class="brand-title">EliteCoach <span style="color:var(--accent)">Pro</span> <span class="badge badge-amber" style="vertical-align:middle; margin-left:4px;">TESTE V32</span></div>
+          <div class="brand-title">EliteCoach <span style="color:var(--accent)">Pro</span> <span class="badge badge-amber" style="vertical-align:middle; margin-left:4px;">TESTE V33</span></div>
           <div class="brand-sub" id="headerAthleteSub">Periodização, Nutrição & Cloud Security</div>
         </div>
       </div>
@@ -2343,6 +2343,7 @@
     }
 
     function closeUnlockModal() {
+      pendingOpenNewStudentAfterUnlock = false;
       document.getElementById("modalUnlock").classList.remove("open");
     }
 
@@ -2374,7 +2375,15 @@
         isUnlocked = true;
         closeUnlockModal();
         renderAll();
-        showToast("🔓 Edição desbloqueada! Ao salvar, o sistema trancará automaticamente.");
+        if (pendingOpenNewStudentAfterUnlock) {
+          pendingOpenNewStudentAfterUnlock = false;
+          document.getElementById("newStuName").value = "";
+          document.getElementById("modalNewStudent").classList.add("open");
+          setTimeout(() => document.getElementById("newStuName").focus(), 80);
+          showToast("🔓 Senha Mestre validada! Preencha os dados do novo aluno.");
+        } else {
+          showToast("🔓 Edição desbloqueada! Ao salvar, o sistema trancará automaticamente.");
+        }
       } catch (err) {
         sessionMasterKey = pwd;
         isUnlocked = true;
@@ -3445,7 +3454,16 @@
       showToast(`👤 Alternado para o aluno: ${state.profile.name}`);
     }
 
+    let pendingOpenNewStudentAfterUnlock = false;
+
     function openNewStudentModal() {
+      if (!isUnlocked) {
+        pendingOpenNewStudentAfterUnlock = true;
+        showToast("🔒 Digite a Senha Mestre para cadastrar um novo aluno.", true);
+        openUnlockModal();
+        return;
+      }
+      pendingOpenNewStudentAfterUnlock = false;
       document.getElementById("newStuName").value = "";
       document.getElementById("modalNewStudent").classList.add("open");
       setTimeout(() => document.getElementById("newStuName").focus(), 80);
@@ -3457,6 +3475,7 @@
 
     function submitNewStudentForm(e) {
       e.preventDefault();
+      if (!requireUnlock()) return;
       const nameVal = document.getElementById("newStuName").value.trim();
       if (!nameVal) return;
 
