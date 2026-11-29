@@ -484,6 +484,28 @@
         gap: 10px;
         margin-bottom: 12px;
       }
+      .pdf-splits-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .pdf-split-card {
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 9px 10px;
+        background: #ffffff;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .pdf-split-head {
+        font-size: 8.8pt;
+        font-weight: 800;
+        color: #0f172a;
+        border-bottom: 1px solid #e2e8f0;
+        padding-bottom: 4px;
+        margin-bottom: 6px;
+      }
       .pdf-box {
         border: 1px solid #cbd5e1;
         border-radius: 8px;
@@ -2895,6 +2917,37 @@
         `;
       }).join("") || `<tr><td colspan="3">Sem exercícios na ficha.</td></tr>`;
 
+      const isFullReport = sectionLabel === "Completo";
+      const allSplitKeys = ["A", "B", "C", "D", "E"];
+      const activeSplitsForPdf = allSplitKeys
+        .map(k => ({ key: k, data: state.splits && state.splits[k] }))
+        .filter(item => item.data && Array.isArray(item.data.exercises) && item.data.exercises.length > 0);
+
+      const allSplitCardsHtml = activeSplitsForPdf.map(item => {
+        const rowsHtml = item.data.exercises.map(ex => {
+          const sList = ex.sets || [];
+          const topLoad = sList.reduce((mx, s) => Math.max(mx, Number(s.load) || 0), 0);
+          return `
+            <tr>
+              <td>${escapeHtml(ex.name || "")}</td>
+              <td>${sList.length}x (${escapeHtml(ex.targetReps || "8-12")})</td>
+              <td><strong>${topLoad} kg</strong></td>
+            </tr>
+          `;
+        }).join("");
+        return `
+          <div class="pdf-split-card">
+            <div class="pdf-split-head">🏋️ ${escapeHtml(item.data.title || ("Treino " + item.key))}</div>
+            <table class="pdf-table">
+              <thead>
+                <tr><th>Exercício</th><th>Séries/Reps</th><th>Carga</th></tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        `;
+      }).join("");
+
       const mealRows = activeMeals.map(m => {
         const pr = Number(m.prot) || 0, cb = Number(m.carb) || 0, ft = Number(m.fat) || 0;
         const kc = (pr * 4) + (cb * 4) + (ft * 9);
@@ -2978,6 +3031,17 @@
               <tbody>${measureDiffRows}</tbody>
             </table>
           </div>
+          ${isFullReport ? `
+          <div class="pdf-box">
+            <div class="pdf-box-title">📊 Resumo de Treinos Ativos</div>
+            <table class="pdf-table">
+              <thead>
+                <tr><th>Ficha</th><th>Divisão</th><th>Exerc.</th></tr>
+              </thead>
+              <tbody>${activeSplitsForPdf.map(item => `<tr><td><strong>${escapeHtml(item.key)}</strong></td><td>${escapeHtml(item.data.title || "")}</td><td>${item.data.exercises.length}</td></tr>`).join("")}</tbody>
+            </table>
+          </div>
+          ` : `
           <div class="pdf-box">
             <div class="pdf-box-title">🎯 Ficha Ativa (${escapeHtml(activeSplitObj.title || ("Treino " + activeSplitKey))})</div>
             <table class="pdf-table">
@@ -2987,7 +3051,14 @@
               <tbody>${activeSplitRows}</tbody>
             </table>
           </div>
+          `}
         </div>
+
+        ${isFullReport ? `
+        <div class="pdf-splits-grid">
+          ${allSplitCardsHtml}
+        </div>
+        ` : "" }
 
         <div class="pdf-box">
           <div class="pdf-box-title">🥗 Plano Alimentar Ativo (${mode === "treino" ? "Dia de Treino — Alto Carb" : "Dia de Descanso"})</div>
