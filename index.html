@@ -43,9 +43,11 @@
       background: var(--bg-main);
       color: var(--text-main);
       line-height: 1.45;
+      padding-top: 112px;
       padding-bottom: 84px;
     }
 
+    /* Fixed Top Header + Menu */
     .topbar {
       position: fixed;
       top: 0;
@@ -77,7 +79,6 @@
       align-items: center;
       justify-content: center;
       font-weight: 900;
-      font-size: 1.05rem;
       color: #fff;
       box-shadow: 0 4px 14px rgba(20, 184, 166, 0.35);
     }
@@ -102,6 +103,7 @@
       color: #fca5a5;
       border-color: rgba(239, 68, 68, 0.35);
     }
+    .lock-pill.locked:hover { background: rgba(239, 68, 68, 0.22); }
     .lock-pill.unlocked {
       background: rgba(16, 185, 129, 0.16);
       color: #6ee7b7;
@@ -218,19 +220,12 @@
     .btn-amber { background: var(--amber-soft); color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); }
     .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
 
-    .readonly-banner {
-      background: rgba(245, 158, 11, 0.1);
-      border: 1px dashed rgba(245, 158, 11, 0.4);
-      color: #fde68a;
-      padding: 10px 14px;
-      border-radius: 11px;
-      font-size: 0.83rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
+    .cloud-locked-gate {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px dashed var(--border-light);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
     }
 
     .split-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
@@ -409,9 +404,9 @@
 
     .toast {
       position: fixed;
-      top: 76px;
+      top: 118px;
       right: 16px;
-      z-index: 250;
+      z-index: 1200;
       background: #1e293b;
       border-left: 4px solid var(--accent);
       color: #fff;
@@ -422,6 +417,76 @@
       box-shadow: var(--shadow);
       display: none;
       max-width: 340px;
+    }
+
+    /* Dedicated Print & PDF Report Styling */
+    .print-report-header { display: none; }
+
+    @page {
+      size: A4 portrait;
+      margin: 14mm 12mm;
+    }
+
+    @media print {
+      .topbar, .nav-wrap, .timer-bar, .modal-backdrop, .toast, .no-print, .ghost-drawer {
+        display: none !important;
+      }
+      html, body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        font-size: 10.5pt;
+      }
+      .container {
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .print-report-header {
+        display: block !important;
+        border-bottom: 2px solid #0f766e;
+        padding-bottom: 10px;
+        margin-bottom: 14px;
+      }
+      .print-report-title {
+        font-size: 16pt;
+        font-weight: 800;
+        color: #0f172a;
+        margin: 0 0 4px;
+      }
+      .print-report-meta {
+        font-size: 9pt;
+        color: #475569;
+      }
+      .card, .kpi-box, .ex-card {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        margin-bottom: 10px !important;
+        padding: 12px !important;
+      }
+      .ex-name, .kpi-val, strong { color: #0f172a !important; }
+      .badge {
+        border: 1px solid #94a3b8 !important;
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
+      }
+      th {
+        background: #e2e8f0 !important;
+        color: #0f172a !important;
+        border-bottom: 1.5px solid #64748b !important;
+      }
+      td, th { padding: 6px 8px !important; border-color: #cbd5e1 !important; }
+      input, select {
+        background: #f8fafc !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+        opacity: 1 !important;
+      }
     }
 
     @media (max-width: 640px) {
@@ -473,9 +538,10 @@
   </header>
 
   <main class="container">
-    <div id="readonlyNotice" class="readonly-banner">
-      <span>🔒 <strong>Modo Somente Leitura Ativo:</strong> Seus dados estão protegidos contra edições acidentais. Digite a Senha Mestre para editar cargas, fichas ou dieta.</span>
-      <button type="button" class="btn btn-amber btn-sm" onclick="openUnlockModal()">🔑 Digitar Senha Mestre</button>
+    <!-- Header shown only when printing / saving to PDF -->
+    <div class="print-report-header" id="printHeader">
+      <h1 class="print-report-title" id="printTitle">EliteCoach Pro — Relatório Técnico</h1>
+      <div class="print-report-meta" id="printMeta"></div>
     </div>
 
     <!-- DASHBOARD -->
@@ -529,7 +595,7 @@
             <div style="background:#090d16; height:10px; border-radius:99px; overflow:hidden; margin-bottom:10px;">
               <div id="waterBar" style="height:100%; width:0%; background:linear-gradient(90deg,#38bdf8,#14b8a6); transition:0.25s;"></div>
             </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;" class="no-print">
               <button type="button" class="btn btn-secondary btn-sm" data-editable="true" onclick="addWater(250)">+250 ml</button>
               <button type="button" class="btn btn-secondary btn-sm" data-editable="true" onclick="addWater(500)">+500 ml</button>
               <button type="button" class="btn btn-secondary btn-sm" data-editable="true" onclick="addWater(-250)">-250 ml</button>
@@ -562,7 +628,7 @@
 
     <!-- WORKOUT -->
     <section id="tab-workout" class="tab-panel" style="display:none;">
-      <div class="split-bar" id="splitSelector"></div>
+      <div class="split-bar no-print" id="splitSelector"></div>
 
       <div class="card" style="margin-bottom:16px;">
         <div class="card-header">
@@ -570,9 +636,10 @@
             <h2 class="card-title" id="splitTitleHeading">Treino A</h2>
             <div style="font-size:0.8rem; color:var(--text-muted);" id="splitLiveStats">Tonelagem da sessão: 0 kg</div>
           </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;" class="no-print">
             <button type="button" class="btn btn-secondary btn-sm" onclick="toggleGhostSessionPanel()">👻 Histórico Ghost da Ficha</button>
             <button type="button" class="btn btn-secondary btn-sm" onclick="openGlossaryModal()">📖 Siglas (RIR, 1RM, BF...)</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="exportPrintableView('Treino')">🖨️ Imprimir Ficha / PDF</button>
             <button type="button" class="btn btn-secondary btn-sm" id="btnToggleCrud" data-editable="true" onclick="toggleSplitEditMode()">✏️ Editar Ficha (CRUD)</button>
             <button type="button" class="btn btn-primary btn-sm" data-editable="true" onclick="finishWorkoutAndLock()">✅ Finalizar Treino, Salvar & Trancar</button>
           </div>
@@ -580,7 +647,7 @@
 
         <div id="ghostSessionPanel" class="ghost-drawer" style="display:none;"></div>
 
-        <div id="crudSplitTitleBox" style="display:none; margin-bottom:14px; padding:12px; background:var(--bg-input); border-radius:10px; border:1px dashed var(--accent);">
+        <div id="crudSplitTitleBox" style="display:none; margin-bottom:14px; padding:12px; background:var(--bg-input); border-radius:10px; border:1px dashed var(--accent);" class="no-print">
           <label class="lbl">Título da Divisão</label>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <input type="text" id="inputSplitTitle" style="flex:1;" onchange="renameCurrentSplit(this.value)" />
@@ -597,7 +664,7 @@
       <div class="card" style="margin-bottom:16px;">
         <div class="card-header">
           <h2 class="card-title">⚡ Carb Cycling: Estratégia do Dia</h2>
-          <div style="display:flex; gap:8px;">
+          <div style="display:flex; gap:8px;" class="no-print">
             <button type="button" class="btn btn-sm" id="btnDietTreino" onclick="setDietDayMode('treino')">🔥 Dia de Treino (Alto Carb)</button>
             <button type="button" class="btn btn-sm" id="btnDietDescanso" onclick="setDietDayMode('descanso')">🧘 Dia de Descanso</button>
           </div>
@@ -609,13 +676,16 @@
         <div class="card" style="grid-column: 1 / -1;">
           <div class="card-header">
             <h2 class="card-title">🍲 Plano Alimentar Detalhado</h2>
-            <button type="button" class="btn btn-primary btn-sm" data-editable="true" onclick="openMealModal()">➕ Adicionar Refeição</button>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;" class="no-print">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="exportPrintableView('Dieta')">🖨️ Imprimir Dieta / PDF</button>
+              <button type="button" class="btn btn-primary btn-sm" data-editable="true" onclick="openMealModal()">➕ Adicionar Refeição</button>
+            </div>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Refeição / Horário</th><th>Dia</th><th>Alimentos & Quantidades</th><th>Prot (g)</th><th>Carb (g)</th><th>Gord (g)</th><th>Kcal</th><th>Ações</th>
+                  <th>Refeição / Horário</th><th>Dia</th><th>Alimentos & Quantidades</th><th>Prot (g)</th><th>Carb (g)</th><th>Gord (g)</th><th>Kcal</th><th class="no-print">Ações</th>
                 </tr>
               </thead>
               <tbody id="mealTableBody"></tbody>
@@ -626,7 +696,7 @@
         <div class="card" style="grid-column: 1 / -1;">
           <div class="card-header">
             <h2 class="card-title">💊 Protocolo de Suplementação & Ergogênicos</h2>
-            <div style="display:flex; gap:8px;">
+            <div style="display:flex; gap:8px;" class="no-print">
               <input type="text" id="newSuppInput" placeholder="Ex: Creatina 6g pós-treino" data-editable="true" style="max-width:240px;" />
               <button type="button" class="btn btn-secondary btn-sm" data-editable="true" onclick="addSupplement()">Adicionar</button>
             </div>
@@ -645,6 +715,7 @@
             <select id="selEvalBefore" style="width:auto;" onchange="renderEvolution()"></select>
             <span>➔</span>
             <select id="selEvalAfter" style="width:auto;" onchange="renderEvolution()"></select>
+            <button type="button" class="btn btn-secondary btn-sm no-print" onclick="exportPrintableView('Evolucao')">🖨️ Imprimir Evolução / PDF</button>
           </div>
         </div>
         <div class="grid grid-4" id="evoCompareCards"></div>
@@ -659,7 +730,7 @@
           <div class="chart-box"><canvas id="chart1RM"></canvas></div>
         </div>
 
-        <div class="card">
+        <div class="card no-print">
           <div class="card-header"><h2 class="card-title">📏 Registrar Nova Avaliação Física</h2></div>
           <div class="grid grid-3" style="gap:8px;">
             <div><label class="lbl">Data</label><input type="date" id="evDate" data-editable="true" /></div>
@@ -681,7 +752,7 @@
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Data</th><th>Peso</th><th>BF%</th><th>Massa Magra</th><th>Peito</th><th>Cintura</th><th>Braço</th><th>Coxa</th><th>Ação</th></tr>
+              <tr><th>Data</th><th>Peso</th><th>BF%</th><th>Massa Magra</th><th>Peito</th><th>Cintura</th><th>Braço</th><th>Coxa</th><th class="no-print">Ação</th></tr>
             </thead>
             <tbody id="evalTableBody"></tbody>
           </table>
@@ -694,29 +765,43 @@
       <div class="card">
         <div class="card-header">
           <h2 class="card-title">🗂️ Histórico de Sessões & Recordes</h2>
-          <select id="filterHistorySplit" style="width:auto;" onchange="renderHistory()">
-            <option value="ALL">Todas as Fichas</option>
-            <option value="A">Ficha A</option><option value="B">Ficha B</option><option value="C">Ficha C</option><option value="D">Ficha D</option><option value="E">Ficha E</option>
-          </select>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;" class="no-print">
+            <select id="filterHistorySplit" style="width:auto;" onchange="renderHistory()">
+              <option value="ALL">Todas as Fichas</option>
+              <option value="A">Ficha A</option><option value="B">Ficha B</option><option value="C">Ficha C</option><option value="D">Ficha D</option><option value="E">Ficha E</option>
+            </select>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="exportPrintableView('Historico')">🖨️ Imprimir Histórico / PDF</button>
+          </div>
         </div>
         <div id="historyContainer"></div>
       </div>
     </section>
 
-    <!-- CLOUD & EXCEL -->
+    <!-- CLOUD & EXCEL (Hidden in Read-Only Mode, Unlocked via Master Password) -->
     <section id="tab-cloud" class="tab-panel" style="display:none;">
-      <div class="grid grid-2">
+      <div id="cloudLockedScreen" class="card">
+        <div class="cloud-locked-gate">
+          <div style="font-size:1.6rem; margin-bottom:8px;">🔒</div>
+          <h2 class="card-title" style="justify-content:center; margin-bottom:8px;">Aba Nuvem & Excel Protegida</h2>
+          <p style="font-size:0.85rem; color:var(--text-muted); max-width:480px; margin:0 auto 16px;">
+            As opções de sincronização, restauração de backup e exportação ficam ocultas em modo leitura e são liberadas ao desbloquear com a <strong>Senha Mestre</strong>.
+          </p>
+          <button type="button" class="btn btn-primary" onclick="openUnlockModal()">🔑 Desbloquear com Senha Mestre</button>
+        </div>
+      </div>
+
+      <div id="cloudUnlockedContent" class="grid grid-2" style="display:none;">
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title">☁️ Conexão Google Planilhas + Senha Mestre</h2>
-            <span class="badge badge-green">Conectado</span>
+            <h2 class="card-title">☁️ Conexão Google Planilhas</h2>
+            <span class="badge badge-green">Modo Edição Ativo</span>
           </div>
           <p style="font-size:0.83rem; color:var(--text-muted); margin-top:0;">
-            Leitura (Pull) é livre; gravação na nuvem exige desbloqueio com a sua <strong>Senha Mestre</strong> e tranca automaticamente após salvar.
+            Sincronize suas alterações com a Planilha Google (Push) ou recupere os dados mais recentes da nuvem (Pull).
           </p>
           <div style="margin-bottom:10px;">
             <label class="lbl">URL do Web App Google Apps Script (/exec)</label>
-            <input type="password" id="cloudWebhookInput" data-editable="true" onchange="updateCloudSettings()" autocomplete="off" />
+            <input type="url" id="cloudWebhookInput" data-editable="true" onchange="updateCloudSettings()" autocomplete="off" />
           </div>
           <div style="font-size:0.8rem; color:var(--accent); margin-bottom:14px;" id="cloudLastSyncLabel"></div>
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
@@ -728,16 +813,16 @@
         <div class="card">
           <div class="card-header"><h2 class="card-title">📊 Exportação Excel Online, CSV, PDF & Backup</h2></div>
           <p style="font-size:0.83rem; color:var(--text-muted); margin-top:0;">
-            Baixe relatórios compatíveis com Excel Online, Google Planilhas ou salve um backup completo.
+            Gere relatórios validados para Excel Online, Google Planilhas, PDF ou salve/restaure um backup .JSON.
           </p>
           <div class="grid grid-2" style="gap:10px;">
             <button type="button" class="btn btn-secondary" onclick="exportMultiTabXLS()">📗 Baixar .XLS (4 Abas)</button>
             <button type="button" class="btn btn-secondary" onclick="exportUTF8CSV()">📄 Baixar .CSV (UTF-8)</button>
-            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Gerar PDF / Imprimir</button>
+            <button type="button" class="btn btn-secondary" onclick="exportPrintableView('Completo')">🖨️ Gerar PDF / Imprimir</button>
             <button type="button" class="btn btn-secondary" onclick="exportJSONBackup()">💾 Baixar Backup .JSON</button>
           </div>
           <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
-            <label class="lbl">Restaurar Backup .JSON (Requer Desbloqueio)</label>
+            <label class="lbl">Restaurar Backup .JSON</label>
             <input type="file" accept=".json" data-editable="true" onchange="importJSONBackup(event)" />
           </div>
         </div>
@@ -831,7 +916,7 @@
   <div class="toast" id="toastBox"></div>
 
   <script>
-    const STORAGE_KEY = "elitecoach_pro_v26_state";
+    const STORAGE_KEY = "elitecoach_pro_v27_state";
     const DEFAULT_STATE = {
   "activeTab": "dashboard",
   "activeSplit": "A",
@@ -2034,7 +2119,7 @@
 
     function loadLocalState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("elitecoach_pro_v26_state") || localStorage.getItem("elitecoach_pro_v21_state");
         if (raw) {
           const parsed = JSON.parse(raw);
           const merged = mergeDeepState(DEFAULT_STATE, parsed);
@@ -2069,19 +2154,24 @@
     function applyLockStateUI() {
       const lockBtn = document.getElementById("btnLockToggle");
       const saveLockBtn = document.getElementById("btnSaveAndLock");
-      const banner = document.getElementById("readonlyNotice");
+      const cloudLocked = document.getElementById("cloudLockedScreen");
+      const cloudUnlocked = document.getElementById("cloudUnlockedContent");
+
       if (isUnlocked) {
         lockBtn.className = "lock-pill unlocked";
         lockBtn.innerHTML = "🔓 Edição Liberada (Trancar)";
         saveLockBtn.style.display = "inline-flex";
-        banner.style.display = "none";
+        if (cloudLocked) cloudLocked.style.display = "none";
+        if (cloudUnlocked) cloudUnlocked.style.display = "grid";
       } else {
         lockBtn.className = "lock-pill locked";
         lockBtn.innerHTML = "🔒 Bloqueado (Desbloquear)";
         saveLockBtn.style.display = "none";
-        banner.style.display = "flex";
         state.editSplitMode = false;
+        if (cloudLocked) cloudLocked.style.display = "block";
+        if (cloudUnlocked) cloudUnlocked.style.display = "none";
       }
+
       document.querySelectorAll("[data-editable='true']").forEach(el => { el.disabled = !isUnlocked; });
       const whInput = document.getElementById("cloudWebhookInput");
       if (whInput) whInput.type = isUnlocked ? "url" : "password";
@@ -2565,9 +2655,9 @@
       document.getElementById("mealTableBody").innerHTML = activeMeals.map(m => {
         const kcal = (Number(m.prot) * 4) + (Number(m.carb) * 4) + (Number(m.fat) * 9);
         const badgeClass = m.dayType === "treino" ? "badge-teal" : (m.dayType === "descanso" ? "badge-amber" : "badge-blue");
-        return `<tr><td><strong>${escapeHtml(m.slot)}</strong></td><td><span class="badge ${badgeClass}">${m.dayType}</span></td><td>${escapeHtml(m.food)}</td><td>${m.prot}g</td><td>${m.carb}g</td><td>${m.fat}g</td><td><strong>${kcal}</strong></td><td><button type="button" class="btn btn-secondary btn-sm" data-editable="true" onclick="openMealModal('${m.id}')">✏️</button> <button type="button" class="btn btn-danger btn-sm" data-editable="true" onclick="deleteMeal('${m.id}')">🗑️</button></td></tr>`;
+        return `<tr><td><strong>${escapeHtml(m.slot)}</strong></td><td><span class="badge ${badgeClass}">${m.dayType}</span></td><td>${escapeHtml(m.food)}</td><td>${m.prot}g</td><td>${m.carb}g</td><td>${m.fat}g</td><td><strong>${kcal}</strong></td><td class="no-print"><button type="button" class="btn btn-secondary btn-sm" data-editable="true" onclick="openMealModal('${m.id}')">✏️</button> <button type="button" class="btn btn-danger btn-sm" data-editable="true" onclick="deleteMeal('${m.id}')">🗑️</button></td></tr>`;
       }).join("");
-      document.getElementById("suppList").innerHTML = (state.supplements || []).map((sp, idx) => `<div style="display:flex; align-items:center; justify-content:space-between; background:var(--bg-card-alt); padding:10px 12px; border-radius:10px; border:1px solid var(--border);"><label style="display:flex; align-items:center; gap:10px; cursor:pointer; font-size:0.86rem;"><input type="checkbox" style="width:18px; height:18px;" data-editable="true" ${sp.done ? 'checked' : ''} onchange="toggleSupp(${idx})" /><span style="${sp.done ? 'text-decoration:line-through; color:var(--text-muted);' : ''}">${escapeHtml(sp.name)}</span></label><button type="button" class="btn btn-danger btn-sm" data-editable="true" onclick="deleteSupp(${idx})">✕</button></div>`).join("");
+      document.getElementById("suppList").innerHTML = (state.supplements || []).map((sp, idx) => `<div style="display:flex; align-items:center; justify-content:space-between; background:var(--bg-card-alt); padding:10px 12px; border-radius:10px; border:1px solid var(--border);"><label style="display:flex; align-items:center; gap:10px; cursor:pointer; font-size:0.86rem;"><input type="checkbox" style="width:18px; height:18px;" data-editable="true" ${sp.done ? 'checked' : ''} onchange="toggleSupp(${idx})" /><span style="${sp.done ? 'text-decoration:line-through; color:var(--text-muted);' : ''}">${escapeHtml(sp.name)}</span></label><button type="button" class="btn btn-danger btn-sm no-print" data-editable="true" onclick="deleteSupp(${idx})">✕</button></div>`).join("");
     }
 
     function openMealModal(mealId = null) {
@@ -2627,7 +2717,7 @@
           return `<div class="kpi-box"><div class="kpi-label">${m.label}</div><div class="kpi-val">${m.v2}${m.unit} <span class="badge ${badgeCls}">${sign}${m.unit}</span></div><div class="kpi-sub">Antes: ${m.v1}${m.unit}</div></div>`;
         }).join("");
       }
-      document.getElementById("evalTableBody").innerHTML = evals.map((ev, idx) => `<tr><td><strong>${ev.date}</strong></td><td>${ev.weight} kg</td><td>${ev.bf}%</td><td><strong>${(ev.weight * (1 - ev.bf / 100)).toFixed(1)} kg</strong></td><td>${ev.chest || '-'} cm</td><td>${ev.waist || '-'} cm</td><td>${ev.armR || '-'} cm</td><td>${ev.thigh || '-'} cm</td><td><button type="button" class="btn btn-danger btn-sm" data-editable="true" onclick="deleteEval(${idx})">🗑️</button></td></tr>`).join("");
+      document.getElementById("evalTableBody").innerHTML = evals.map((ev, idx) => `<tr><td><strong>${ev.date}</strong></td><td>${ev.weight} kg</td><td>${ev.bf}%</td><td><strong>${(ev.weight * (1 - ev.bf / 100)).toFixed(1)} kg</strong></td><td>${ev.chest || '-'} cm</td><td>${ev.waist || '-'} cm</td><td>${ev.armR || '-'} cm</td><td>${ev.thigh || '-'} cm</td><td class="no-print"><button type="button" class="btn btn-danger btn-sm" data-editable="true" onclick="deleteEval(${idx})">🗑️</button></td></tr>`).join("");
       const exNames = new Set();
       (state.workoutHistory || []).forEach(h => (h.exercises || []).forEach(e => exNames.add(e.name)));
       const sel1RM = document.getElementById("sel1RMExercise");
@@ -2667,7 +2757,7 @@
     function renderHistory() {
       const filter = document.getElementById("filterHistorySplit").value;
       const list = (state.workoutHistory || []).filter(h => filter === "ALL" || h.split === filter).slice().reverse();
-      document.getElementById("historyContainer").innerHTML = list.length ? list.map(h => `<div class="ex-card"><div class="ex-top"><div><span class="badge badge-teal">Ficha ${h.split}</span> <strong style="margin-left:6px;">${escapeHtml(h.splitTitle)}</strong><div style="font-size:0.78rem; color:var(--text-muted); margin-top:3px;">📅 Data: ${h.date}</div></div><div><span class="badge badge-green">Tonelagem: ${(h.tonnage || 0).toLocaleString('pt-BR')} kg</span> <button type="button" class="btn btn-danger btn-sm" data-editable="true" onclick="deleteHistoryItem('${h.id}')">🗑️</button></div></div><div class="grid grid-2" style="gap:8px; margin-top:8px;">${(h.exercises || []).map(e => `<div style="background:rgba(15,23,42,0.65); padding:8px 10px; border-radius:8px; font-size:0.8rem;"><strong>${escapeHtml(e.name)}</strong><br/><span style="color:var(--text-muted)">${escapeHtml(e.setsSummary || '')}</span> • <span style="color:var(--accent); font-weight:700;">1RM: ${e.est1RM}kg</span></div>`).join("")}</div></div>`).join("") : `<p style="color:var(--text-muted)">Nenhuma sessão registrada.</p>`;
+      document.getElementById("historyContainer").innerHTML = list.length ? list.map(h => `<div class="ex-card"><div class="ex-top"><div><span class="badge badge-teal">Ficha ${h.split}</span> <strong style="margin-left:6px;">${escapeHtml(h.splitTitle)}</strong><div style="font-size:0.78rem; color:var(--text-muted); margin-top:3px;">📅 Data: ${h.date}</div></div><div><span class="badge badge-green">Tonelagem: ${(h.tonnage || 0).toLocaleString('pt-BR')} kg</span> <button type="button" class="btn btn-danger btn-sm no-print" data-editable="true" onclick="deleteHistoryItem('${h.id}')">🗑️</button></div></div><div class="grid grid-2" style="gap:8px; margin-top:8px;">${(h.exercises || []).map(e => `<div style="background:rgba(15,23,42,0.65); padding:8px 10px; border-radius:8px; font-size:0.8rem;"><strong>${escapeHtml(e.name)}</strong><br/><span style="color:var(--text-muted)">${escapeHtml(e.setsSummary || '')}</span> • <span style="color:var(--accent); font-weight:700;">1RM: ${e.est1RM}kg</span></div>`).join("")}</div></div>`).join("") : `<p style="color:var(--text-muted)">Nenhuma sessão registrada.</p>`;
     }
 
     function deleteHistoryItem(id) { if (!requireUnlock()) return; state.workoutHistory = state.workoutHistory.filter(h => h.id !== id); persistLocal(); renderHistory(); applyLockStateUI(); }
@@ -2679,7 +2769,37 @@
 
     function updateCloudSettings() { if (!requireUnlock()) { renderCloudTab(); return; } state.cloud.webhookUrl = document.getElementById("cloudWebhookInput").value.trim(); persistLocal(); showToast("URL atualizada!"); }
 
-    function exportJSONBackup() { triggerDownload(new Blob([JSON.stringify({ action: "push", state }, null, 2)], { type: "application/json" }), `EliteCoach-Backup-${new Date().toISOString().slice(0,10)}.json`); }
+    function exportPrintableView(sectionLabel = "Relatório") {
+      const met = calcMetabolics();
+      document.getElementById("printTitle").textContent = `EliteCoach Pro — ${sectionLabel} (${state.profile.name})`;
+      document.getElementById("printMeta").textContent =
+        `Emitido em: ${new Date().toLocaleString("pt-BR")} • Peso: ${state.profile.weight} kg • % BF: ${state.profile.bf}% • Massa Magra: ${met.leanMass} kg • Meta: ${met.targetKcal} kcal (${state.profile.goal})`;
+      window.print();
+    }
+
+    function validateImportedState(st) {
+      if (!st || typeof st !== "object") return "Estrutura JSON inválida.";
+      if (!st.splits || typeof st.splits !== "object") return "Bloco de fichas de treino ausente ou inválido.";
+      const requiredSplits = ["A", "B", "C", "D", "E"];
+      for (const k of requiredSplits) {
+        if (!st.splits[k] || !Array.isArray(st.splits[k].exercises)) {
+          return `Ficha ${k} incompleta ou sem lista de exercícios.`;
+        }
+      }
+      if (!Array.isArray(st.meals)) return "Lista de refeições inválida.";
+      if (!Array.isArray(st.evaluations)) return "Histórico de avaliações físicas inválido.";
+      if (!Array.isArray(st.workoutHistory)) return "Histórico de treinos inválido.";
+      return null;
+    }
+
+    function exportJSONBackup() {
+      const cleanState = mergeDeepState(DEFAULT_STATE, state);
+      triggerDownload(
+        new Blob([JSON.stringify({ action: "push", exportedAt: new Date().toISOString(), state: cleanState }, null, 2)], { type: "application/json" }),
+        `EliteCoach-Backup-${new Date().toISOString().slice(0,10)}.json`
+      );
+      showToast("💾 Backup JSON validado e exportado!");
+    }
 
     function importJSONBackup(ev) {
       if (!requireUnlock()) { ev.target.value = ""; return; }
@@ -2690,45 +2810,96 @@
         try {
           const parsed = JSON.parse(e.target.result);
           const st = parsed.state || parsed;
-          if (st && st.splits) { state = mergeDeepState(DEFAULT_STATE, st); persistLocal(); renderAll(); showToast("✅ Backup JSON restaurado!"); }
-        } catch (err) { showToast("Arquivo JSON inválido.", true); }
+          const validationError = validateImportedState(st);
+          if (validationError) {
+            showToast("❌ Falha na validação: " + validationError, true);
+            ev.target.value = "";
+            return;
+          }
+          const keepUrl = (state.cloud && state.cloud.webhookUrl) ? state.cloud.webhookUrl : DEFAULT_STATE.cloud.webhookUrl;
+          state = mergeDeepState(DEFAULT_STATE, st);
+          state.cloud.webhookUrl = keepUrl;
+          persistLocal();
+          renderAll();
+          showToast("✅ Backup JSON validado e restaurado com sucesso!");
+        } catch (err) {
+          showToast("❌ Arquivo JSON corrompido ou mal formatado.", true);
+        }
+        ev.target.value = "";
       };
       reader.readAsText(file);
     }
 
     function exportUTF8CSV() {
-      const rows = [["Ficha", "Exercicio", "Grupo_Muscular", "Series", "Carga_kg", "Reps", "1RM_Estimado"]];
-      Object.entries(state.splits || {}).forEach(([k, sp]) => {
+      const rows = [["Ficha", "Divisao", "Exercicio", "Grupo_Muscular", "Series", "Carga_kg", "Reps", "1RM_Estimado"]];
+      ["A", "B", "C", "D", "E"].forEach(k => {
+        const sp = (state.splits && state.splits[k]) || { title: "", exercises: [] };
         (sp.exercises || []).forEach(ex => {
           const s0 = (ex.sets && ex.sets[0]) ? ex.sets[0] : { load: 0, reps: 0 };
-          rows.push([k, ex.name, ex.muscle, (ex.sets || []).length, s0.load, s0.reps, calcEpley1RM(s0.load, s0.reps)]);
+          rows.push([k, sp.title || "", ex.name || "", ex.muscle || "", (ex.sets || []).length, Number(s0.load) || 0, Number(s0.reps) || 0, calcEpley1RM(s0.load, s0.reps)]);
         });
       });
-      const csv = "\uFEFF" + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\n");
-      triggerDownload(new Blob([csv], { type: "text/csv;charset=utf-8;" }), "EliteCoach-Treinos.csv");
+      const csv = "\uFEFF" + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\r\n");
+      triggerDownload(new Blob([csv], { type: "text/csv;charset=utf-8;" }), `EliteCoach-Treinos-${new Date().toISOString().slice(0,10)}.csv`);
+      showToast("📄 Arquivo CSV (UTF-8) exportado!");
     }
 
     function exportMultiTabXLS() {
-      let xml = `<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Treinos"><Table><Row><Cell><Data ss:Type="String">Ficha</Data></Cell><Cell><Data ss:Type="String">Exercicio</Data></Cell><Cell><Data ss:Type="String">Musculo</Data></Cell><Cell><Data ss:Type="String">Series</Data></Cell><Cell><Data ss:Type="String">Carga_kg</Data></Cell><Cell><Data ss:Type="String">Reps</Data></Cell></Row>`;
-      Object.entries(state.splits || {}).forEach(([k, sp]) => {
+      let xml = `<?xml version="1.0" encoding="UTF-8"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">`;
+
+      // Aba 1: Treinos (A-E)
+      xml += `<Worksheet ss:Name="Treinos"><Table><Row><Cell><Data ss:Type="String">Ficha</Data></Cell><Cell><Data ss:Type="String">Divisao</Data></Cell><Cell><Data ss:Type="String">Exercicio</Data></Cell><Cell><Data ss:Type="String">Grupo_Muscular</Data></Cell><Cell><Data ss:Type="String">Series</Data></Cell><Cell><Data ss:Type="String">Carga_kg</Data></Cell><Cell><Data ss:Type="String">Reps</Data></Cell><Cell><Data ss:Type="String">1RM_Estimado</Data></Cell></Row>`;
+      ["A", "B", "C", "D", "E"].forEach(k => {
+        const sp = (state.splits && state.splits[k]) || { title: "", exercises: [] };
         (sp.exercises || []).forEach(ex => {
           const s0 = (ex.sets && ex.sets[0]) ? ex.sets[0] : { load: 0, reps: 0 };
-          xml += `<Row><Cell><Data ss:Type="String">${escapeXml(k)}</Data></Cell><Cell><Data ss:Type="String">${escapeXml(ex.name)}</Data></Cell><Cell><Data ss:Type="String">${escapeXml(ex.muscle)}</Data></Cell><Cell><Data ss:Type="Number">${(ex.sets || []).length}</Data></Cell><Cell><Data ss:Type="Number">${s0.load}</Data></Cell><Cell><Data ss:Type="Number">${s0.reps}</Data></Cell></Row>`;
+          const loadNum = Number(s0.load) || 0;
+          const repsNum = Number(s0.reps) || 0;
+          xml += `<Row><Cell><Data ss:Type="String">${escapeXml(k)}</Data></Cell><Cell><Data ss:Type="String">${escapeXml(sp.title || "")}</Data></Cell><Cell><Data ss:Type="String">${escapeXml(ex.name || "")}</Data></Cell><Cell><Data ss:Type="String">${escapeXml(ex.muscle || "")}</Data></Cell><Cell><Data ss:Type="Number">${(ex.sets || []).length}</Data></Cell><Cell><Data ss:Type="Number">${loadNum}</Data></Cell><Cell><Data ss:Type="Number">${repsNum}</Data></Cell><Cell><Data ss:Type="Number">${calcEpley1RM(loadNum, repsNum)}</Data></Cell></Row>`;
         });
       });
-      xml += `</Table></Worksheet><Worksheet ss:Name="Dieta"><Table><Row><Cell><Data ss:Type="String">Refeicao</Data></Cell><Cell><Data ss:Type="String">Dia</Data></Cell><Cell><Data ss:Type="String">Alimentos</Data></Cell><Cell><Data ss:Type="String">Prot_g</Data></Cell><Cell><Data ss:Type="String">Carb_g</Data></Cell><Cell><Data ss:Type="String">Gord_g</Data></Cell></Row>`;
-      (state.meals || []).forEach(m => { xml += `<Row><Cell><Data ss:Type="String">${escapeXml(m.slot)}</Data></Cell><Cell><Data ss:Type="String">${escapeXml(m.dayType)}</Data></Cell><Cell><Data ss:Type="String">${escapeXml(m.food)}</Data></Cell><Cell><Data ss:Type="Number">${m.prot}</Data></Cell><Cell><Data ss:Type="Number">${m.carb}</Data></Cell><Cell><Data ss:Type="Number">${m.fat}</Data></Cell></Row>`; });
+      xml += `</Table></Worksheet>`;
+
+      // Aba 2: Dieta
+      xml += `<Worksheet ss:Name="Dieta"><Table><Row><Cell><Data ss:Type="String">Refeicao</Data></Cell><Cell><Data ss:Type="String">Dia</Data></Cell><Cell><Data ss:Type="String">Alimentos</Data></Cell><Cell><Data ss:Type="String">Prot_g</Data></Cell><Cell><Data ss:Type="String">Carb_g</Data></Cell><Cell><Data ss:Type="String">Gord_g</Data></Cell><Cell><Data ss:Type="String">Kcal</Data></Cell></Row>`;
+      (state.meals || []).forEach(m => {
+        const p = Number(m.prot) || 0, c = Number(m.carb) || 0, f = Number(m.fat) || 0;
+        const kcal = (p * 4) + (c * 4) + (f * 9);
+        xml += `<Row><Cell><Data ss:Type="String">${escapeXml(m.slot || "")}</Data></Cell><Cell><Data ss:Type="String">${escapeXml(m.dayType || "ambos")}</Data></Cell><Cell><Data ss:Type="String">${escapeXml(m.food || "")}</Data></Cell><Cell><Data ss:Type="Number">${p}</Data></Cell><Cell><Data ss:Type="Number">${c}</Data></Cell><Cell><Data ss:Type="Number">${f}</Data></Cell><Cell><Data ss:Type="Number">${kcal}</Data></Cell></Row>`;
+      });
+      xml += `</Table></Worksheet>`;
+
+      // Aba 3: Evolucao
+      xml += `<Worksheet ss:Name="Evolucao"><Table><Row><Cell><Data ss:Type="String">Data</Data></Cell><Cell><Data ss:Type="String">Peso_kg</Data></Cell><Cell><Data ss:Type="String">BF_%</Data></Cell><Cell><Data ss:Type="String">Massa_Magra_kg</Data></Cell><Cell><Data ss:Type="String">Cintura_cm</Data></Cell><Cell><Data ss:Type="String">Braco_cm</Data></Cell><Cell><Data ss:Type="String">Coxa_cm</Data></Cell></Row>`;
+      (state.evaluations || []).forEach(ev => {
+        const w = Number(ev.weight) || 0, bf = Number(ev.bf) || 0;
+        const mm = +(w * (1 - bf / 100)).toFixed(1);
+        xml += `<Row><Cell><Data ss:Type="String">${escapeXml(ev.date || "")}</Data></Cell><Cell><Data ss:Type="Number">${w}</Data></Cell><Cell><Data ss:Type="Number">${bf}</Data></Cell><Cell><Data ss:Type="Number">${mm}</Data></Cell><Cell><Data ss:Type="Number">${Number(ev.waist) || 0}</Data></Cell><Cell><Data ss:Type="Number">${Number(ev.armR) || 0}</Data></Cell><Cell><Data ss:Type="Number">${Number(ev.thigh) || 0}</Data></Cell></Row>`;
+      });
+      xml += `</Table></Worksheet>`;
+
+      // Aba 4: Historico
+      xml += `<Worksheet ss:Name="Historico"><Table><Row><Cell><Data ss:Type="String">Data</Data></Cell><Cell><Data ss:Type="String">Ficha</Data></Cell><Cell><Data ss:Type="String">Divisao</Data></Cell><Cell><Data ss:Type="String">Tonelagem_kg</Data></Cell></Row>`;
+      (state.workoutHistory || []).forEach(h => {
+        xml += `<Row><Cell><Data ss:Type="String">${escapeXml(h.date || "")}</Data></Cell><Cell><Data ss:Type="String">${escapeXml(h.split || "")}</Data></Cell><Cell><Data ss:Type="String">${escapeXml(h.splitTitle || "")}</Data></Cell><Cell><Data ss:Type="Number">${Number(h.tonnage) || 0}</Data></Cell></Row>`;
+      });
       xml += `</Table></Worksheet></Workbook>`;
-      triggerDownload(new Blob([xml], { type: "application/vnd.ms-excel" }), "EliteCoach-Pro-V26.xls");
+
+      triggerDownload(new Blob([xml], { type: "application/vnd.ms-excel;charset=utf-8;" }), `EliteCoach-Pro-V27.xls`);
+      showToast("📗 Pasta de trabalho .XLS (4 abas) exportada!");
     }
 
     function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
+      a.href = url;
       a.download = filename;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
     function setTimerVisualState(mode) {
