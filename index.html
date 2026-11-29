@@ -591,7 +591,7 @@
           </svg>
         </div>
         <div>
-          <div class="brand-title">EliteCoach <span style="color:var(--accent)">Pro</span></div>
+          <div class="brand-title">EliteCoach <span style="color:var(--accent)">Pro</span> <span class="badge badge-amber" style="vertical-align:middle; margin-left:4px;">TESTE V32</span></div>
           <div class="brand-sub" id="headerAthleteSub">Periodização, Nutrição & Cloud Security</div>
         </div>
       </div>
@@ -907,7 +907,8 @@
             <button type="button" class="btn btn-secondary" onclick="exportMultiTabXLS()">📗 Baixar .XLS (4 Abas)</button>
             <button type="button" class="btn btn-secondary" onclick="exportUTF8CSV()">📄 Baixar .CSV (UTF-8)</button>
             <button type="button" class="btn btn-secondary" onclick="exportPrintableView('Completo')">🖨️ Gerar PDF / Imprimir</button>
-            <button type="button" class="btn btn-secondary" onclick="exportJSONBackup()">💾 Baixar Backup .JSON</button>
+            <button type="button" class="btn btn-secondary" onclick="exportJSONBackup()">💾 Backup Aluno Atual (.JSON)</button>
+            <button type="button" class="btn btn-primary" style="grid-column: 1 / -1;" onclick="exportAllStudentsVaultJSON()">📦 Baixar Backup de TODOS os Alunos (.JSON)</button>
           </div>
           <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
             <label class="lbl">Restaurar Backup .JSON</label>
@@ -3506,6 +3507,25 @@
       showToast(`✅ Aluno "${nameVal}" cadastrado! Dados do aluno anterior preservados.`);
     }
 
-  </script>
+  
+    function exportAllStudentsVaultJSON() {
+      const vault = loadStudentsVault();
+      syncCurrentStudentIntoVault();
+      const updatedVault = loadStudentsVault();
+      triggerDownload(
+        new Blob([JSON.stringify({
+          action: "push",
+          version: "V32-TESTE",
+          exportedAt: new Date().toISOString(),
+          activeStudentId: updatedVault.activeId,
+          studentsVault: updatedVault.records,
+          state: mergeDeepState(DEFAULT_STATE, state)
+        }, null, 2)], { type: "application/json" }),
+        `EliteCoach-TodosAlunos-Backup-${getLocalDateISO()}.json`
+      );
+      showToast("💾 Backup completo de todos os alunos exportado!");
+    }
+
+</script>
 </body>
 </html>

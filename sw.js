@@ -1,4 +1,4 @@
-const CACHE_NAME = "elitecoach-pwa-v31";
+const CACHE_NAME = "elitecoach-pwa-v32";
 const ASSETS = [
   "./",
   "./index.html",
