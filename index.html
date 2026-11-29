@@ -427,8 +427,9 @@
       inset: 0;
       background: rgba(2, 6, 23, 0.8);
       backdrop-filter: blur(6px);
-      z-index: 200;
+      z-index: 2000;
       display: none;
+      overflow-y: auto;
       align-items: center;
       justify-content: center;
       padding: 16px;
@@ -592,6 +593,20 @@
     }
 
     @media (max-width: 640px) {
+      .modal-backdrop.open {
+        align-items: flex-start;
+        padding-top: 195px;
+        padding-bottom: 120px;
+      }
+      .modal-card {
+        padding: 15px;
+        max-height: calc(100vh - 320px);
+        overflow-y: auto;
+      }
+      .modal-card .grid-2 {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
       .set-row { grid-template-columns: 28px 1fr 1fr 42px; gap: 6px; }
       .step-btn { width: 31px; height: 36px; }
       .kpi-val { font-size: 1.25rem; }
@@ -610,7 +625,7 @@
         </div>
         <div>
           <div class="brand-title">EliteCoach <span style="color:var(--accent)">Pro</span></div>
-          <div class="brand-sub" id="headerAthleteSub">Periodização, Nutrição & Cloud Security</div>
+          <div class="brand-sub" id="headerAthleteSub">Periodização, Nutrição & Segurança na Nuvem</div>
         </div>
       </div>
 
@@ -621,6 +636,9 @@
           <button type="button" class="btn btn-secondary btn-sm" style="padding:3px 8px; font-size:0.74rem; border-radius:999px;" onclick="openNewStudentModal()">
             + Novo
           </button>
+          <button type="button" class="btn btn-danger btn-sm" style="padding:3px 8px; font-size:0.74rem; border-radius:999px;" title="Excluir aluno selecionado" onclick="deleteSelectedStudentProfile()">
+            Excluir
+          </button>
         </div>
         <button type="button" id="btnInstallPwa" class="btn btn-primary btn-sm" style="display:none; border-radius:999px;" onclick="triggerPwaInstall()">
           📲 Instalar App
@@ -629,7 +647,7 @@
           🔒 Bloqueado (Desbloquear)
         </button>
         <button type="button" id="btnSaveAndLock" class="btn-save-lock" style="display:none;" onclick="saveCloudAndLock()">
-          💾 Salvar na Nuvem & Trancar
+          💾 Salvar na Nuvem & Bloquear
         </button>
       </div>
     </div>
@@ -743,11 +761,12 @@
             <div style="font-size:0.8rem; color:var(--text-muted);" id="splitLiveStats">Tonelagem da sessão: 0 kg</div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;" class="no-print">
-            <button type="button" class="btn btn-secondary btn-sm" onclick="toggleGhostSessionPanel()">👻 Histórico Ghost da Ficha</button>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="openGlossaryModal()">📖 Siglas (RIR, 1RM, BF...)</button>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="exportPrintableView('Treino')">🖨️ Imprimir Ficha / PDF</button>
-            <button type="button" class="btn btn-secondary btn-sm" id="btnToggleCrud" data-editable="true" onclick="toggleSplitEditMode()">✏️ Editar Ficha (CRUD)</button>
-            <button type="button" class="btn btn-primary btn-sm" data-editable="true" onclick="finishWorkoutAndLock()">✅ Finalizar Treino, Salvar & Trancar</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="toggleGhostSessionPanel()">👻 Histórico Anterior da Divisão</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="openGlossaryModal()">📖 Siglas (RIR, 1RM, BF e Mais)</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="exportPrintableView('Treino')">🖨️ Imprimir Divisão / PDF</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnToggleCrud" data-editable="true" onclick="toggleSplitEditMode()">✏️ Editar Divisão</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-editable="true" onclick="openDuplicateSplitModal()">📋 Duplicar p/ Aluno</button>
+            <button type="button" class="btn btn-primary btn-sm" data-editable="true" onclick="finishWorkoutAndLock()">✅ Concluir Treino, Salvar & Bloquear</button>
           </div>
         </div>
 
@@ -821,7 +840,7 @@
             <select id="selEvalBefore" style="width:auto;" onchange="renderEvolution()"></select>
             <span>➔</span>
             <select id="selEvalAfter" style="width:auto;" onchange="renderEvolution()"></select>
-            <button type="button" class="btn btn-secondary btn-sm no-print" onclick="exportPrintableView('Evolucao')">🖨️ Imprimir Evolução / PDF</button>
+            <button type="button" class="btn btn-secondary btn-sm no-print" onclick="exportPrintableView('Evolução')">🖨️ Imprimir Evolução / PDF</button>
           </div>
         </div>
         <div class="grid grid-4" id="evoCompareCards"></div>
@@ -876,7 +895,7 @@
               <option value="ALL">Todas as Fichas</option>
               <option value="A">Ficha A</option><option value="B">Ficha B</option><option value="C">Ficha C</option><option value="D">Ficha D</option><option value="E">Ficha E</option>
             </select>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="exportPrintableView('Historico')">🖨️ Imprimir Histórico / PDF</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="exportPrintableView('Histórico')">🖨️ Imprimir Histórico / PDF</button>
           </div>
         </div>
         <div id="historyContainer"></div>
@@ -910,9 +929,27 @@
             <input type="url" id="cloudWebhookInput" data-editable="true" onchange="updateCloudSettings()" autocomplete="off" />
           </div>
           <div style="font-size:0.8rem; color:var(--accent); margin-bottom:14px;" id="cloudLastSyncLabel"></div>
-          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
             <button type="button" class="btn btn-secondary" onclick="pullFromCloud(false)">⬇️ Carregar Dados da Planilha (Pull)</button>
-            <button type="button" class="btn btn-primary" data-editable="true" onclick="saveCloudAndLock()">⬆️ Salvar na Planilha & Trancar (Push)</button>
+            <button type="button" class="btn btn-primary" data-editable="true" onclick="saveCloudAndLock()">⬆️ Salvar na Planilha & Bloquear (Push)</button>
+          </div>
+          <div style="padding-top:12px; border-top:1px solid var(--border);">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+              <span style="font-size:0.83rem; font-weight:800;">🛡️ Backup Automático da Planilha (Histórico de Segurança)</span>
+              <span class="badge badge-teal" id="autoBackupStatusBadge">Ativo</span>
+            </div>
+            <p style="font-size:0.78rem; color:var(--text-muted); margin:0 0 10px;">
+              A cada salvamento na nuvem (Push) ou exclusão de aluno, o sistema salva automaticamente um snapshot de recuperação no histórico local e envia backup de segurança junto ao payload.
+            </p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="createManualSheetSnapshot('Snapshot manual antes de alteração')">📸 Criar Snapshot Agora</button>
+              <select id="sheetSnapshotSelect" style="width:auto; max-width:260px; padding:5px 8px; font-size:0.78rem;"></select>
+              <button type="button" class="btn btn-amber btn-sm" data-editable="true" onclick="restoreSelectedSheetSnapshot()">♻️ Restaurar Snapshot</button>
+            </div>
+            <div style="margin-top:10px;">
+              <label class="lbl">Registro de Auditoria (Exclusões, Alterações e Backups)</label>
+              <div id="auditLogBox" style="max-height:135px; overflow-y:auto; background:var(--bg-input); border:1px solid var(--border); border-radius:9px; padding:8px 10px; font-size:0.76rem; color:var(--text-muted);"></div>
+            </div>
           </div>
         </div>
 
@@ -939,7 +976,7 @@
 
   <footer class="site-credits-footer" id="siteCreditsFooter">
     <div><strong>Emanuel Quirino</strong> — Todos os direitos reservados.</div>
-    <div>EliteCoach Pro • Periodização & Performance</div>
+    <div>EliteCoach Pro • Periodização & Desempenho</div>
   </footer>
 
   <div class="timer-bar" id="restTimerBar" role="region" aria-label="Cronômetro de Descanso">
@@ -1018,7 +1055,7 @@
         <div class="glossary-item"><div class="glossary-term">BF (Body Fat / % Gordura)</div><div class="glossary-desc">Percentual de gordura corporal em relação ao peso total.</div></div>
         <div class="glossary-item"><div class="glossary-term">TMB & GET</div><div class="glossary-desc">TMB = gasto calórico em repouso absoluto; GET = gasto energético total com atividade diária.</div></div>
         <div class="glossary-item"><div class="glossary-term">Carb Cycling</div><div class="glossary-desc">Alternância de carboidratos entre Dia de Treino e Dia de Descanso.</div></div>
-        <div class="glossary-item"><div class="glossary-term">Histórico Ghost</div><div class="glossary-desc">Consulta em destaque suave de treinos anteriores da ficha para comparar e puxar cargas.</div></div>
+        <div class="glossary-item"><div class="glossary-term">Histórico Anterior</div><div class="glossary-desc">Consulta em destaque suave de treinos anteriores da ficha para comparar e puxar cargas.</div></div>
         <div class="glossary-item"><div class="glossary-term">Push / Pull / RDL</div><div class="glossary-desc">Push = empurrar; Pull = puxar; RDL = Romanian Deadlift (levantamento terra romeno).</div></div>
         <div class="glossary-item"><div class="glossary-term">PWA, JSON, CSV & XLS</div><div class="glossary-desc">PWA = app instalável no celular; JSON = backup completo; CSV e XLS = formatos de planilha.</div></div>
       </div>
@@ -1035,7 +1072,7 @@
         <div class="grid grid-2" style="gap:10px;">
           <div style="grid-column: 1 / -1;">
             <label class="lbl">Nome Completo do Novo Aluno</label>
-            <input type="text" id="newStuName" placeholder="Ex: Marina Silva" required />
+            <input type="text" id="newStuName" placeholder="Ex.: Marina Silva" required />
           </div>
           <div>
             <label class="lbl">Sexo Biológico</label>
@@ -1304,7 +1341,7 @@
       "exercises": [
         {
           "id": "ex_b1",
-          "name": "Puxada Alta Pegada Pronada",
+          "name": "Puxada Alta com Pegada Pronada",
           "muscle": "Dorsal",
           "tech": "RIR 1-2 • Depressão escapular",
           "rest": 120,
@@ -1684,7 +1721,7 @@
         },
         {
           "id": "ex_d2",
-          "name": "Barra Fixa Pronada com Carga",
+          "name": "Barra Fixa Pronada com Sobrecarga",
           "muscle": "Dorsal",
           "tech": "RIR 1 • Amplitude total",
           "rest": 120,
@@ -1769,7 +1806,7 @@
         },
         {
           "id": "ex_d5",
-          "name": "Paralelas com Carga",
+          "name": "Paralelas com Sobrecarga",
           "muscle": "Tríceps",
           "tech": "RIR 1",
           "rest": 90,
@@ -2202,7 +2239,7 @@
       "tonnage": 13840,
       "exercises": [
         {
-          "name": "Puxada Alta Pegada Pronada",
+          "name": "Puxada Alta com Pegada Pronada",
           "muscle": "Dorsal",
           "bestLoad": 72.5,
           "bestReps": 10,
@@ -2346,7 +2383,7 @@
     }
 
     function handleLockButtonClick() {
-      if (isUnlocked) lockSystemImmediately("🔒 Interface trancada manualmente.");
+      if (isUnlocked) lockSystemImmediately("🔒 Modo de edição bloqueado manualmente.");
       else openUnlockModal();
     }
 
@@ -2412,7 +2449,7 @@
         isUnlocked = true;
         closeUnlockModal();
         renderAll();
-        showToast("🔓 Modo offline liberado. A senha será validada na nuvem ao sincronizar.");
+        showToast("🔓 Modo offline liberado; a senha será validada na nuvem na próxima sincronização.");
       } finally {
         btn.disabled = false;
         btn.textContent = "🔓 Validar & Desbloquear";
@@ -2424,29 +2461,37 @@
       persistLocal();
       const url = (state.cloud && state.cloud.webhookUrl) ? state.cloud.webhookUrl.trim() : "";
       if (!url) {
-        lockSystemImmediately("💾 Salvo localmente e trancado!");
+        lockSystemImmediately("💾 Salvo localmente no dispositivo e bloqueado.");
         return;
       }
-      showToast("☁️ Sincronizando com Google Planilhas e trancando...");
+      showToast("☁️ Sincronizando com o Google Planilhas e bloqueando...");
       try {
+        const autoBackupSnapshot = buildAutoBackupPayload();
         const resp = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "push", masterKey: sessionMasterKey, state }),
+          body: JSON.stringify({
+            action: "push",
+            masterKey: sessionMasterKey,
+            state,
+            autoBackup: autoBackupSnapshot
+          }),
           redirect: "follow"
         });
         const resText = await resp.text();
         let resJson = null;
         try { resJson = JSON.parse(resText); } catch (_) {}
         if (resJson && resJson.status === "error") {
-          showToast("❌ Google recusou gravação: " + (resJson.message || "Senha Mestre inválida!"), true);
+          showToast("❌ O Google recusou a gravação: " + (resJson.message || "Senha Mestre incorreta."), true);
           return;
         }
         state.cloud.lastSync = "Última sincronização com sucesso: " + new Date().toLocaleString("pt-BR");
+        recordAutoSheetSnapshot("Sincronização Push na planilha");
+        appendAuditLog("PUSH", `Sincronizou dados de "${(state.profile && state.profile.name) || 'Aluno'}" com backup automático da planilha.`);
         persistLocal();
-        lockSystemImmediately("✅ Salvo na Planilha Google e Bloqueado com sucesso! 🔒");
+        lockSystemImmediately("✅ Salvo no Google Planilhas e bloqueado com sucesso.");
       } catch (err) {
-        lockSystemImmediately("💾 Salvo no aparelho e trancado!");
+        lockSystemImmediately("💾 Salvo no dispositivo e bloqueado com sucesso.");
       }
     }
 
@@ -2459,6 +2504,9 @@
         let data = null;
         try { data = JSON.parse(rawTxt); } catch (_) { data = null; }
         const incoming = data && data.state ? data.state : (data && data.splits ? data : null);
+        if (data && data.autoBackup && data.autoBackup.state) {
+          recordAutoSheetSnapshot("Backup automático recebido da nuvem", data.autoBackup.state);
+        }
         if (incoming && incoming.splits) {
           const keepUrl = (state.cloud && state.cloud.webhookUrl) ? state.cloud.webhookUrl : DEFAULT_STATE.cloud.webhookUrl;
           state = mergeDeepState(DEFAULT_STATE, incoming);
@@ -2468,10 +2516,10 @@
           renderAll();
           if (!silent) showToast("✅ Dados sincronizados da sua Planilha Google!");
         } else if (!silent) {
-          showToast("Nenhum backup encontrado na nuvem; mantendo dados atuais.", true);
+          showToast("Nenhum backup encontrado na nuvem; os dados atuais foram mantidos.", true);
         }
       } catch (e) {
-        if (!silent) showToast("Não foi possível buscar da nuvem agora.", true);
+        if (!silent) showToast("Não foi possível carregar os dados da nuvem agora.", true);
       }
     }
 
@@ -2544,6 +2592,7 @@
       renderHistory();
       renderCloudTab();
       renderStudentSwitcher();
+      renderAuditAndSnapshotsUI();
       applyLockStateUI();
     }
 
@@ -2564,7 +2613,7 @@
       document.getElementById("dashboardKpis").innerHTML = `
         <div class="kpi-box"><div class="kpi-label">Meta Calórica (${p.goal})</div><div class="kpi-val">${m.targetKcal} <small style="font-size:0.8rem">kcal</small></div><div class="kpi-sub">TMB: ${m.tmb} kcal | GET: ${m.get} kcal</div></div>
         <div class="kpi-box"><div class="kpi-label">Composição Corporal</div><div class="kpi-val">${m.leanMass} <small style="font-size:0.8rem">kg MM</small></div><div class="kpi-sub">Massa Gorda: ${m.fatMass} kg (${p.bf}% BF)</div></div>
-        <div class="kpi-box"><div class="kpi-label">Sessões Registradas</div><div class="kpi-val">${(state.workoutHistory || []).length}</div><div class="kpi-sub">Tonelagem acum.: ${totalTonnage.toLocaleString('pt-BR')} kg</div></div>
+        <div class="kpi-box"><div class="kpi-label">Sessões & Aderência (7d)</div><div class="kpi-val">${(state.workoutHistory || []).length} <small style="font-size:0.8rem">(${calcWeeklyAdherence().recentCount}/${calcWeeklyAdherence().weeklyTarget} sem.)</small></div><div class="kpi-sub">Aderência: ${calcWeeklyAdherence().pct}% • Ton.: ${totalTonnage.toLocaleString('pt-BR')} kg</div></div>
         <div class="kpi-box"><div class="kpi-label">Status de Segurança</div><div class="kpi-val" style="color:${isUnlocked ? '#10b981' : '#f59e0b'}">${isUnlocked ? 'Aberto' : 'Trancado'}</div><div class="kpi-sub">${isUnlocked ? 'Pronto para editar' : 'Protegido por Senha Mestre'}</div></div>
       `;
 
@@ -2676,14 +2725,14 @@
       const list = (state.workoutHistory || []).filter(h => h.split === spKey).slice().reverse();
       panel.style.display = "block";
       if (list.length === 0) {
-        panel.innerHTML = `<div class="ghost-drawer-header"><div class="ghost-drawer-title">👻 Histórico Ghost — Treino ${spKey}</div><button type="button" class="btn btn-secondary btn-sm" onclick="toggleGhostSessionPanel()">Ocultar</button></div><p style="margin:8px 0 0; font-size:0.8rem; color:var(--text-muted);">Nenhuma sessão registrada para a ficha Treino ${spKey} ainda.</p>`;
+        panel.innerHTML = `<div class="ghost-drawer-header"><div class="ghost-drawer-title">👻 Histórico Anterior — Treino ${spKey}</div><button type="button" class="btn btn-secondary btn-sm" onclick="toggleGhostSessionPanel()">Ocultar</button></div><p style="margin:8px 0 0; font-size:0.8rem; color:var(--text-muted);">Nenhuma sessão registrada para a ficha Treino ${spKey} ainda.</p>`;
         return;
       }
       const activeSess = list.find(s => s.id === selectedGhostHistoryId) || list[0];
       selectedGhostHistoryId = activeSess.id;
       const optionsHtml = list.map((s, idx) => `<option value="${s.id}" ${s.id === activeSess.id ? 'selected' : ''}>${s.date} ${idx === 0 ? '(Última)' : ''} • ${(s.tonnage || 0).toLocaleString('pt-BR')} kg</option>`).join("");
       const chipsHtml = (activeSess.exercises || []).map(ex => `<div class="ghost-ex-chip"><strong>${escapeHtml(ex.name)}</strong><div class="ghost-ex-meta">${escapeHtml(ex.setsSummary || (ex.bestLoad + 'kg × ' + ex.bestReps + ' reps'))} • 1RM: ${ex.est1RM || 0}kg</div></div>`).join("");
-      panel.innerHTML = `<div class="ghost-drawer-header"><div class="ghost-drawer-title">👻 Histórico Ghost — Treino ${spKey} <span class="badge badge-teal">Tonelagem: ${(activeSess.tonnage || 0).toLocaleString('pt-BR')} kg</span></div><div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;"><select style="width:auto; max-width:290px; padding:6px 9px; font-size:0.78rem;" onchange="selectedGhostHistoryId=this.value;renderGhostSessionPanel()">${optionsHtml}</select><button type="button" class="btn btn-secondary btn-sm" data-editable="true" onclick="applyGhostLoadsToCurrentSplit('${activeSess.id}')">⚡ Puxar Cargas</button><button type="button" class="btn btn-secondary btn-sm" onclick="toggleGhostSessionPanel()">Ocultar</button></div></div><div class="ghost-session-grid">${chipsHtml}</div>`;
+      panel.innerHTML = `<div class="ghost-drawer-header"><div class="ghost-drawer-title">👻 Histórico Anterior — Treino ${spKey} <span class="badge badge-teal">Tonelagem: ${(activeSess.tonnage || 0).toLocaleString('pt-BR')} kg</span></div><div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;"><select style="width:auto; max-width:290px; padding:6px 9px; font-size:0.78rem;" onchange="selectedGhostHistoryId=this.value;renderGhostSessionPanel()">${optionsHtml}</select><button type="button" class="btn btn-secondary btn-sm" data-editable="true" onclick="applyGhostLoadsToCurrentSplit('${activeSess.id}')">⚡ Puxar Cargas</button><button type="button" class="btn btn-secondary btn-sm" onclick="toggleGhostSessionPanel()">Ocultar</button></div></div><div class="ghost-session-grid">${chipsHtml}</div>`;
       applyLockStateUI();
     }
 
@@ -2718,7 +2767,7 @@
       document.getElementById("splitTitleHeading").textContent = sp.title;
       document.getElementById("inputSplitTitle").value = sp.title;
       document.getElementById("crudSplitTitleBox").style.display = (isUnlocked && state.editSplitMode) ? "block" : "none";
-      document.getElementById("btnToggleCrud").textContent = state.editSplitMode ? "✅ Concluir Edição da Ficha" : "✏️ Editar Ficha (CRUD)";
+      document.getElementById("btnToggleCrud").textContent = state.editSplitMode ? "✅ Concluir Edição da Divisão" : "✏️ Editar Divisão";
 
       let liveTonnage = 0, doneSetsCount = 0, totalSetsCount = 0;
       const listHtml = (sp.exercises || []).map((ex, exIdx) => {
@@ -3295,7 +3344,7 @@
       });
       xml += `</Table></Worksheet>`;
 
-      xml += `<Worksheet ss:Name="Evolucao"><Table><Row><Cell><Data ss:Type="String">Data</Data></Cell><Cell><Data ss:Type="String">Peso (kg)</Data></Cell><Cell><Data ss:Type="String">% Gordura (BF)</Data></Cell><Cell><Data ss:Type="String">Massa Magra (kg)</Data></Cell><Cell><Data ss:Type="String">Cintura (cm)</Data></Cell><Cell><Data ss:Type="String">Braço (cm)</Data></Cell><Cell><Data ss:Type="String">Coxa (cm)</Data></Cell></Row>`;
+      xml += `<Worksheet ss:Name="Evolução"><Table><Row><Cell><Data ss:Type="String">Data</Data></Cell><Cell><Data ss:Type="String">Peso (kg)</Data></Cell><Cell><Data ss:Type="String">% Gordura (BF)</Data></Cell><Cell><Data ss:Type="String">Massa Magra (kg)</Data></Cell><Cell><Data ss:Type="String">Cintura (cm)</Data></Cell><Cell><Data ss:Type="String">Braço (cm)</Data></Cell><Cell><Data ss:Type="String">Coxa (cm)</Data></Cell></Row>`;
       (state.evaluations || []).forEach(ev => {
         const w = Number(ev.weight) || 0, bf = Number(ev.bf) || 0;
         const mm = +(w * (1 - bf / 100)).toFixed(1);
@@ -3303,7 +3352,7 @@
       });
       xml += `</Table></Worksheet>`;
 
-      xml += `<Worksheet ss:Name="Historico"><Table><Row><Cell><Data ss:Type="String">Data</Data></Cell><Cell><Data ss:Type="String">Ficha</Data></Cell><Cell><Data ss:Type="String">Divisão</Data></Cell><Cell><Data ss:Type="String">Tonelagem (kg)</Data></Cell></Row>`;
+      xml += `<Worksheet ss:Name="Histórico"><Table><Row><Cell><Data ss:Type="String">Data</Data></Cell><Cell><Data ss:Type="String">Ficha</Data></Cell><Cell><Data ss:Type="String">Divisão</Data></Cell><Cell><Data ss:Type="String">Tonelagem (kg)</Data></Cell></Row>`;
       (state.workoutHistory || []).forEach(h => {
         xml += `<Row><Cell><Data ss:Type="String">${escapeXml(h.date || "")}</Data></Cell><Cell><Data ss:Type="String">${escapeXml(h.split || "")}</Data></Cell><Cell><Data ss:Type="String">${escapeXml(h.splitTitle || "")}</Data></Cell><Cell><Data ss:Type="Number">${Number(h.tonnage) || 0}</Data></Cell></Row>`;
       });
@@ -3379,9 +3428,14 @@
     window.addEventListener("appinstalled", () => { deferredInstallPrompt = null; const btn = document.getElementById("btnInstallPwa"); if (btn) btn.style.display = "none"; showToast("🏋️ Aplicativo instalado na tela inicial!"); });
     async function triggerPwaInstall() { if (!deferredInstallPrompt) return; deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; deferredInstallPrompt = null; }
 
+    let requireInitialStudentChoice = true;
+    let studentSelectorBlank = true;
+
     window.addEventListener("DOMContentLoaded", () => {
       document.getElementById("evDate").value = getLocalDateISO();
       isUnlocked = false; sessionMasterKey = null;
+      requireInitialStudentChoice = true;
+      studentSelectorBlank = true;
       syncHeaderOffset();
       window.addEventListener("resize", syncHeaderOffset);
       if (window.ResizeObserver) new ResizeObserver(syncHeaderOffset).observe(document.getElementById("mainHeader"));
@@ -3451,16 +3505,29 @@
         vault.activeId = currentId;
         saveStudentsVault(vault);
       }
-      const ids = Object.keys(vault.records);
-      sel.innerHTML = ids.map(id => {
+      const ids = Object.keys(vault.records).sort((a, b) => {
+        const nameA = String((vault.records[a] && vault.records[a].profile && vault.records[a].profile.name) || a);
+        const nameB = String((vault.records[b] && vault.records[b].profile && vault.records[b].profile.name) || b);
+        return nameA.localeCompare(nameB, "pt-BR", { sensitivity: "base" });
+      });
+      const blankOption = `<option value="" ${studentSelectorBlank ? "selected" : ""}>— Selecione um aluno —</option>`;
+      const optionsHtml = ids.map(id => {
         const rec = vault.records[id];
         const nm = (rec.profile && rec.profile.name) || id;
-        return `<option value="${escapeHtml(id)}" ${id === currentId ? "selected" : ""}>${escapeHtml(nm)}</option>`;
+        const isSel = !studentSelectorBlank && id === currentId;
+        return `<option value="${escapeHtml(id)}" ${isSel ? "selected" : ""}>${escapeHtml(nm)}</option>`;
       }).join("");
+      sel.innerHTML = blankOption + optionsHtml;
     }
 
     function switchStudentProfile(targetId) {
-      if (!targetId) return;
+      if (!targetId) {
+        studentSelectorBlank = true;
+        renderStudentSwitcher();
+        return;
+      }
+      studentSelectorBlank = false;
+      requireInitialStudentChoice = false;
       syncCurrentStudentIntoVault();
       const vault = loadStudentsVault();
       const targetState = vault.records[targetId];
@@ -3487,9 +3554,14 @@
         return;
       }
       pendingOpenNewStudentAfterUnlock = false;
+      const mCard = document.querySelector("#modalNewStudent .modal-card");
+      if (mCard) mCard.scrollTop = 0;
       document.getElementById("newStuName").value = "";
       document.getElementById("modalNewStudent").classList.add("open");
-      setTimeout(() => document.getElementById("newStuName").focus(), 80);
+      setTimeout(() => {
+        const inp = document.getElementById("newStuName");
+        if (inp) inp.focus({ preventScroll: true });
+      }, 80);
     }
 
     function closeNewStudentModal() {
@@ -3543,6 +3615,8 @@
       saveStudentsVault(vault);
 
       state = freshStudent;
+      studentSelectorBlank = false;
+      requireInitialStudentChoice = false;
       persistLocal();
       closeNewStudentModal();
       renderAll();
@@ -3566,6 +3640,231 @@
         `EliteCoach-TodosAlunos-Backup-${getLocalDateISO()}.json`
       );
       showToast("💾 Backup completo de todos os alunos exportado!");
+    }
+
+
+    // =========================================================================
+    // DELETE STUDENT PROFILE + AUTOMATIC SHEET BACKUP & AUDIT LOG
+    // =========================================================================
+    const AUTO_SNAPSHOTS_KEY = "elitecoach_pro_sheet_snapshots_v37";
+    const AUDIT_LOG_KEY = "elitecoach_pro_audit_log_v37";
+
+    function loadAuditLog() {
+      try {
+        const raw = localStorage.getItem(AUDIT_LOG_KEY);
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) return arr;
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    function appendAuditLog(type, detail) {
+      const logs = loadAuditLog();
+      logs.unshift({
+        id: "aud_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        at: new Date().toLocaleString("pt-BR"),
+        type: String(type || "INFO"),
+        detail: String(detail || "")
+      });
+      if (logs.length > 80) logs.length = 80;
+      try { localStorage.setItem(AUDIT_LOG_KEY, JSON.stringify(logs)); } catch (e) {}
+      renderAuditAndSnapshotsUI();
+    }
+
+    function loadSheetSnapshots() {
+      try {
+        const raw = localStorage.getItem(AUTO_SNAPSHOTS_KEY);
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) return arr;
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    function buildAutoBackupPayload(customState = null) {
+      const targetState = customState || state;
+      const vault = loadStudentsVault();
+      return {
+        createdAt: new Date().toISOString(),
+        createdAtLabel: new Date().toLocaleString("pt-BR"),
+        activeStudentId: targetState.activeStudentId || vault.activeId || "",
+        studentsVault: vault.records || {},
+        state: mergeDeepState(DEFAULT_STATE, targetState)
+      };
+    }
+
+    function recordAutoSheetSnapshot(reason = "Backup automático", customState = null) {
+      const snaps = loadSheetSnapshots();
+      const payload = buildAutoBackupPayload(customState);
+      snaps.unshift({
+        id: "snap_" + Date.now(),
+        label: `${payload.createdAtLabel} • ${reason}`,
+        payload
+      });
+      if (snaps.length > 25) snaps.length = 25;
+      try { localStorage.setItem(AUTO_SNAPSHOTS_KEY, JSON.stringify(snaps)); } catch (e) {}
+      renderAuditAndSnapshotsUI();
+    }
+
+    function createManualSheetSnapshot(reason = "Snapshot manual") {
+      recordAutoSheetSnapshot(reason);
+      appendAuditLog("BACKUP", `${reason} salvo no histórico de recuperação.`);
+      showToast("📸 Snapshot de segurança salvo com sucesso.");
+    }
+
+    function restoreSelectedSheetSnapshot() {
+      if (!requireUnlock()) return;
+      const sel = document.getElementById("sheetSnapshotSelect");
+      if (!sel || !sel.value) {
+        showToast("Selecione um snapshot para restaurar.", true);
+        return;
+      }
+      const snaps = loadSheetSnapshots();
+      const found = snaps.find(s => s.id === sel.value);
+      if (!found || !found.payload || !found.payload.state) {
+        showToast("Snapshot selecionado não encontrado.", true);
+        return;
+      }
+      // Save current state first as a safety snapshot before restoring
+      recordAutoSheetSnapshot("Antes de restaurar snapshot");
+      const keepWebhook = (state.cloud && state.cloud.webhookUrl) ? state.cloud.webhookUrl : DEFAULT_STATE.cloud.webhookUrl;
+      state = mergeDeepState(DEFAULT_STATE, found.payload.state);
+      if (!state.cloud) state.cloud = {};
+      if (!state.cloud.webhookUrl) state.cloud.webhookUrl = keepWebhook;
+
+      if (found.payload.studentsVault && typeof found.payload.studentsVault === "object") {
+        saveStudentsVault({
+          activeId: found.payload.activeStudentId || getStudentKeyFromName(state.profile && state.profile.name),
+          records: found.payload.studentsVault
+        });
+      }
+      persistLocal();
+      appendAuditLog("RESTAURAR", `Restaurado snapshot: ${found.label}`);
+      renderAll();
+      showToast("♻️ Backup restaurado com sucesso. Clique em Salvar na Planilha & Bloquear (Push) para enviar à nuvem.");
+    }
+
+    function renderAuditAndSnapshotsUI() {
+      const sel = document.getElementById("sheetSnapshotSelect");
+      if (sel) {
+        const snaps = loadSheetSnapshots();
+        sel.innerHTML = snaps.length
+          ? snaps.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.label)}</option>`).join("")
+          : `<option value="">Nenhum snapshot salvo ainda</option>`;
+      }
+      const box = document.getElementById("auditLogBox");
+      if (box) {
+        const logs = loadAuditLog();
+        box.innerHTML = logs.length
+          ? logs.map(item => `<div style="padding:4px 0; border-bottom:1px solid rgba(51,65,85,0.35);"><strong style="color:var(--accent);">[${escapeHtml(item.type)}]</strong> <span style="color:#cbd5e1;">${escapeHtml(item.at)}</span> — ${escapeHtml(item.detail)}</div>`).join("")
+          : `<div>Nenhum evento registrado ainda. Toda exclusão ou salvamento ficará registrado aqui.</div>`;
+      }
+    }
+
+    function deleteSelectedStudentProfile() {
+      if (!requireUnlock()) return;
+      const vault = loadStudentsVault();
+      const ids = Object.keys(vault.records || {});
+      if (ids.length <= 1) {
+        showToast("É necessário manter pelo menos um aluno cadastrado no sistema.", true);
+        return;
+      }
+      const targetId = state.activeStudentId || vault.activeId;
+      const targetRec = vault.records[targetId];
+      const targetName = (targetRec && targetRec.profile && targetRec.profile.name) || targetId;
+
+      const confirmed = window.confirm(
+        `Deseja realmente excluir o aluno "${targetName}"?
+
+Um backup de segurança será criado automaticamente antes da exclusão e o evento ficará registrado no log.`
+      );
+      if (!confirmed) return;
+
+      // Create automatic recovery snapshot prior to deletion
+      recordAutoSheetSnapshot(`Antes de excluir aluno: ${targetName}`);
+      delete vault.records[targetId];
+
+      const remainingIds = Object.keys(vault.records);
+      const nextId = remainingIds[0];
+      vault.activeId = nextId;
+      saveStudentsVault(vault);
+
+      const keepWebhook = (state.cloud && state.cloud.webhookUrl) ? state.cloud.webhookUrl : DEFAULT_STATE.cloud.webhookUrl;
+      state = mergeDeepState(DEFAULT_STATE, vault.records[nextId]);
+      state.activeStudentId = nextId;
+      if (!state.cloud) state.cloud = {};
+      if (!state.cloud.webhookUrl) state.cloud.webhookUrl = keepWebhook;
+
+      appendAuditLog("EXCLUIR_ALUNO", `Excluiu o aluno "${targetName}" (${targetId}). Alternado para "${(state.profile && state.profile.name) || nextId}".`);
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      renderAll();
+      showToast(`🗑️ Aluno "${targetName}" excluído. Backup automático e registro salvos.`);
+    }
+
+
+    // =========================================================================
+    // V39: WEEKLY ADHERENCE INDICATOR & DUPLICATE SPLIT BETWEEN STUDENTS
+    // =========================================================================
+    function calcWeeklyAdherence() {
+      const hist = state.workoutHistory || [];
+      const now = new Date();
+      const sevenDaysAgo = new Date(now.getTime() - (7 * 24 * 60 * 60 * 1000));
+      const recentCount = hist.filter(h => {
+        if (!h.date) return false;
+        const d = new Date(h.date + "T12:00:00");
+        return !isNaN(d.getTime()) && d >= sevenDaysAgo;
+      }).length;
+      const weeklyTarget = 5;
+      const pct = Math.min(100, Math.round((recentCount / weeklyTarget) * 100));
+      return { recentCount, weeklyTarget, pct };
+    }
+
+    function openDuplicateSplitModal() {
+      if (!requireUnlock()) return;
+      const vault = loadStudentsVault();
+      const currentId = state.activeStudentId || vault.activeId;
+      const otherIds = Object.keys(vault.records || {}).filter(id => id !== currentId).sort((a, b) => {
+        const nameA = String((vault.records[a] && vault.records[a].profile && vault.records[a].profile.name) || a);
+        const nameB = String((vault.records[b] && vault.records[b].profile && vault.records[b].profile.name) || b);
+        return nameA.localeCompare(nameB, "pt-BR", { sensitivity: "base" });
+      });
+      if (!otherIds.length) {
+        showToast("Cadastre outro aluno primeiro para duplicar esta divisão.", true);
+        return;
+      }
+      const spKey = state.activeSplit || "A";
+      const spObj = (state.splits && state.splits[spKey]) || { title: "Treino " + spKey };
+      const targetName = window.prompt(
+        `Duplicar "${spObj.title}" para qual aluno?
+
+Alunos disponíveis:
+` +
+        otherIds.map(id => "• " + ((vault.records[id].profile && vault.records[id].profile.name) || id)).join("
+") +
+        `
+
+Digite o nome exato do aluno de destino:`
+      );
+      if (!targetName) return;
+      const destId = otherIds.find(id => {
+        const nm = String((vault.records[id].profile && vault.records[id].profile.name) || id).toLowerCase().trim();
+        return nm === targetName.toLowerCase().trim() || id.toLowerCase() === targetName.toLowerCase().trim();
+      });
+      if (!destId) {
+        showToast("Aluno de destino não encontrado. Verifique o nome digitado.", true);
+        return;
+      }
+      syncCurrentStudentIntoVault();
+      const freshVault = loadStudentsVault();
+      if (!freshVault.records[destId].splits) freshVault.records[destId].splits = {};
+      freshVault.records[destId].splits[spKey] = JSON.parse(JSON.stringify(spObj));
+      saveStudentsVault(freshVault);
+      const destLabel = (freshVault.records[destId].profile && freshVault.records[destId].profile.name) || destId;
+      appendAuditLog("DUPLICAR_FICHA", `Copiou Treino ${spKey} de "${(state.profile && state.profile.name) || currentId}" para "${destLabel}".`);
+      showToast(`✅ Treino ${spKey} duplicado para ${destLabel}!`);
     }
 
 </script>

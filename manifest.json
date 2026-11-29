@@ -1,7 +1,7 @@
 {
   "name": "EliteCoach Pro — Treino & Dieta",
   "short_name": "EliteCoach",
-  "description": "Sistema de Periodização, Nutrição Esportiva e Alta Performance",
+  "description": "Sistema de Periodização, Nutrição Esportiva e Alto Desempenho",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
