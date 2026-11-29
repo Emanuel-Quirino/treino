@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b1120" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>EliteCoach Pro V2.1 — Treino, Dieta & Performance</title>
+  <title>EliteCoach Pro V2.2 — Treino, Dieta & Performance</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
@@ -42,15 +42,18 @@
       padding-bottom: 96px;
     }
 
-    /* Top Header */
+    /* Top Fixed Header + Navigation Menu */
     .topbar {
-      position: sticky;
+      position: fixed;
       top: 0;
-      z-index: 90;
-      background: rgba(11, 17, 32, 0.92);
-      backdrop-filter: blur(12px);
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      background: rgba(11, 17, 32, 0.97);
+      backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+      padding: 10px 16px 0;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     }
     .topbar-inner {
       max-width: 1220px;
@@ -137,18 +140,22 @@
     }
     .btn-save-lock:hover { filter: brightness(1.08); }
 
-    /* Navigation Tabs */
+    /* Fixed Navigation Tabs inside Header */
     .nav-wrap {
       max-width: 1220px;
-      margin: 12px auto 0;
-      padding: 0 16px;
+      margin: 10px auto 0;
+      padding: 8px 0 10px;
+      border-top: 1px solid rgba(51, 65, 85, 0.5);
     }
     .nav-tabs {
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding-bottom: 6px;
       scrollbar-width: none;
+      justify-content: center;
+    }
+    @media (max-width: 860px) {
+      .nav-tabs { justify-content: flex-start; }
     }
     .nav-tabs::-webkit-scrollbar { display: none; }
     .tab-btn {
@@ -526,16 +533,7 @@
       max-width: 340px;
     }
 
-    pre.code-block {
-      background: #090d16;
-      color: #cbd5e1;
-      padding: 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      overflow-x: auto;
-      font-size: 0.78rem;
-      max-height: 300px;
-    }
+
 
     @media (max-width: 640px) {
       .set-row { grid-template-columns: 28px 1fr 1fr 42px; gap: 6px; }
@@ -552,13 +550,13 @@
 </head>
 <body>
 
-  <!-- TOPBAR -->
-  <header class="topbar">
+  <!-- FIXED TOPBAR + MENU -->
+  <header class="topbar" id="mainHeader">
     <div class="topbar-inner">
       <div class="brand">
         <div class="brand-logo">EC</div>
         <div>
-          <div class="brand-title">EliteCoach Pro <span style="color:var(--accent)">V2.1</span></div>
+          <div class="brand-title">EliteCoach Pro <span style="color:var(--accent)">V2.2</span></div>
           <div class="brand-sub" id="headerAthleteSub">Periodização, Nutrição & Cloud Security</div>
         </div>
       </div>
@@ -572,19 +570,19 @@
         </button>
       </div>
     </div>
-  </header>
 
-  <!-- TABS -->
-  <div class="nav-wrap">
-    <div class="nav-tabs" id="navTabs">
-      <button class="tab-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">📊 Dashboard</button>
-      <button class="tab-btn" data-tab="workout" onclick="switchTab('workout')">🏋️ Treinos (A-E)</button>
-      <button class="tab-btn" data-tab="nutrition" onclick="switchTab('nutrition')">🥗 Nutrição & Macros</button>
-      <button class="tab-btn" data-tab="evolution" onclick="switchTab('evolution')">📈 Evolução & 1RM</button>
-      <button class="tab-btn" data-tab="history" onclick="switchTab('history')">🗂️ Histórico</button>
-      <button class="tab-btn" data-tab="cloud" onclick="switchTab('cloud')">☁️ Nuvem, Senha & Excel</button>
+    <!-- FIXED TABS -->
+    <div class="nav-wrap">
+      <div class="nav-tabs" id="navTabs">
+        <button type="button" class="tab-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">📊 Dashboard</button>
+        <button type="button" class="tab-btn" data-tab="workout" onclick="switchTab('workout')">🏋️ Treinos (A-E)</button>
+        <button type="button" class="tab-btn" data-tab="nutrition" onclick="switchTab('nutrition')">🥗 Nutrição & Macros</button>
+        <button type="button" class="tab-btn" data-tab="evolution" onclick="switchTab('evolution')">📈 Evolução & 1RM</button>
+        <button type="button" class="tab-btn" data-tab="history" onclick="switchTab('history')">🗂️ Histórico</button>
+        <button type="button" class="tab-btn" data-tab="cloud" onclick="switchTab('cloud')">☁️ Nuvem & Excel</button>
+      </div>
     </div>
-  </div>
+  </header>
 
   <!-- MAIN CONTENT -->
   <main class="container">
@@ -874,7 +872,7 @@
           </p>
           <div style="margin-bottom:10px;">
             <label class="lbl">URL do Web App Google Apps Script (/exec)</label>
-            <input type="url" id="cloudWebhookInput" data-editable="true" onchange="updateCloudSettings()" />
+            <input type="password" id="cloudWebhookInput" data-editable="true" onchange="updateCloudSettings()" autocomplete="off" />
           </div>
           <div style="font-size:0.8rem; color:var(--accent); margin-bottom:14px;" id="cloudLastSyncLabel"></div>
 
@@ -904,81 +902,6 @@
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">🛡️ Código.gs V2.1 (Validação de Senha Mestre no Servidor Google)</h2>
-          <button class="btn btn-primary btn-sm" onclick="copyAppsScriptCode()">📋 Copiar Código.gs V2.1</button>
-        </div>
-        <p style="font-size:0.82rem; color:var(--text-muted); margin-top:0;">
-          Cole este código em <strong>Extensões → Apps Script</strong> na sua Planilha Google, defina sua senha na primeira linha (<code>SENHA_MESTRE</code>) e publique em <strong>Implantar → Gerenciar implantações → Editar (Lápis) → Nova versão → Implantar</strong>. Assim sua senha jamais fica exposta no GitHub!
-        </p>
-        <pre class="code-block" id="appsScriptCodeBlock">const SENHA_MESTRE = "xxt"; // &lt;-- Troque pela sua Senha Mestre privada
-
-function doGet(e) {
-  const action = (e &amp;&amp; e.parameter &amp;&amp; e.parameter.action) ? e.parameter.action : "";
-
-  if (action === "verify") {
-    const ok = (e.parameter.pwd === SENHA_MESTRE);
-    return ContentService.createTextOutput(JSON.stringify({ valid: ok }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-
-  if (action === "pull") {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const rawSheet = ss.getSheetByName("RAW_JSON");
-    const json = rawSheet ? rawSheet.getRange("A2").getValue() : "";
-    return ContentService.createTextOutput(json || "{}")
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-
-  return ContentService.createTextOutput(JSON.stringify({ status: "online", app: "EliteCoach Pro V2.1" }))
-    .setMimeType(ContentService.MimeType.JSON);
-}
-
-function doPost(e) {
-  const payload = JSON.parse(e.postData.contents);
-
-  if (!payload.masterKey || payload.masterKey !== SENHA_MESTRE) {
-    return ContentService.createTextOutput(JSON.stringify({
-      status: "error",
-      message: "Senha Mestre incorreta ou ausente."
-    })).setMimeType(ContentService.MimeType.JSON);
-  }
-
-  delete payload.masterKey;
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const st = payload.state || payload;
-
-  // 1. Salva estado completo em RAW_JSON
-  let rawSheet = ss.getSheetByName("RAW_JSON") || ss.insertSheet("RAW_JSON");
-  rawSheet.clear();
-  rawSheet.getRange("A1:B1").setValues([["JSON_COMPLETO", "ULTIMA_ATUALIZACAO"]]);
-  rawSheet.getRange("A2:B2").setValues([[JSON.stringify({ action: "push", state: st }), new Date()]]);
-
-  // 2. Atualiza aba Historico_Treinos
-  if (Array.isArray(st.workoutHistory)) {
-    let hSheet = ss.getSheetByName("Historico_Treinos") || ss.insertSheet("Historico_Treinos");
-    hSheet.clear();
-    hSheet.appendRow(["Data", "Ficha", "Divisao", "Exercicios", "Tonelagem_kg"]);
-    st.workoutHistory.forEach(h =&gt; {
-      hSheet.appendRow([h.date || "", h.split || "", h.splitTitle || "", (h.exercises || []).length, h.tonnage || 0]);
-    });
-  }
-
-  // 3. Atualiza aba Evolucao_Medidas
-  if (Array.isArray(st.evaluations)) {
-    let mSheet = ss.getSheetByName("Evolucao_Medidas") || ss.insertSheet("Evolucao_Medidas");
-    mSheet.clear();
-    mSheet.appendRow(["Data", "Peso_kg", "BF_%", "Peitoral_cm", "Cintura_cm", "Braco_cm", "Coxa_cm"]);
-    st.evaluations.forEach(m =&gt; {
-      mSheet.appendRow([m.date || "", m.weight || "", m.bf || "", m.chest || "", m.waist || "", m.armR || "", m.thigh || ""]);
-    });
-  }
-
-  return ContentService.createTextOutput(JSON.stringify({ status: "ok" }))
-    .setMimeType(ContentService.MimeType.JSON);
-}</pre>
-      </div>
     </section>
   </main>
 
@@ -1071,10 +994,10 @@ function doPost(e) {
     "lastSync": "Ainda não sincronizado com a nuvem"
   },
   "profile": {
-    "name": "Lucas Andrade",
+    "name": "Emanuel Quirino",
     "sex": "M",
     "age": 27,
-    "weight": 82.8,
+    "weight": 85,
     "height": 178,
     "bf": 13.4,
     "activity": 1.55,
@@ -2302,6 +2225,11 @@ function doPost(e) {
       document.querySelectorAll("[data-editable='true']").forEach(el => {
         el.disabled = !isUnlocked;
       });
+      const whInput = document.getElementById("cloudWebhookInput");
+      if (whInput) {
+        whInput.type = isUnlocked ? "url" : "password";
+      }
+      syncHeaderOffset();
     }
 
     function handleLockButtonClick() {
@@ -2522,6 +2450,14 @@ function doPost(e) {
         btn.classList.toggle("active", btn.dataset.tab === tabId);
       });
       renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function syncHeaderOffset() {
+      const hdr = document.getElementById("mainHeader");
+      if (hdr) {
+        document.body.style.paddingTop = (hdr.offsetHeight + 14) + "px";
+      }
     }
 
     function renderAll() {
@@ -3381,12 +3317,7 @@ function doPost(e) {
       showToast("URL do Google Apps Script atualizada!");
     }
 
-    function copyAppsScriptCode() {
-      const code = document.getElementById("appsScriptCodeBlock").innerText;
-      navigator.clipboard.writeText(code).then(() => {
-        showToast("📋 Código.gs V2.1 copiado! Cole no Apps Script da sua Planilha.");
-      });
-    }
+
 
     function exportJSONBackup() {
       const blob = new Blob([JSON.stringify({ action: "push", state }, null, 2)], { type: "application/json" });
@@ -3540,6 +3471,11 @@ function doPost(e) {
       document.getElementById("evDate").value = new Date().toISOString().slice(0, 10);
       isUnlocked = false;
       sessionMasterKey = null;
+      syncHeaderOffset();
+      window.addEventListener("resize", syncHeaderOffset);
+      if (window.ResizeObserver) {
+        new ResizeObserver(syncHeaderOffset).observe(document.getElementById("mainHeader"));
+      }
       renderAll();
       // Silently fetch latest state from user's Google Sheet on open
       if (navigator.onLine) {
