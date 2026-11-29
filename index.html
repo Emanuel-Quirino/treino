@@ -380,6 +380,24 @@
 
     .chart-box { position: relative; height: 255px; width: 100%; }
 
+    .site-credits-footer {
+      max-width: 1220px;
+      margin: 24px auto 12px;
+      padding: 12px 16px;
+      border-top: 1px solid rgba(51, 65, 85, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .site-credits-footer strong {
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
     .timer-bar {
       position: fixed;
       bottom: 0;
@@ -452,7 +470,7 @@
     }
 
     @media print {
-      .topbar, .nav-wrap, .timer-bar, .modal-backdrop, .toast, .container > .tab-panel {
+      .topbar, .nav-wrap, .timer-bar, .site-credits-footer, .modal-backdrop, .toast, .container > .tab-panel {
         display: none !important;
       }
       #pdfDashboardSheet {
@@ -591,7 +609,7 @@
           </svg>
         </div>
         <div>
-          <div class="brand-title">EliteCoach <span style="color:var(--accent)">Pro</span> <span class="badge badge-amber" style="vertical-align:middle; margin-left:4px;">TESTE V33</span></div>
+          <div class="brand-title">EliteCoach <span style="color:var(--accent)">Pro</span></div>
           <div class="brand-sub" id="headerAthleteSub">Periodização, Nutrição & Cloud Security</div>
         </div>
       </div>
@@ -918,6 +936,11 @@
       </div>
     </section>
   </main>
+
+  <footer class="site-credits-footer" id="siteCreditsFooter">
+    <div><strong>Emanuel Quirino</strong> — Todos os direitos reservados.</div>
+    <div>EliteCoach Pro • Periodização & Performance</div>
+  </footer>
 
   <div class="timer-bar" id="restTimerBar" role="region" aria-label="Cronômetro de Descanso">
     <div class="timer-bar-inner">
