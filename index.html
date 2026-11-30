@@ -2183,8 +2183,7 @@ Um snapshot de segurança será salvo automaticamente antes da remoção.`
 
 Alunos disponíveis:
 ` +
-        otherIds.map(id => "• " + ((vault.records[id].profile && vault.records[id].profile.name) || id)).join("
-") +
+        otherIds.map(id => "• " + ((vault.records[id].profile && vault.records[id].profile.name) || id)).join("\n") +
         `
 
 Digite o nome exato do aluno de destino:`
@@ -2488,8 +2487,7 @@ Digite o nome exato do aluno de destino:`
           rows.push([k, sp.title || "", ex.name || "", ex.muscle || "", (ex.sets || []).length, loadNum, repsNum, calcEpley1RM(loadNum, repsNum)]);
         });
       });
-      const csv = "﻿" + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("
-");
+      const csv = "﻿" + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\n");
       triggerDownload(new Blob([csv], { type: "text/csv;charset=utf-8;" }), `EliteCoach-Treinos-${getLocalDateISO()}.csv`);
       showToast("Arquivo CSV (UTF-8) exportado.");
     }
