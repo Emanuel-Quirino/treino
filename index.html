@@ -422,9 +422,23 @@
     .glossary-term { font-weight: 800; font-size: 0.88rem; color: var(--accent); margin-bottom: 3px; }
     .glossary-desc { font-size: 0.8rem; color: var(--text-muted); line-height: 1.42; }
 
+    .set-header {
+      display: grid;
+      grid-template-columns: 44px 1fr 1fr 48px;
+      gap: 8px;
+      align-items: center;
+      padding: 4px 0 6px;
+      margin-top: 6px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      text-align: center;
+    }
     .set-row {
       display: grid;
-      grid-template-columns: 36px 1fr 1fr 48px;
+      grid-template-columns: 44px 1fr 1fr 48px;
       gap: 8px;
       align-items: center;
       padding: 7px 0;
@@ -615,7 +629,8 @@
         grid-template-columns: 1fr;
         gap: 8px;
       }
-      .set-row { grid-template-columns: 28px 1fr 1fr 42px; gap: 6px; }
+      .set-header, .set-row { grid-template-columns: 36px 1fr 1fr 42px; gap: 6px; }
+      .set-header { font-size: 0.64rem; letter-spacing: 0.02em; }
       .step-btn { width: 31px; height: 36px; }
       .kpi-val { font-size: 1.25rem; }
     }
@@ -771,7 +786,10 @@
       <div class="card" style="margin-bottom:16px;">
         <div class="card-header">
           <div>
-            <h2 class="card-title" id="splitTitleHeading">🏋️ Treino A</h2>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <h2 class="card-title" id="splitTitleHeading" style="cursor:pointer;" title="Clique para editar o título deste treino" onclick="openSplitTitleEditor()">🏋️ Treino A</h2>
+              <button type="button" class="btn btn-secondary btn-sm no-print" style="padding:3px 8px; font-size:0.72rem;" title="Renomear título da divisão" onclick="openSplitTitleEditor()">✏️ Título</button>
+            </div>
             <div style="font-size:0.8rem; color:var(--text-muted);" id="splitLiveStats">Tonelagem da sessão: 0 kg</div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;" class="no-print">
@@ -787,9 +805,9 @@
         <div id="ghostSessionPanel" class="ghost-drawer" style="display:none;"></div>
 
         <div id="crudSplitTitleBox" style="display:none; margin-bottom:14px; padding:12px; background:var(--bg-input); border-radius:10px; border:1px dashed var(--accent);" class="no-print">
-          <label class="lbl">Título da Divisão</label>
+          <label class="lbl">✏️ Título da Divisão (atualiza em tempo real enquanto você digita)</label>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <input type="text" id="inputSplitTitle" style="flex:1;" onchange="renameCurrentSplit(this.value)" />
+            <input type="text" id="inputSplitTitle" style="flex:1;" placeholder="Ex.: Treino A — Peito e Tríceps" oninput="renameCurrentSplitLive(this.value)" onchange="renameCurrentSplit(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();showToast('✅ Título da divisão salvo!');}" />
             <button type="button" class="btn btn-primary btn-sm" onclick="addNewExercise()">➕ Novo Exercício</button>
           </div>
         </div>
@@ -1135,10 +1153,10 @@
   <div class="toast" id="toastBox"></div>
 
   <script>
-    const STORAGE_KEY = "elitecoach_pro_v46_state";
-    const STUDENTS_VAULT_KEY = "elitecoach_pro_students_v46";
-    const AUTO_SNAPSHOTS_KEY = "elitecoach_pro_sheet_snapshots_v46";
-    const AUDIT_LOG_KEY = "elitecoach_pro_audit_log_v46";
+    const STORAGE_KEY = "elitecoach_pro_v47_state";
+    const STUDENTS_VAULT_KEY = "elitecoach_pro_students_v47";
+    const AUTO_SNAPSHOTS_KEY = "elitecoach_pro_sheet_snapshots_v47";
+    const AUDIT_LOG_KEY = "elitecoach_pro_audit_log_v47";
 
     const DEFAULT_STATE = {
   "activeTab": "dashboard",
@@ -2346,6 +2364,7 @@
       try {
         const legacyKeys = [
           STORAGE_KEY,
+          "elitecoach_pro_v46_state",
           "elitecoach_pro_v45_state",
           "elitecoach_pro_v44_state",
           "elitecoach_pro_v43_state",
@@ -2548,6 +2567,7 @@
       try {
         const vaultKeys = [
           STUDENTS_VAULT_KEY,
+          "elitecoach_pro_students_v46",
           "elitecoach_pro_students_v45",
           "elitecoach_pro_students_v44",
           "elitecoach_pro_students_v43",
@@ -2923,6 +2943,7 @@
           showToast("❌ O Google recusou a gravação: " + (resJson.message || "Senha Master incorreta."), true);
           return;
         }
+        state.localDirty = false;
         state.cloud.lastSync = "Última sincronização com sucesso: " + new Date().toLocaleString("pt-BR");
         recordAutoSheetSnapshot("Sincronização Push na planilha");
         appendAuditLog("PUSH", `Sincronizou dados de "${(state.profile && state.profile.name) || 'Aluno'}" com backup automático.`);
@@ -2935,6 +2956,7 @@
 
     async function pullFromCloud(silent = false) {
       if (!silent && !requireMasterUnlock()) return;
+      if (silent && state && state.localDirty) return;
       const url = (state.cloud && state.cloud.webhookUrl) ? state.cloud.webhookUrl.trim() : "";
       if (!url) return;
       try {
@@ -2946,9 +2968,16 @@
         if (data && data.autoBackup && data.autoBackup.state) {
           recordAutoSheetSnapshot("Backup automático recebido da nuvem", data.autoBackup.state);
         }
+        if (data && data.studentsVault && typeof data.studentsVault === "object") {
+          saveStudentsVault({
+            activeId: data.activeStudentId || getStudentKeyFromName(incoming && incoming.profile && incoming.profile.name),
+            records: data.studentsVault
+          });
+        }
         if (incoming && incoming.splits) {
           const keepUrl = (state.cloud && state.cloud.webhookUrl) ? state.cloud.webhookUrl : DEFAULT_STATE.cloud.webhookUrl;
           state = mergeDeepState(DEFAULT_STATE, incoming);
+          state.localDirty = false;
           state.cloud.webhookUrl = keepUrl;
           state.cloud.lastSync = "Dados carregados da nuvem em " + new Date().toLocaleString("pt-BR");
           persistLocal();
@@ -3210,7 +3239,10 @@
       document.getElementById("splitSelector").innerHTML = splitKeys.map(k => `<button type="button" class="split-pill ${k === spKey ? 'active' : ''}" onclick="selectSplit('${k}')">🏋️ Treino ${k}</button>`).join("");
       const sp = state.splits[spKey] || { title: `Treino ${spKey}`, exercises: [] };
       document.getElementById("splitTitleHeading").textContent = "🏋️ " + sp.title;
-      document.getElementById("inputSplitTitle").value = sp.title;
+      const titleInpEl = document.getElementById("inputSplitTitle");
+      if (titleInpEl && document.activeElement !== titleInpEl) {
+        titleInpEl.value = sp.title;
+      }
       document.getElementById("crudSplitTitleBox").style.display = state.editSplitMode ? "block" : "none";
       document.getElementById("btnToggleCrud").textContent = state.editSplitMode ? "✅ Concluir Edição da Divisão" : "✏️ Editar Divisão";
 
@@ -3236,11 +3268,11 @@
         const crudControls = state.editSplitMode ? `
           <div style="background:rgba(15,23,42,0.85); padding:10px; border-radius:9px; margin-bottom:10px; border:1px dashed var(--border-light);">
             <div class="grid grid-3" style="gap:8px;">
-              <div><label class="lbl">Nome do Exercício</label><input type="text" value="${escapeHtml(ex.name)}" onchange="updateExField(${exIdx}, 'name', this.value)" /></div>
-              <div><label class="lbl">Grupo Muscular</label><input type="text" value="${escapeHtml(ex.muscle)}" onchange="updateExField(${exIdx}, 'muscle', this.value)" /></div>
-              <div><label class="lbl">Técnica / RIR</label><input type="text" value="${escapeHtml(ex.tech || '')}" onchange="updateExField(${exIdx}, 'tech', this.value)" /></div>
-              <div><label class="lbl">Faixa de Repetições</label><input type="text" value="${escapeHtml(ex.targetReps || '8-12')}" onchange="updateExField(${exIdx}, 'targetReps', this.value)" /></div>
-              <div><label class="lbl">Descanso (seg)</label><input type="number" value="${Number(ex.rest || 90)}" onchange="updateExField(${exIdx}, 'rest', Number(this.value))" /></div>
+              <div><label class="lbl">Nome do Exercício</label><input type="text" value="${escapeHtml(ex.name)}" oninput="updateExFieldLive(${exIdx}, 'name', this.value)" onchange="updateExField(${exIdx}, 'name', this.value)" /></div>
+              <div><label class="lbl">Grupo Muscular</label><input type="text" value="${escapeHtml(ex.muscle)}" oninput="updateExFieldLive(${exIdx}, 'muscle', this.value)" onchange="updateExField(${exIdx}, 'muscle', this.value)" /></div>
+              <div><label class="lbl">Técnica / RIR</label><input type="text" value="${escapeHtml(ex.tech || '')}" oninput="updateExFieldLive(${exIdx}, 'tech', this.value)" onchange="updateExField(${exIdx}, 'tech', this.value)" /></div>
+              <div><label class="lbl">Faixa de Repetições</label><input type="text" value="${escapeHtml(ex.targetReps || '8-12')}" oninput="updateExFieldLive(${exIdx}, 'targetReps', this.value)" onchange="updateExField(${exIdx}, 'targetReps', this.value)" /></div>
+              <div><label class="lbl">Descanso (seg)</label><input type="number" value="${Number(ex.rest || 90)}" oninput="updateExFieldLive(${exIdx}, 'rest', Number(this.value))" onchange="updateExField(${exIdx}, 'rest', Number(this.value))" /></div>
               <div style="display:flex; align-items:flex-end; gap:6px; flex-wrap:wrap;">
                 <button type="button" class="btn btn-secondary btn-sm" onclick="addSetToEx(${exIdx})">➕ Série</button>
                 <button type="button" class="btn btn-secondary btn-sm" onclick="removeSetFromEx(${exIdx})">➖ Série</button>
@@ -3251,7 +3283,15 @@
             </div>
           </div>` : "";
 
-        const setsHtml = sets.map((s, sIdx) => `
+        const setsHeaderHtml = sets.length ? `
+          <div class="set-header">
+            <div>SÉRIE</div>
+            <div>⚖️ PESO (KG)</div>
+            <div>🔁 REPS</div>
+            <div>FEITO</div>
+          </div>` : "";
+
+        const setsHtml = setsHeaderHtml + sets.map((s, sIdx) => `
           <div class="set-row">
             <div class="set-num">${sIdx + 1}ª</div>
             <div class="stepper">
@@ -3279,10 +3319,56 @@
     function stepSet(exIdx, sIdx, field, delta) { const s = state.splits[state.activeSplit].exercises[exIdx].sets[sIdx]; s[field] = Math.max(0, +(Number(s[field] || 0) + delta).toFixed(1)); persistLocal(); renderWorkout(); }
     function editSetDirect(exIdx, sIdx, field, val) { const s = state.splits[state.activeSplit].exercises[exIdx].sets[sIdx]; s[field] = Math.max(0, Number(val) || 0); persistLocal(); renderWorkout(); }
     function toggleSetDone(exIdx, sIdx, restSec) { const s = state.splits[state.activeSplit].exercises[exIdx].sets[sIdx]; s.done = !s.done; if (s.done) startRestTimer(restSec || 90); persistLocal(); renderWorkout(); }
-    function toggleSplitEditMode() { state.editSplitMode = !state.editSplitMode; renderWorkout(); }
-    function renameCurrentSplit(val) { state.splits[state.activeSplit].title = val; persistLocal(); renderWorkout(); }
-    function addNewExercise() { state.splits[state.activeSplit].exercises.push({ id: "ex_" + Date.now(), name: "Novo Exercício", muscle: "Peitoral", tech: "RIR 1-2", rest: 90, targetReps: "8-12", sets: [{ load: 20, reps: 10, done: false }, { load: 20, reps: 10, done: false }, { load: 20, reps: 10, done: false }] }); persistLocal(); renderWorkout(); }
-    function updateExField(exIdx, field, val) { state.splits[state.activeSplit].exercises[exIdx][field] = val; persistLocal(); renderWorkout(); }
+    function openSplitTitleEditor() {
+      if (!state.editSplitMode) {
+        state.editSplitMode = true;
+        renderWorkout();
+      }
+      setTimeout(() => {
+        const inp = document.getElementById("inputSplitTitle");
+        if (inp) {
+          inp.focus();
+          inp.select();
+        }
+      }, 40);
+    }
+    function toggleSplitEditMode() {
+      if (state.editSplitMode) {
+        const inp = document.getElementById("inputSplitTitle");
+        if (inp && state.splits[state.activeSplit]) {
+          state.splits[state.activeSplit].title = inp.value.trim() || ("Treino " + state.activeSplit);
+        }
+        state.localDirty = true;
+        persistLocal();
+      }
+      state.editSplitMode = !state.editSplitMode;
+      renderWorkout();
+    }
+    function renameCurrentSplitLive(val) {
+      if (!state.splits[state.activeSplit]) return;
+      const displayVal = val.trim() || ("Treino " + state.activeSplit);
+      state.splits[state.activeSplit].title = val;
+      state.localDirty = true;
+      const h = document.getElementById("splitTitleHeading");
+      if (h) h.textContent = "🏋️ " + displayVal;
+      persistLocal();
+    }
+    function renameCurrentSplit(val) {
+      if (!state.splits[state.activeSplit]) return;
+      const cleanVal = (val || "").trim() || ("Treino " + state.activeSplit);
+      state.splits[state.activeSplit].title = cleanVal;
+      state.localDirty = true;
+      persistLocal();
+      renderWorkout();
+    }
+    function addNewExercise() { state.splits[state.activeSplit].exercises.push({ id: "ex_" + Date.now(), name: "Novo Exercício", muscle: "Peitoral", tech: "RIR 1-2", rest: 90, targetReps: "8-12", sets: [{ load: 20, reps: 10, done: false }, { load: 20, reps: 10, done: false }, { load: 20, reps: 10, done: false }] }); state.localDirty = true; persistLocal(); renderWorkout(); }
+    function updateExFieldLive(exIdx, field, val) {
+      if (!state.splits[state.activeSplit] || !state.splits[state.activeSplit].exercises[exIdx]) return;
+      state.splits[state.activeSplit].exercises[exIdx][field] = val;
+      state.localDirty = true;
+      persistLocal();
+    }
+    function updateExField(exIdx, field, val) { state.splits[state.activeSplit].exercises[exIdx][field] = val; state.localDirty = true; persistLocal(); renderWorkout(); }
     function addSetToEx(exIdx) { const sets = state.splits[state.activeSplit].exercises[exIdx].sets; const last = sets[sets.length - 1] || { load: 20, reps: 10 }; sets.push({ load: last.load, reps: last.reps, done: false }); persistLocal(); renderWorkout(); }
     function removeSetFromEx(exIdx) { const sets = state.splits[state.activeSplit].exercises[exIdx].sets; if (sets.length > 1) sets.pop(); persistLocal(); renderWorkout(); }
     function moveEx(exIdx, dir) { const arr = state.splits[state.activeSplit].exercises; const t = exIdx + dir; if (t < 0 || t >= arr.length) return; [arr[exIdx], arr[t]] = [arr[t], arr[exIdx]]; persistLocal(); renderWorkout(); }
@@ -3571,7 +3657,7 @@
       if (!requireMasterUnlock()) return;
       syncCurrentStudentIntoVault();
       const updatedVault = loadStudentsVault();
-      triggerDownload(new Blob([JSON.stringify({ action: "push", version: "V46-PTBR", exportedAt: new Date().toISOString(), activeStudentId: updatedVault.activeId, studentsVault: updatedVault.records, state: mergeDeepState(DEFAULT_STATE, state) }, null, 2)], { type: "application/json" }), `EliteCoach-TodosAlunos-Backup-${getLocalDateISO()}.json`);
+      triggerDownload(new Blob([JSON.stringify({ action: "push", version: "V47-PTBR", exportedAt: new Date().toISOString(), activeStudentId: updatedVault.activeId, studentsVault: updatedVault.records, state: mergeDeepState(DEFAULT_STATE, state) }, null, 2)], { type: "application/json" }), `EliteCoach-TodosAlunos-Backup-${getLocalDateISO()}.json`);
       showToast("📦 Backup completo de todos os alunos exportado!");
     }
 
@@ -3708,7 +3794,7 @@
     let deferredInstallPrompt = null;
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js?v=46").then(reg => {
+        navigator.serviceWorker.register("./sw.js?v=47").then(reg => {
           if (reg && reg.update) reg.update();
         }).catch(() => {});
       });
