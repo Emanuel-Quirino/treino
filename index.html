@@ -638,7 +638,7 @@
             <span>👥 ALUNO</span>
             <span aria-hidden="true">▾</span>
           </button>
-          <span class="student-selected-name" id="studentSelectedLabel">— Selecionar —</span>
+          <span class="student-selected-name" id="studentSelectedLabel"></span>
         </div>
 
         <button type="button" id="btnInstallPwa" class="btn btn-primary btn-sm" style="display:none; border-radius:999px;" onclick="triggerPwaInstall()">
@@ -1129,10 +1129,10 @@
   <div class="toast" id="toastBox"></div>
 
   <script>
-    const STORAGE_KEY = "elitecoach_pro_v42_state";
-    const STUDENTS_VAULT_KEY = "elitecoach_pro_students_v42";
-    const AUTO_SNAPSHOTS_KEY = "elitecoach_pro_sheet_snapshots_v42";
-    const AUDIT_LOG_KEY = "elitecoach_pro_audit_log_v42";
+    const STORAGE_KEY = "elitecoach_pro_v43_state";
+    const STUDENTS_VAULT_KEY = "elitecoach_pro_students_v43";
+    const AUTO_SNAPSHOTS_KEY = "elitecoach_pro_sheet_snapshots_v43";
+    const AUDIT_LOG_KEY = "elitecoach_pro_audit_log_v43";
 
     const DEFAULT_STATE = {
       activeTab: "dashboard",
@@ -1318,7 +1318,10 @@
       if (cloudLocked) cloudLocked.style.display = isUnlocked ? "none" : "block";
       if (cloudUnlocked) cloudUnlocked.style.display = isUnlocked ? "grid" : "none";
 
-      document.querySelectorAll("[data-editable='true']").forEach(el => { el.disabled = !isUnlocked; });
+      document.querySelectorAll("[data-editable='true']").forEach(el => {
+        if (el.closest("#tab-cloud")) el.disabled = !isUnlocked;
+        else el.disabled = false;
+      });
       const whInput = document.getElementById("cloudWebhookInput");
       if (whInput) whInput.type = isUnlocked ? "url" : "password";
       syncHeaderOffset();
@@ -1493,7 +1496,7 @@
       const currentName = (vault.records[currentId] && vault.records[currentId].profile && vault.records[currentId].profile.name) || currentId;
 
       if (lbl) {
-        lbl.textContent = studentSelectorBlank ? "— Selecione —" : currentName;
+        lbl.textContent = studentSelectorBlank ? "" : currentName;
       }
 
       if (itemsContainer) {
@@ -2039,8 +2042,8 @@ Um snapshot de segurança será salvo automaticamente antes da remoção.`
       renderAll();
     }
 
-    function addWater(ml) { if (!requireUnlock()) return; state.waterMl = Math.max(0, (Number(state.waterMl) || 0) + ml); persistLocal(); renderDashboard(); }
-    function resetWater() { if (!requireUnlock()) return; state.waterMl = 0; persistLocal(); renderDashboard(); }
+    function addWater(ml) { state.waterMl = Math.max(0, (Number(state.waterMl) || 0) + ml); persistLocal(); renderDashboard(); }
+    function resetWater() { state.waterMl = 0; persistLocal(); renderDashboard(); }
     function toggleGhostSessionPanel() { showGhostDrawer = !showGhostDrawer; renderGhostSessionPanel(); }
 
     function renderGhostSessionPanel() {
@@ -2155,9 +2158,9 @@ Um snapshot de segurança será salvo automaticamente antes da remoção.`
     }
 
     function selectSplit(k) { state.activeSplit = k; renderWorkout(); applyLockStateUI(); }
-    function stepSet(exIdx, sIdx, field, delta) { if (!requireUnlock()) return; const s = state.splits[state.activeSplit].exercises[exIdx].sets[sIdx]; s[field] = Math.max(0, +(Number(s[field] || 0) + delta).toFixed(1)); persistLocal(); renderWorkout(); applyLockStateUI(); }
-    function editSetDirect(exIdx, sIdx, field, val) { if (!requireUnlock()) { renderWorkout(); applyLockStateUI(); return; } const s = state.splits[state.activeSplit].exercises[exIdx].sets[sIdx]; s[field] = Math.max(0, Number(val) || 0); persistLocal(); renderWorkout(); applyLockStateUI(); }
-    function toggleSetDone(exIdx, sIdx, restSec) { if (!requireUnlock()) return; const s = state.splits[state.activeSplit].exercises[exIdx].sets[sIdx]; s.done = !s.done; if (s.done) startRestTimer(restSec || 90); persistLocal(); renderWorkout(); applyLockStateUI(); }
+    function stepSet(exIdx, sIdx, field, delta) { const s = state.splits[state.activeSplit].exercises[exIdx].sets[sIdx]; s[field] = Math.max(0, +(Number(s[field] || 0) + delta).toFixed(1)); persistLocal(); renderWorkout(); applyLockStateUI(); }
+    function editSetDirect(exIdx, sIdx, field, val) { const s = state.splits[state.activeSplit].exercises[exIdx].sets[sIdx]; s[field] = Math.max(0, Number(val) || 0); persistLocal(); renderWorkout(); applyLockStateUI(); }
+    function toggleSetDone(exIdx, sIdx, restSec) { const s = state.splits[state.activeSplit].exercises[exIdx].sets[sIdx]; s.done = !s.done; if (s.done) startRestTimer(restSec || 90); persistLocal(); renderWorkout(); applyLockStateUI(); }
     function toggleSplitEditMode() { if (!requireUnlock()) return; state.editSplitMode = !state.editSplitMode; renderWorkout(); applyLockStateUI(); }
     function renameCurrentSplit(val) { if (!requireUnlock()) return; state.splits[state.activeSplit].title = val; persistLocal(); renderWorkout(); applyLockStateUI(); }
     function addNewExercise() { if (!requireUnlock()) return; state.splits[state.activeSplit].exercises.push({ id: "ex_" + Date.now(), name: "Novo Exercício", muscle: "Peitoral", tech: "RIR 1-2", rest: 90, targetReps: "8-12", sets: [{ load: 20, reps: 10, done: false }, { load: 20, reps: 10, done: false }, { load: 20, reps: 10, done: false }] }); persistLocal(); renderWorkout(); applyLockStateUI(); }
