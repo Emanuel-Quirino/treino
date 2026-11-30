@@ -201,6 +201,35 @@
     }
 
     .security-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .sync-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.72);
+      color: var(--text-muted);
+      white-space: nowrap;
+      transition: 0.2s ease;
+    }
+    .sync-status-pill.syncing {
+      color: #5eead4;
+      border-color: rgba(20, 184, 166, 0.45);
+      background: rgba(20, 184, 166, 0.12);
+    }
+    .sync-status-pill.synced {
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.4);
+      background: rgba(16, 185, 129, 0.12);
+    }
+    .sync-status-pill.pending {
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.42);
+      background: rgba(245, 158, 11, 0.12);
+    }
     .lock-icon-btn {
       width: 36px;
       height: 36px;
@@ -661,6 +690,7 @@
           <span class="student-selected-name" id="studentSelectedLabel"></span>
         </div>
 
+        <span id="syncStatusPill" class="sync-status-pill" title="Status da sincronização automática com a nuvem">☁️ Nuvem</span>
         <button type="button" id="btnInstallPwa" class="btn btn-primary btn-sm" style="display:none; border-radius:999px;" onclick="triggerPwaInstall()">
           📲 Instalar Aplicativo
         </button>
@@ -960,7 +990,27 @@
             <label class="lbl">URL do Aplicativo Web Google Apps Script (/exec)</label>
             <input type="url" id="cloudWebhookInput" data-editable="true" onchange="updateCloudSettings()" autocomplete="off" />
           </div>
-          <div style="font-size:0.8rem; color:var(--accent); margin-bottom:14px;" id="cloudLastSyncLabel"></div>
+          <div style="font-size:0.8rem; color:var(--accent); margin-bottom:10px;" id="cloudLastSyncLabel"></div>
+          <div style="background:var(--bg-input); border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:14px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+              <span style="font-size:0.82rem; font-weight:800;">🔄 Sincronização Automática neste Aparelho</span>
+              <span id="deviceAutoSyncBadge" class="badge badge-amber">Pendente</span>
+            </div>
+            <p style="font-size:0.76rem; color:var(--text-muted); margin:0 0 8px;">
+              Atualiza automaticamente a cada ciclo configurado. Séries e cargas marcadas durante a sessão ficam apenas no aparelho e <strong>só sobem para a planilha quando você clicar em ✅ Concluir Treino</strong>.
+            </p>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <label style="font-size:0.76rem; color:var(--text-muted); font-weight:700;">Intervalo:</label>
+              <select id="selAutoSyncInterval" style="width:auto; padding:5px 9px; font-size:0.78rem;" onchange="changeAutoSyncInterval(this.value)">
+                <option value="60">A cada 1 minuto</option>
+                <option value="120" selected>A cada 2 minutos (Recomendado)</option>
+                <option value="300">A cada 5 minutos</option>
+                <option value="0">Apenas ao Concluir Treino / Manual</option>
+              </select>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnAuthorizeDeviceSync" onclick="authorizeCurrentDeviceAutoSync()">🔑 Ativar neste Aparelho</button>
+              <button type="button" class="btn btn-danger btn-sm" id="btnRevokeDeviceSync" style="display:none;" onclick="revokeCurrentDeviceAutoSync()">🚫 Desvincular Aparelho</button>
+            </div>
+          </div>
           <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
             <button type="button" class="btn btn-secondary" onclick="pullFromCloud(false)">⬇️ Carregar Dados da Planilha (Pull)</button>
             <button type="button" class="btn btn-primary" data-editable="true" onclick="saveCloudAndLock()">⬆️ Salvar na Planilha e Bloquear (Push)</button>
@@ -1039,6 +1089,10 @@
       <form onsubmit="submitUnlockPassword(event)">
         <label class="lbl">Senha de Usuário Master</label>
         <input type="password" id="inputMasterPwd" placeholder="Digite a senha master..." autocomplete="current-password" required />
+        <label style="display:flex; align-items:flex-start; gap:8px; margin-top:11px; font-size:0.79rem; color:var(--text-muted); cursor:pointer;">
+          <input type="checkbox" id="chkRememberSyncToken" checked style="width:16px; height:16px; margin-top:2px; flex-shrink:0;" />
+          <span>🔄 Autorizar <strong>Auto-Sync em segundo plano</strong> neste aparelho (treinos só sobem após clicar em <em>Concluir Treino</em>).</span>
+        </label>
         <div id="unlockErrorMsg" style="color:#fca5a5; font-size:0.8rem; margin-top:8px; display:none;"></div>
         <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
           <button type="button" class="btn btn-secondary" onclick="closeUnlockModal()">Cancelar</button>
@@ -1153,10 +1207,12 @@
   <div class="toast" id="toastBox"></div>
 
   <script>
-    const STORAGE_KEY = "elitecoach_pro_v48_state";
-    const STUDENTS_VAULT_KEY = "elitecoach_pro_students_v48";
-    const AUTO_SNAPSHOTS_KEY = "elitecoach_pro_sheet_snapshots_v48";
-    const AUDIT_LOG_KEY = "elitecoach_pro_audit_log_v48";
+    const STORAGE_KEY = "elitecoach_pro_v50_state";
+    const STUDENTS_VAULT_KEY = "elitecoach_pro_students_v50";
+    const AUTO_SNAPSHOTS_KEY = "elitecoach_pro_sheet_snapshots_v50";
+    const AUDIT_LOG_KEY = "elitecoach_pro_audit_log_v50";
+    const SYNC_TOKEN_KEY = "elitecoach_pro_sync_token_v49";
+    const SYNC_INTERVAL_KEY = "elitecoach_pro_sync_interval_v49";
 
     const DEFAULT_STATE = {
   "activeTab": "dashboard",
@@ -2336,6 +2392,10 @@
     let isUnlocked = false;
     let sessionMasterKey = null;
     let pendingMasterAction = null;
+    let pendingMasterPayload = null;
+    let autoSyncTimerId = null;
+    let autoPushDebounceId = null;
+    let isCloudSyncBusy = false;
     let studentSelectorBlank = true;
     let restInterval = null;
     let restRemaining = 0;
@@ -2364,6 +2424,8 @@
       try {
         const legacyKeys = [
           STORAGE_KEY,
+          "elitecoach_pro_v49_state",
+          "elitecoach_pro_v48_state",
           "elitecoach_pro_v47_state",
           "elitecoach_pro_v46_state",
           "elitecoach_pro_v45_state",
@@ -2458,6 +2520,7 @@
       isUnlocked = false;
       sessionMasterKey = null;
       pendingMasterAction = null;
+      pendingMasterPayload = null;
       state.editSplitMode = false;
       renderAll();
       if (msg) showToast(msg);
@@ -2478,28 +2541,39 @@
 
     function closeUnlockModal() {
       pendingMasterAction = null;
+      pendingMasterPayload = null;
       document.getElementById("modalUnlock").classList.remove("open");
     }
 
-    function requestMasterAction(actionName, ev) {
-      if (ev) ev.stopPropagation();
+    function requestMasterAction(actionName, ev, payload = null) {
+      if (ev && ev.stopPropagation) ev.stopPropagation();
       closeStudentDropdown();
       if (isUnlocked) {
-        executePendingMasterAction(actionName);
+        executePendingMasterAction(actionName, payload);
         return;
       }
       pendingMasterAction = actionName;
+      pendingMasterPayload = payload;
       const labels = {
         add_student: "Digite a Senha de Usuário Master para cadastrar um novo aluno (➕).",
         delete_student: "Digite a Senha de Usuário Master para excluir o aluno selecionado (➖).",
         edit_split: "Digite a Senha de Usuário Master para editar a estrutura desta divisão de treino (✏️).",
         edit_split_title: "Digite a Senha de Usuário Master para renomear o título desta divisão de treino (✏️).",
-        duplicate_split: "Digite a Senha de Usuário Master para duplicar esta divisão para outro aluno (📋)."
+        duplicate_split: "Digite a Senha de Usuário Master para duplicar esta divisão para outro aluno (📋).",
+        open_meal_modal: payload
+          ? "Digite a Senha de Usuário Master para editar esta refeição (✏️)."
+          : "Digite a Senha de Usuário Master para adicionar uma nova refeição (➕).",
+        delete_meal: "Digite a Senha de Usuário Master para excluir esta refeição (🗑️).",
+        add_supplement: "Digite a Senha de Usuário Master para adicionar este suplemento ao protocolo (➕).",
+        delete_supplement: "Digite a Senha de Usuário Master para remover este suplemento do protocolo (🗑️).",
+        add_evaluation: "Digite a Senha de Usuário Master para salvar esta nova avaliação física (📏).",
+        delete_evaluation: "Digite a Senha de Usuário Master para excluir este registro de medidas (🗑️).",
+        delete_history: "Digite a Senha de Usuário Master para excluir esta sessão do histórico (🗑️)."
       };
       openUnlockModal(labels[actionName] || "Digite a Senha de Usuário Master para liberar esta ação.");
     }
 
-    function executePendingMasterAction(actionName) {
+    function executePendingMasterAction(actionName, payload = null) {
       if (actionName === "add_student") {
         openNewStudentModalDirect();
       } else if (actionName === "delete_student") {
@@ -2510,6 +2584,262 @@
         openSplitTitleEditorDirect();
       } else if (actionName === "duplicate_split") {
         openDuplicateSplitModalDirect();
+      } else if (actionName === "open_meal_modal") {
+        openMealModalDirect(payload);
+      } else if (actionName === "delete_meal") {
+        deleteMealDirect(payload);
+      } else if (actionName === "add_supplement") {
+        addSupplementDirect();
+      } else if (actionName === "delete_supplement") {
+        deleteSuppDirect(payload);
+      } else if (actionName === "add_evaluation") {
+        addEvaluationRecordDirect();
+      } else if (actionName === "delete_evaluation") {
+        deleteEvalDirect(payload);
+      } else if (actionName === "delete_history") {
+        deleteHistoryItemDirect(payload);
+      }
+    }
+
+
+    // =========================================================================
+    // AUTO-SYNC ENGINE (SOLUÇÃO B + GUARDA DE TREINO EM ANDAMENTO)
+    // =========================================================================
+    function encodeSyncToken(rawPwd) {
+      try {
+        const salt = "ECP49::";
+        return btoa(unescape(encodeURIComponent(salt + rawPwd)));
+      } catch (e) { return ""; }
+    }
+
+    function decodeSyncToken(encoded) {
+      try {
+        if (!encoded) return null;
+        const dec = decodeURIComponent(escape(atob(encoded)));
+        return dec.startsWith("ECP49::") ? dec.slice(7) : null;
+      } catch (e) { return null; }
+    }
+
+    function getSavedDeviceSyncKey() {
+      try { return decodeSyncToken(localStorage.getItem(SYNC_TOKEN_KEY)); } catch (e) { return null; }
+    }
+
+    function saveDeviceSyncKey(rawPwd) {
+      try {
+        if (!rawPwd) return;
+        localStorage.setItem(SYNC_TOKEN_KEY, encodeSyncToken(rawPwd));
+      } catch (e) {}
+    }
+
+    function clearDeviceSyncKey() {
+      try { localStorage.removeItem(SYNC_TOKEN_KEY); } catch (e) {}
+    }
+
+    function getAutoSyncIntervalSec() {
+      try {
+        const v = localStorage.getItem(SYNC_INTERVAL_KEY);
+        if (v !== null) return Number(v);
+      } catch (e) {}
+      return 120;
+    }
+
+    function hasWorkoutInProgress() {
+      if (!state || !state.splits) return false;
+      if (state.workoutDraftDirty) return true;
+      return Object.values(state.splits).some(sp =>
+        (sp && Array.isArray(sp.exercises)) && sp.exercises.some(ex =>
+          Array.isArray(ex.sets) && ex.sets.some(s => Boolean(s.done))
+        )
+      );
+    }
+
+    function setSyncPillUI(mode, text, tooltip) {
+      const pill = document.getElementById("syncStatusPill");
+      if (!pill) return;
+      pill.className = "sync-status-pill" + (mode ? " " + mode : "");
+      pill.textContent = text;
+      if (tooltip) pill.title = tooltip;
+    }
+
+    function refreshAutoSyncStatusUI() {
+      const savedKey = getSavedDeviceSyncKey();
+      const badge = document.getElementById("deviceAutoSyncBadge");
+      const btnAuth = document.getElementById("btnAuthorizeDeviceSync");
+      const btnRev = document.getElementById("btnRevokeDeviceSync");
+      const selInt = document.getElementById("selAutoSyncInterval");
+      const intervalSec = getAutoSyncIntervalSec();
+      if (selInt) selInt.value = String(intervalSec);
+
+      if (savedKey) {
+        if (badge) { badge.className = "badge badge-green"; badge.textContent = "Ativo neste aparelho"; }
+        if (btnAuth) btnAuth.style.display = "none";
+        if (btnRev) btnRev.style.display = "inline-flex";
+      } else {
+        if (badge) { badge.className = "badge badge-amber"; badge.textContent = "Não vinculado"; }
+        if (btnAuth) btnAuth.style.display = "inline-flex";
+        if (btnRev) btnRev.style.display = "none";
+      }
+
+      if (isCloudSyncBusy) {
+        setSyncPillUI("syncing", "⏳ Sincronizando...", "Sincronizando dados com a Planilha Google...");
+      } else if (hasWorkoutInProgress()) {
+        setSyncPillUI("pending", "🏋️ Treino ativo (local)", "Séries e cargas em andamento ficam salvas no aparelho e só sobem ao clicar em Concluir Treino.");
+      } else if (state && state.localDirty) {
+        setSyncPillUI("pending", savedKey ? "⏳ Aguardando envio" : "💾 Salvo local", "Há alterações locais aguardando sincronização.");
+      } else if (savedKey) {
+        setSyncPillUI("synced", "☁️ Auto-Sync ON", "Sincronização automática ativa neste aparelho.");
+      } else {
+        setSyncPillUI("", "☁️ Manual", "Desbloqueie o cadeado uma vez marcando Auto-Sync para automatizar neste aparelho.");
+      }
+    }
+
+    function authorizeCurrentDeviceAutoSync() {
+      if (sessionMasterKey) {
+        saveDeviceSyncKey(sessionMasterKey);
+        refreshAutoSyncStatusUI();
+        startAutoSyncLoop();
+        showToast("🔄 Auto-Sync ativado neste aparelho!");
+      } else {
+        openUnlockModal("Valide a Senha Master marcando a opção de Auto-Sync para ativar neste aparelho.");
+      }
+    }
+
+    function revokeCurrentDeviceAutoSync() {
+      clearDeviceSyncKey();
+      clearTimeout(autoPushDebounceId);
+      refreshAutoSyncStatusUI();
+      showToast("🚫 Auto-Sync desvinculado deste aparelho.");
+    }
+
+    function changeAutoSyncInterval(val) {
+      const sec = Number(val) || 0;
+      try { localStorage.setItem(SYNC_INTERVAL_KEY, String(sec)); } catch (e) {}
+      startAutoSyncLoop();
+      refreshAutoSyncStatusUI();
+      showToast(sec > 0 ? `🔄 Auto-Sync ajustado para cada ${Math.round(sec / 60)} min.` : "🔄 Ciclo periódico pausado (sincroniza ao Concluir Treino).");
+    }
+
+    function markNonWorkoutChangeAndQueueSync(reason = "Alteração automática") {
+      state.localDirty = true;
+      state.updatedAtClient = Date.now();
+      persistLocal();
+      refreshAutoSyncStatusUI();
+      scheduleBackgroundAutoPush(reason, 12000);
+    }
+
+    function scheduleBackgroundAutoPush(reason = "Auto-Sync", delayMs = 12000) {
+      clearTimeout(autoPushDebounceId);
+      const authKey = sessionMasterKey || getSavedDeviceSyncKey();
+      if (!authKey) return;
+      autoPushDebounceId = setTimeout(() => {
+        // NUNCA sobe dados de treino no meio da execução (evita clique acidental em série)
+        if (hasWorkoutInProgress()) {
+          refreshAutoSyncStatusUI();
+          return;
+        }
+        if (state && state.localDirty && navigator.onLine) {
+          pushToCloudBackground(reason, false);
+        }
+      }, delayMs);
+    }
+
+    // Cria uma cópia limpa do state zerando marcações temporárias de séries 'done' caso alguma exista
+    function buildCleanStateForCloud() {
+      const copy = JSON.parse(JSON.stringify(state));
+      if (copy && copy.splits) {
+        Object.values(copy.splits).forEach(sp => {
+          if (sp && Array.isArray(sp.exercises)) {
+            sp.exercises.forEach(ex => {
+              if (Array.isArray(ex.sets)) {
+                ex.sets.forEach(s => { s.done = false; });
+              }
+            });
+          }
+        });
+      }
+      delete copy.workoutDraftDirty;
+      delete copy.localDirty;
+      return copy;
+    }
+
+    async function pushToCloudBackground(reason = "Auto-Sync em segundo plano", showSuccessToast = false) {
+      if (isCloudSyncBusy || !navigator.onLine) return false;
+      const authKey = sessionMasterKey || getSavedDeviceSyncKey();
+      const url = (state.cloud && state.cloud.webhookUrl) ? state.cloud.webhookUrl.trim() : "";
+      if (!authKey || !url) return false;
+
+      isCloudSyncBusy = true;
+      refreshAutoSyncStatusUI();
+      try {
+        state.updatedAtClient = Date.now();
+        persistLocal();
+        const cleanState = buildCleanStateForCloud();
+        const autoBackupSnapshot = buildAutoBackupPayload(cleanState);
+        const resp = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "push",
+            masterKey: authKey,
+            updatedAtClient: state.updatedAtClient,
+            state: cleanState,
+            autoBackup: autoBackupSnapshot
+          }),
+          redirect: "follow"
+        });
+        const resText = await resp.text();
+        let resJson = null;
+        try { resJson = JSON.parse(resText); } catch (_) {}
+        if (resJson && resJson.status === "error") {
+          // Se a senha mestre mudou na planilha, limpa o token salvo para não insistir com chave antiga
+          clearDeviceSyncKey();
+          isCloudSyncBusy = false;
+          refreshAutoSyncStatusUI();
+          if (showSuccessToast) showToast("⚠️ Chave de Auto-Sync expirada; valide a Senha Master novamente.", true);
+          return false;
+        }
+        state.localDirty = false;
+        state.cloud.lastSync = `Sincronizado automaticamente (${reason}) em ` + new Date().toLocaleString("pt-BR");
+        recordAutoSheetSnapshot(reason, cleanState);
+        appendAuditLog("AUTO_SYNC", `${reason} enviado para a Planilha Google.`);
+        persistLocal();
+        isCloudSyncBusy = false;
+        renderCloudTab();
+        refreshAutoSyncStatusUI();
+        if (showSuccessToast) showToast("☁️ Treino salvo e sincronizado automaticamente na nuvem!");
+        return true;
+      } catch (err) {
+        isCloudSyncBusy = false;
+        refreshAutoSyncStatusUI();
+        return false;
+      }
+    }
+
+    async function runPeriodicAutoSyncTick() {
+      if (!navigator.onLine || isCloudSyncBusy) return;
+      // Regra de ouro solicitada: se houver treino em andamento (série marcada ou peso mexido na sessão atual), não sobe nem sobrescreve até clicar em Concluir Treino!
+      if (hasWorkoutInProgress() || state.editSplitMode) {
+        refreshAutoSyncStatusUI();
+        return;
+      }
+      if (state.localDirty) {
+        const authKey = sessionMasterKey || getSavedDeviceSyncKey();
+        if (authKey) {
+          await pushToCloudBackground("Ciclo automático", false);
+        }
+      } else {
+        await pullFromCloud(true);
+      }
+    }
+
+    function startAutoSyncLoop() {
+      if (autoSyncTimerId) {
+        clearInterval(autoSyncTimerId);
+        autoSyncTimerId = null;
+      }
+      const sec = getAutoSyncIntervalSec();
+      if (sec > 0) {
+        autoSyncTimerId = setInterval(runPeriodicAutoSyncTick, sec * 1000);
       }
     }
 
@@ -2518,6 +2848,7 @@
       const pwd = document.getElementById("inputMasterPwd").value.trim();
       if (!pwd) return;
       const actionToRun = pendingMasterAction;
+      const payloadToRun = pendingMasterPayload;
       const btn = document.getElementById("btnConfirmUnlock");
       const errBox = document.getElementById("unlockErrorMsg");
       btn.disabled = true;
@@ -2539,23 +2870,31 @@
           }
         }
         sessionMasterKey = pwd;
+        const chkRem = document.getElementById("chkRememberSyncToken");
+        if (chkRem && chkRem.checked) saveDeviceSyncKey(pwd);
         isUnlocked = true;
         pendingMasterAction = null;
+        pendingMasterPayload = null;
         document.getElementById("modalUnlock").classList.remove("open");
+        startAutoSyncLoop();
         renderAll();
         showToast("🔓 Senha Master validada! Acesso liberado.");
         if (actionToRun) {
-          setTimeout(() => executePendingMasterAction(actionToRun), 50);
+          setTimeout(() => executePendingMasterAction(actionToRun, payloadToRun), 50);
         }
       } catch (err) {
         sessionMasterKey = pwd;
+        const chkRem = document.getElementById("chkRememberSyncToken");
+        if (chkRem && chkRem.checked) saveDeviceSyncKey(pwd);
         isUnlocked = true;
         pendingMasterAction = null;
+        pendingMasterPayload = null;
         document.getElementById("modalUnlock").classList.remove("open");
+        startAutoSyncLoop();
         renderAll();
         showToast("🔓 Modo offline liberado; a senha será validada na nuvem ao sincronizar.");
         if (actionToRun) {
-          setTimeout(() => executePendingMasterAction(actionToRun), 50);
+          setTimeout(() => executePendingMasterAction(actionToRun, payloadToRun), 50);
         }
       } finally {
         btn.disabled = false;
@@ -2579,6 +2918,8 @@
       try {
         const vaultKeys = [
           STUDENTS_VAULT_KEY,
+          "elitecoach_pro_students_v49",
+          "elitecoach_pro_students_v48",
           "elitecoach_pro_students_v47",
           "elitecoach_pro_students_v46",
           "elitecoach_pro_students_v45",
@@ -2766,6 +3107,7 @@
       appendAuditLog("NOVO_ALUNO", `Cadastrou o aluno "${nameVal}".`);
       closeNewStudentModal();
       renderAll();
+      markNonWorkoutChangeAndQueueSync(`Novo aluno: ${nameVal}`);
       showToast(`✅ Aluno "${nameVal}" cadastrado com sucesso!`);
     }
 
@@ -2806,6 +3148,7 @@
       appendAuditLog("EXCLUIR_ALUNO", `Removeu o aluno "${targetName}" (${targetId}).`);
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       renderAll();
+      markNonWorkoutChangeAndQueueSync(`Aluno removido: ${targetName}`);
       showToast(`🗑️ Aluno "${targetName}" removido com snapshot automático.`);
     }
 
@@ -2944,7 +3287,8 @@
           body: JSON.stringify({
             action: "push",
             masterKey: sessionMasterKey,
-            state,
+            updatedAtClient: Date.now(),
+            state: buildCleanStateForCloud(),
             autoBackup: autoBackupSnapshot
           }),
           redirect: "follow"
@@ -2957,6 +3301,8 @@
           return;
         }
         state.localDirty = false;
+        state.workoutDraftDirty = false;
+        state.updatedAtClient = Date.now();
         state.cloud.lastSync = "Última sincronização com sucesso: " + new Date().toLocaleString("pt-BR");
         recordAutoSheetSnapshot("Sincronização Push na planilha");
         appendAuditLog("PUSH", `Sincronizou dados de "${(state.profile && state.profile.name) || 'Aluno'}" com backup automático.`);
@@ -2969,7 +3315,7 @@
 
     async function pullFromCloud(silent = false) {
       if (!silent && !requireMasterUnlock()) return;
-      if (silent && state && state.localDirty) return;
+      if (silent && (isCloudSyncBusy || hasWorkoutInProgress() || state.editSplitMode || (state && state.localDirty))) return;
       const url = (state.cloud && state.cloud.webhookUrl) ? state.cloud.webhookUrl.trim() : "";
       if (!url) return;
       try {
@@ -2988,6 +3334,12 @@
           });
         }
         if (incoming && incoming.splits) {
+          const remoteTs = Number((data && data.updatedAtClient) || incoming.updatedAtClient || 0);
+          const localTs = Number((state && state.updatedAtClient) || 0);
+          if (silent && localTs > 0 && remoteTs > 0 && remoteTs <= localTs) {
+            refreshAutoSyncStatusUI();
+            return;
+          }
           const keepUrl = (state.cloud && state.cloud.webhookUrl) ? state.cloud.webhookUrl : DEFAULT_STATE.cloud.webhookUrl;
           state = mergeDeepState(DEFAULT_STATE, incoming);
           state.localDirty = false;
@@ -3098,6 +3450,7 @@
       renderStudentSwitcher();
       renderAuditAndSnapshotsUI();
       applyLockStateUI();
+      refreshAutoSyncStatusUI();
     }
 
     function renderDashboard() {
@@ -3119,7 +3472,7 @@
         <div class="kpi-box"><div class="kpi-label">🔥 Meta Calórica (${p.goal})</div><div class="kpi-val">${m.targetKcal} <small style="font-size:0.8rem">kcal</small></div><div class="kpi-sub">TMB: ${m.tmb} kcal | GET: ${m.get} kcal</div></div>
         <div class="kpi-box"><div class="kpi-label">⚖️ Composição Corporal</div><div class="kpi-val">${m.leanMass} <small style="font-size:0.8rem">kg MM</small></div><div class="kpi-sub">Massa Gorda: ${m.fatMass} kg (${p.bf}% Gordura)</div></div>
         <div class="kpi-box"><div class="kpi-label">🏋️ Sessões e Aderência (7d)</div><div class="kpi-val">${(state.workoutHistory || []).length} <small style="font-size:0.8rem">(${adh.recentCount}/${adh.weeklyTarget} sem.)</small></div><div class="kpi-sub">Aderência: ${adh.pct}% • Ton.: ${totalTonnage.toLocaleString('pt-BR')} kg</div></div>
-        <div class="kpi-box"><div class="kpi-label">🛡️ Status de Segurança</div><div class="kpi-val" style="color:${isUnlocked ? '#10b981' : '#f59e0b'}">${isUnlocked ? '🔓 Liberado' : '🔒 Bloqueado'}</div><div class="kpi-sub">${isUnlocked ? 'Edição de Divisão, Alunos e Nuvem liberados' : 'Divisões, Alunos e Nuvem protegidos'}</div></div>
+        <div class="kpi-box"><div class="kpi-label">🛡️ Status de Segurança</div><div class="kpi-val" style="color:${isUnlocked ? '#10b981' : '#f59e0b'}">${isUnlocked ? '🔓 Liberado' : '🔒 Bloqueado'}</div><div class="kpi-sub">${isUnlocked ? 'Edições estruturais e Nuvem liberadas' : 'Treinos, Dieta, Medidas e Histórico protegidos'}</div></div>
       `;
 
       const wNow = Number(state.waterMl) || 0;
@@ -3201,11 +3554,12 @@
       studentSelectorBlank = false;
       persistLocal();
       renderAll();
+      markNonWorkoutChangeAndQueueSync("Perfil atualizado");
       showToast("✅ Perfil atualizado!");
     }
 
-    function addWater(ml) { state.waterMl = Math.max(0, (Number(state.waterMl) || 0) + ml); persistLocal(); renderDashboard(); }
-    function resetWater() { state.waterMl = 0; persistLocal(); renderDashboard(); }
+    function addWater(ml) { state.waterMl = Math.max(0, (Number(state.waterMl) || 0) + ml); markNonWorkoutChangeAndQueueSync("Hidratação"); renderDashboard(); }
+    function resetWater() { state.waterMl = 0; markNonWorkoutChangeAndQueueSync("Hidratação zerada"); renderDashboard(); }
     function toggleGhostSessionPanel() { showGhostDrawer = !showGhostDrawer; renderGhostSessionPanel(); }
 
     function renderGhostSessionPanel() {
@@ -3331,9 +3685,34 @@
     }
 
     function selectSplit(k) { state.activeSplit = k; renderWorkout(); }
-    function stepSet(exIdx, sIdx, field, delta) { const s = state.splits[state.activeSplit].exercises[exIdx].sets[sIdx]; s[field] = Math.max(0, +(Number(s[field] || 0) + delta).toFixed(1)); persistLocal(); renderWorkout(); }
-    function editSetDirect(exIdx, sIdx, field, val) { const s = state.splits[state.activeSplit].exercises[exIdx].sets[sIdx]; s[field] = Math.max(0, Number(val) || 0); persistLocal(); renderWorkout(); }
-    function toggleSetDone(exIdx, sIdx, restSec) { const s = state.splits[state.activeSplit].exercises[exIdx].sets[sIdx]; s.done = !s.done; if (s.done) startRestTimer(restSec || 90); persistLocal(); renderWorkout(); }
+    function stepSet(exIdx, sIdx, field, delta) {
+      const s = state.splits[state.activeSplit].exercises[exIdx].sets[sIdx];
+      s[field] = Math.max(0, +(Number(s[field] || 0) + delta).toFixed(1));
+      state.workoutDraftDirty = true;
+      persistLocal();
+      renderWorkout();
+      refreshAutoSyncStatusUI();
+    }
+    function editSetDirect(exIdx, sIdx, field, val) {
+      const s = state.splits[state.activeSplit].exercises[exIdx].sets[sIdx];
+      s[field] = Math.max(0, Number(val) || 0);
+      state.workoutDraftDirty = true;
+      persistLocal();
+      renderWorkout();
+      refreshAutoSyncStatusUI();
+    }
+    function toggleSetDone(exIdx, sIdx, restSec) {
+      const s = state.splits[state.activeSplit].exercises[exIdx].sets[sIdx];
+      s.done = !s.done;
+      if (s.done) startRestTimer(restSec || 90);
+      const anyChecked = Object.values(state.splits || {}).some(sp =>
+        (sp.exercises || []).some(ex => (ex.sets || []).some(st => st.done))
+      );
+      if (!anyChecked) state.workoutDraftDirty = false;
+      persistLocal();
+      renderWorkout();
+      refreshAutoSyncStatusUI();
+    }
     function openSplitTitleEditor() {
       if (!isUnlocked) {
         requestMasterAction("edit_split_title");
@@ -3369,10 +3748,12 @@
         if (inp && state.splits[state.activeSplit]) {
           state.splits[state.activeSplit].title = inp.value.trim() || ("Treino " + state.activeSplit);
         }
-        state.localDirty = true;
-        persistLocal();
+        state.editSplitMode = false;
+        markNonWorkoutChangeAndQueueSync("Divisão editada");
+        renderWorkout();
+        return;
       }
-      state.editSplitMode = !state.editSplitMode;
+      state.editSplitMode = true;
       renderWorkout();
     }
     function renameCurrentSplitLive(val) {
@@ -3487,6 +3868,18 @@
     async function finishWorkoutSession() {
       const spKey = state.activeSplit;
       const sp = state.splits[spKey];
+      if (!sp || !(sp.exercises || []).length) return;
+
+      let totalDoneSets = 0;
+      (sp.exercises || []).forEach(ex => {
+        totalDoneSets += (ex.sets || []).filter(s => s.done).length;
+      });
+
+      const confirmMsg = totalDoneSets > 0
+        ? `Finalizar "${sp.title}" com ${totalDoneSets} série(s) marcada(s) e sincronizar com a nuvem?`
+        : `Nenhuma série foi marcada com ✓ em "${sp.title}". Deseja concluir mesmo assim usando todas as séries planejadas?`;
+      if (!window.confirm(confirmMsg)) return;
+
       let sessionTonnage = 0;
       const summaryExercises = [];
       (sp.exercises || []).forEach(ex => {
@@ -3502,11 +3895,31 @@
         summaryExercises.push({ name: ex.name, muscle: ex.muscle, bestLoad, bestReps, est1RM, setsSummary: `${setsToUse.length}x ${bestLoad}kg (${setsToUse.map(s => s.reps).join(",")})` });
         (ex.sets || []).forEach(s => { s.done = false; });
       });
-      state.workoutHistory.push({ id: "wh_" + Date.now(), date: getLocalDateISO(), split: spKey, splitTitle: sp.title, tonnage: Math.round(sessionTonnage), exercises: summaryExercises });
+
+      state.workoutHistory.push({
+        id: "wh_" + Date.now(),
+        date: getLocalDateISO(),
+        split: spKey,
+        splitTitle: sp.title,
+        tonnage: Math.round(sessionTonnage),
+        exercises: summaryExercises
+      });
+      state.workoutDraftDirty = false;
+      state.localDirty = true;
+      state.updatedAtClient = Date.now();
+      stopRestTimer();
       persistLocal();
       renderAll();
-      if (isUnlocked) await saveCloudAndLock();
-      else showToast("✅ Treino concluído e salvo no histórico!");
+
+      // Sobe imediatamente para a nuvem usando a chave salva no aparelho (mesmo com cadeado fechado) ou sessão aberta
+      const hasAutoKey = Boolean(sessionMasterKey || getSavedDeviceSyncKey());
+      if (isUnlocked) {
+        await saveCloudAndLock();
+      } else if (hasAutoKey && navigator.onLine) {
+        await pushToCloudBackground(`Treino ${spKey} concluído`, true);
+      } else {
+        showToast("✅ Treino concluído e salvo no histórico local!");
+      }
     }
 
     function setDietDayMode(mode) { state.dietDayMode = mode; renderNutrition(); }
@@ -3536,6 +3949,14 @@
     }
 
     function openMealModal(mealId = null) {
+      if (!isUnlocked) {
+        requestMasterAction("open_meal_modal", null, mealId);
+        return;
+      }
+      openMealModalDirect(mealId);
+    }
+    function openMealModalDirect(mealId = null) {
+      if (!isUnlocked) return;
       const m = mealId ? (state.meals || []).find(x => x.id === mealId) : null;
       document.getElementById("modalMealTitle").textContent = m ? "✏️ Editar Refeição" : "🍲 Nova Refeição";
       document.getElementById("mealEditId").value = m ? m.id : "";
@@ -3549,16 +3970,73 @@
     }
     function closeMealModal() { document.getElementById("modalMeal").classList.remove("open"); }
     function saveMealFromModal() {
+      if (!requireMasterUnlock("🔒 Valide a Senha Master para salvar alterações no plano alimentar.")) return;
       const editId = document.getElementById("mealEditId").value;
       const obj = { id: editId || ("ml_" + Date.now()), slot: document.getElementById("mealSlot").value.trim(), dayType: document.getElementById("mealDayType").value, food: document.getElementById("mealFood").value.trim(), prot: Number(document.getElementById("mealProt").value) || 0, carb: Number(document.getElementById("mealCarb").value) || 0, fat: Number(document.getElementById("mealFat").value) || 0 };
       if (editId) { const idx = state.meals.findIndex(x => x.id === editId); if (idx >= 0) state.meals[idx] = obj; } else state.meals.push(obj);
       persistLocal(); closeMealModal(); renderNutrition();
+      markNonWorkoutChangeAndQueueSync("Refeição salva");
       showToast("🍲 Refeição salva com sucesso!");
     }
-    function deleteMeal(id) { state.meals = state.meals.filter(m => m.id !== id); persistLocal(); renderNutrition(); }
-    function addSupplement() { const inp = document.getElementById("newSuppInput"); if (!inp.value.trim()) return; state.supplements.push({ id: "sp_" + Date.now(), name: inp.value.trim(), done: false }); inp.value = ""; persistLocal(); renderNutrition(); }
-    function toggleSupp(idx) { state.supplements[idx].done = !state.supplements[idx].done; persistLocal(); renderNutrition(); }
-    function deleteSupp(idx) { state.supplements.splice(idx, 1); persistLocal(); renderNutrition(); }
+    function deleteMeal(id) {
+      if (!isUnlocked) {
+        requestMasterAction("delete_meal", null, id);
+        return;
+      }
+      deleteMealDirect(id);
+    }
+    function deleteMealDirect(id) {
+      if (!isUnlocked) return;
+      const found = (state.meals || []).find(m => m.id === id);
+      const label = found ? found.slot : "esta refeição";
+      if (!window.confirm(`Deseja realmente excluir "${label}" do plano alimentar?`)) return;
+      state.meals = state.meals.filter(m => m.id !== id);
+      appendAuditLog("EXCLUIR_REFEICAO", `Removeu refeição "${label}".`);
+      markNonWorkoutChangeAndQueueSync("Refeição excluída");
+      renderNutrition();
+      showToast("🗑️ Refeição removida.");
+    }
+    function addSupplement() {
+      const inp = document.getElementById("newSuppInput");
+      if (!inp || !inp.value.trim()) {
+        showToast("Digite o nome/dosagem do suplemento antes de adicionar.", true);
+        return;
+      }
+      if (!isUnlocked) {
+        requestMasterAction("add_supplement");
+        return;
+      }
+      addSupplementDirect();
+    }
+    function addSupplementDirect() {
+      if (!isUnlocked) return;
+      const inp = document.getElementById("newSuppInput");
+      if (!inp || !inp.value.trim()) return;
+      state.supplements.push({ id: "sp_" + Date.now(), name: inp.value.trim(), done: false });
+      inp.value = "";
+      markNonWorkoutChangeAndQueueSync("Suplemento adicionado");
+      renderNutrition();
+      showToast("💊 Suplemento adicionado ao protocolo!");
+    }
+    function toggleSupp(idx) { state.supplements[idx].done = !state.supplements[idx].done; markNonWorkoutChangeAndQueueSync("Suplemento marcado"); renderNutrition(); }
+    function deleteSupp(idx) {
+      if (!isUnlocked) {
+        requestMasterAction("delete_supplement", null, idx);
+        return;
+      }
+      deleteSuppDirect(idx);
+    }
+    function deleteSuppDirect(idx) {
+      if (!isUnlocked) return;
+      const sp = state.supplements && state.supplements[idx];
+      if (!sp) return;
+      if (!window.confirm(`Deseja remover "${sp.name}" do protocolo de suplementação?`)) return;
+      state.supplements.splice(idx, 1);
+      appendAuditLog("EXCLUIR_SUPLEMENTO", `Removeu suplemento "${sp.name}".`);
+      markNonWorkoutChangeAndQueueSync("Suplemento removido");
+      renderNutrition();
+      showToast("🗑️ Suplemento removido.");
+    }
 
     function renderEvolution() {
       const evals = state.evaluations || [];
@@ -3620,23 +4098,98 @@
     async function addEvaluationRecord() {
       const w = Number(document.getElementById("evWeight").value), bf = Number(document.getElementById("evBf").value);
       if (!w || !bf) { showToast("Preencha Peso e Gordura (%).", true); return; }
-      state.evaluations.push({ id: "ev_" + Date.now(), date: document.getElementById("evDate").value || getLocalDateISO(), weight: w, bf, chest: Number(document.getElementById("evChest").value) || 0, waist: Number(document.getElementById("evWaist").value) || 0, abs: Number(document.getElementById("evAbs").value) || 0, armR: Number(document.getElementById("evArmR").value) || 0, armL: Number(document.getElementById("evArmR").value) || 0, thigh: Number(document.getElementById("evThigh").value) || 0, calf: Number(document.getElementById("evCalf").value) || 0 });
-      state.profile.weight = w; state.profile.bf = bf;
-      persistLocal();
-      renderAll();
-      if (isUnlocked) await saveCloudAndLock();
-      else showToast("📏 Nova avaliação física registrada!");
+      if (!isUnlocked) {
+        requestMasterAction("add_evaluation");
+        return;
+      }
+      await addEvaluationRecordDirect();
     }
 
-    function deleteEval(idx) { if (state.evaluations.length <= 1) return; state.evaluations.splice(idx, 1); persistLocal(); renderEvolution(); }
+    async function addEvaluationRecordDirect() {
+      if (!isUnlocked) return;
+      const w = Number(document.getElementById("evWeight").value), bf = Number(document.getElementById("evBf").value);
+      if (!w || !bf) { showToast("Preencha Peso e Gordura (%).", true); return; }
+      const dateStr = document.getElementById("evDate").value || getLocalDateISO();
+      state.evaluations.push({
+        id: "ev_" + Date.now(),
+        date: dateStr,
+        weight: w,
+        bf,
+        chest: Number(document.getElementById("evChest").value) || 0,
+        waist: Number(document.getElementById("evWaist").value) || 0,
+        abs: Number(document.getElementById("evAbs").value) || 0,
+        armR: Number(document.getElementById("evArmR").value) || 0,
+        armL: Number(document.getElementById("evArmR").value) || 0,
+        thigh: Number(document.getElementById("evThigh").value) || 0,
+        calf: Number(document.getElementById("evCalf").value) || 0
+      });
+      state.profile.weight = w;
+      state.profile.bf = bf;
+      ["evWeight", "evBf", "evChest", "evWaist", "evAbs", "evArmR", "evThigh", "evCalf"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+      appendAuditLog("NOVA_AVALIACAO", `Registrou avaliação física (${dateStr} • ${w}kg • ${bf}% BF).`);
+      markNonWorkoutChangeAndQueueSync("Nova avaliação física");
+      renderAll();
+      showToast("📏 Avaliação física salva com sucesso!");
+    }
+
+    function deleteEval(idx) {
+      if (state.evaluations.length <= 1) {
+        showToast("É necessário manter pelo menos 1 avaliação física registrada.", true);
+        return;
+      }
+      if (!isUnlocked) {
+        requestMasterAction("delete_evaluation", null, idx);
+        return;
+      }
+      deleteEvalDirect(idx);
+    }
+
+    function deleteEvalDirect(idx) {
+      if (!isUnlocked) return;
+      if (state.evaluations.length <= 1) {
+        showToast("É necessário manter pelo menos 1 avaliação física registrada.", true);
+        return;
+      }
+      const evObj = state.evaluations[idx];
+      if (!evObj) return;
+      if (!window.confirm(`Deseja realmente excluir a avaliação física de ${evObj.date} (${evObj.weight} kg)?`)) return;
+      recordAutoSheetSnapshot(`Antes de excluir avaliação de ${evObj.date}`);
+      state.evaluations.splice(idx, 1);
+      appendAuditLog("EXCLUIR_AVALIACAO", `Excluiu avaliação de ${evObj.date} (${evObj.weight}kg).`);
+      markNonWorkoutChangeAndQueueSync("Avaliação excluída");
+      renderAll();
+      showToast("🗑️ Avaliação física excluída.");
+    }
 
     function renderHistory() {
       const filter = document.getElementById("filterHistorySplit").value;
       const list = (state.workoutHistory || []).filter(h => filter === "ALL" || h.split === filter).slice().reverse();
-      document.getElementById("historyContainer").innerHTML = list.length ? list.map(h => `<div class="ex-card"><div class="ex-top"><div><span class="badge badge-teal">🏋️ Ficha ${h.split}</span> <strong style="margin-left:6px;">${escapeHtml(h.splitTitle)}</strong><div style="font-size:0.78rem; color:var(--text-muted); margin-top:3px;">📅 Data: ${h.date}</div></div><div><span class="badge badge-green">🔥 Tonelagem: ${(h.tonnage || 0).toLocaleString('pt-BR')} kg</span> <button type="button" class="btn btn-danger btn-sm no-print" onclick="deleteHistoryItem('${h.id}')">🗑️</button></div></div><div class="grid grid-2" style="gap:8px; margin-top:8px;">${(h.exercises || []).map(e => `<div style="background:rgba(15,23,42,0.65); padding:8px 10px; border-radius:8px; font-size:0.8rem;"><strong>${escapeHtml(e.name)}</strong><br/><span style="color:var(--text-muted)">${escapeHtml(e.setsSummary || '')}</span> • <span style="color:var(--accent); font-weight:700;">1RM: ${e.est1RM}kg</span></div>`).join("")}</div></div>`).join("") : `<p style="color:var(--text-muted)">Nenhuma sessão registrada.</p>`;
+      document.getElementById("historyContainer").innerHTML = list.length ? list.map(h => `<div class="ex-card"><div class="ex-top"><div><span class="badge badge-teal">🏋️ Ficha ${h.split}</span> <strong style="margin-left:6px;">${escapeHtml(h.splitTitle)}</strong><div style="font-size:0.78rem; color:var(--text-muted); margin-top:3px;">📅 Data: ${h.date}</div></div><div><span class="badge badge-green">🔥 Tonelagem: ${(h.tonnage || 0).toLocaleString('pt-BR')} kg</span> <button type="button" class="btn btn-danger btn-sm no-print" title="Excluir sessão (requer Senha Master)" onclick="deleteHistoryItem('${h.id}')">🗑️</button></div></div><div class="grid grid-2" style="gap:8px; margin-top:8px;">${(h.exercises || []).map(e => `<div style="background:rgba(15,23,42,0.65); padding:8px 10px; border-radius:8px; font-size:0.8rem;"><strong>${escapeHtml(e.name)}</strong><br/><span style="color:var(--text-muted)">${escapeHtml(e.setsSummary || '')}</span> • <span style="color:var(--accent); font-weight:700;">1RM: ${e.est1RM}kg</span></div>`).join("")}</div></div>`).join("") : `<p style="color:var(--text-muted)">Nenhuma sessão registrada.</p>`;
     }
 
-    function deleteHistoryItem(id) { state.workoutHistory = state.workoutHistory.filter(h => h.id !== id); persistLocal(); renderHistory(); }
+    function deleteHistoryItem(id) {
+      if (!isUnlocked) {
+        requestMasterAction("delete_history", null, id);
+        return;
+      }
+      deleteHistoryItemDirect(id);
+    }
+
+    function deleteHistoryItemDirect(id) {
+      if (!isUnlocked) return;
+      const found = (state.workoutHistory || []).find(h => h.id === id);
+      if (!found) return;
+      if (!window.confirm(`Deseja realmente excluir do histórico a sessão "${found.splitTitle}" de ${found.date}?`)) return;
+      recordAutoSheetSnapshot(`Antes de excluir histórico de ${found.date}`);
+      state.workoutHistory = state.workoutHistory.filter(h => h.id !== id);
+      appendAuditLog("EXCLUIR_HISTORICO", `Excluiu sessão Ficha ${found.split} de ${found.date}.`);
+      markNonWorkoutChangeAndQueueSync("Histórico excluído");
+      renderAll();
+      showToast("🗑️ Sessão removida do histórico.");
+    }
 
     function renderCloudTab() {
       document.getElementById("cloudWebhookInput").value = (state.cloud && state.cloud.webhookUrl) || "";
@@ -3741,7 +4294,7 @@
       if (!requireMasterUnlock()) return;
       syncCurrentStudentIntoVault();
       const updatedVault = loadStudentsVault();
-      triggerDownload(new Blob([JSON.stringify({ action: "push", version: "V48-PTBR", exportedAt: new Date().toISOString(), activeStudentId: updatedVault.activeId, studentsVault: updatedVault.records, state: mergeDeepState(DEFAULT_STATE, state) }, null, 2)], { type: "application/json" }), `EliteCoach-TodosAlunos-Backup-${getLocalDateISO()}.json`);
+      triggerDownload(new Blob([JSON.stringify({ action: "push", version: "V50-PTBR", exportedAt: new Date().toISOString(), activeStudentId: updatedVault.activeId, studentsVault: updatedVault.records, state: mergeDeepState(DEFAULT_STATE, state) }, null, 2)], { type: "application/json" }), `EliteCoach-TodosAlunos-Backup-${getLocalDateISO()}.json`);
       showToast("📦 Backup completo de todos os alunos exportado!");
     }
 
@@ -3878,7 +4431,7 @@
     let deferredInstallPrompt = null;
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js?v=48").then(reg => {
+        navigator.serviceWorker.register("./sw.js?v=50").then(reg => {
           if (reg && reg.update) reg.update();
         }).catch(() => {});
       });
@@ -3903,13 +4456,25 @@
       isUnlocked = false;
       sessionMasterKey = null;
       pendingMasterAction = null;
+      pendingMasterPayload = null;
       studentSelectorBlank = true;
       state.editSplitMode = false;
       syncHeaderOffset();
       window.addEventListener("resize", syncHeaderOffset);
       if (window.ResizeObserver) new ResizeObserver(syncHeaderOffset).observe(document.getElementById("mainHeader"));
       renderAll();
-      if (navigator.onLine) pullFromCloud(true);
+      startAutoSyncLoop();
+      if (navigator.onLine && !hasWorkoutInProgress() && !state.localDirty) {
+        pullFromCloud(true);
+      }
+      window.addEventListener("online", () => {
+        runPeriodicAutoSyncTick();
+      });
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+          runPeriodicAutoSyncTick();
+        }
+      });
     });
   </script>
 </body>
