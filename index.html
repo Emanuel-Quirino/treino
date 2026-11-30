@@ -50,10 +50,6 @@
       padding-bottom: 86px;
     }
 
-    button, [role="button"], select, input, textarea {
-      pointer-events: auto !important;
-    }
-
     /* Fixed Top Header + Menu */
     .topbar {
       position: fixed;
@@ -92,7 +88,7 @@
     .brand-title { font-weight: 800; font-size: 1.05rem; letter-spacing: -0.02em; }
     .brand-sub { font-size: 0.74rem; color: var(--text-muted); }
 
-    /* Student bar: "Aluno", down arrow to open student list, and + / - buttons right beside student name */
+    /* Student bar: "👥 ALUNO ▾" + selected name; "+" and "-" appear only inside the dropdown when "ALUNO" is clicked */
     .student-bar-wrap {
       position: relative;
       display: inline-flex;
@@ -101,7 +97,7 @@
       background: var(--bg-card-alt);
       border: 1px solid var(--border-light);
       border-radius: 999px;
-      padding: 4px 10px;
+      padding: 4px 12px;
     }
     .student-arrow-btn {
       display: inline-flex;
@@ -112,6 +108,7 @@
       color: var(--accent);
       font-weight: 800;
       font-size: 0.8rem;
+      letter-spacing: 0.02em;
       cursor: pointer;
       padding: 3px 4px;
     }
@@ -119,18 +116,46 @@
       color: var(--text-main);
       font-weight: 700;
       font-size: 0.8rem;
-      max-width: 155px;
+      max-width: 165px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .student-dropdown-list {
+      display: none;
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      min-width: 265px;
+      max-width: 92vw;
+      max-height: 320px;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 8px;
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.65);
+      z-index: 1500;
+    }
+    .student-dropdown-list.open {
+      display: block;
+    }
+    .student-dropdown-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
     .student-pm-btn {
-      width: 24px;
-      height: 24px;
-      border-radius: 999px;
+      flex: 1;
+      height: 30px;
+      border-radius: 8px;
       border: 1px solid var(--border-light);
       font-weight: 900;
-      font-size: 0.85rem;
+      font-size: 0.88rem;
       line-height: 1;
       display: inline-flex;
       align-items: center;
@@ -146,26 +171,6 @@
       background: var(--danger-soft);
       color: #fca5a5;
       border-color: rgba(239, 68, 68, 0.45);
-    }
-    .student-dropdown-list {
-      display: none;
-      position: fixed;
-      top: 64px;
-      left: 50%;
-      transform: translateX(-50%);
-      min-width: 250px;
-      max-width: 92vw;
-      max-height: 280px;
-      overflow-y: auto;
-      background: var(--bg-card);
-      border: 1px solid var(--border-light);
-      border-radius: 12px;
-      padding: 6px;
-      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.65);
-      z-index: 1500;
-    }
-    .student-dropdown-list.open {
-      display: block;
     }
     .student-dropdown-item {
       width: 100%;
@@ -191,28 +196,28 @@
     }
 
     .security-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .lock-pill {
+    .lock-icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      font-size: 1rem;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 7px 13px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 700;
+      justify-content: center;
       border: 1px solid var(--border);
       cursor: pointer;
       transition: 0.2s ease;
     }
-    .lock-pill.locked {
-      background: rgba(239, 68, 68, 0.12);
+    .lock-icon-btn.locked {
+      background: rgba(239, 68, 68, 0.14);
       color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.35);
+      border-color: rgba(239, 68, 68, 0.38);
     }
-    .lock-pill.locked:hover { background: rgba(239, 68, 68, 0.22); }
-    .lock-pill.unlocked {
-      background: rgba(16, 185, 129, 0.16);
+    .lock-icon-btn.locked:hover { background: rgba(239, 68, 68, 0.24); }
+    .lock-icon-btn.unlocked {
+      background: rgba(16, 185, 129, 0.18);
       color: #6ee7b7;
-      border-color: rgba(16, 185, 129, 0.45);
+      border-color: rgba(16, 185, 129, 0.48);
     }
     .btn-save-lock {
       background: linear-gradient(135deg, #10b981, #0d9488);
@@ -630,19 +635,17 @@
       <div class="security-bar">
         <div class="student-bar-wrap" id="studentBarWrap">
           <button type="button" class="student-arrow-btn" id="btnStudentArrow" onclick="toggleStudentDropdown(event)">
-            <span>Aluno</span>
+            <span>👥 ALUNO</span>
             <span aria-hidden="true">▾</span>
           </button>
           <span class="student-selected-name" id="studentSelectedLabel">— Selecionar —</span>
-          <button type="button" class="student-pm-btn student-pm-plus" title="Adicionar aluno (solicita senha master)" onclick="requestMasterAction('add_student')">+</button>
-          <button type="button" class="student-pm-btn student-pm-minus" title="Remover aluno selecionado (solicita senha master)" onclick="requestMasterAction('delete_student')">-</button>
         </div>
 
         <button type="button" id="btnInstallPwa" class="btn btn-primary btn-sm" style="display:none; border-radius:999px;" onclick="triggerPwaInstall()">
           Instalar Aplicativo
         </button>
-        <button type="button" id="btnLockToggle" class="lock-pill locked" onclick="handleLockButtonClick()">
-          Bloqueado (Desbloquear)
+        <button type="button" id="btnLockToggle" class="lock-icon-btn locked" title="Bloqueado / Desbloquear" aria-label="Bloqueado / Desbloquear" onclick="handleLockButtonClick()">
+          🔒
         </button>
         <button type="button" id="btnSaveAndLock" class="btn-save-lock" style="display:none;" onclick="saveCloudAndLock()">
           Salvar na Nuvem e Bloquear
@@ -662,8 +665,14 @@
     </div>
   </header>
 
-  <!-- Dropdown list of students opened when clicking the down arrow next to "Aluno" -->
-  <div class="student-dropdown-list" id="studentDropdownList" role="menu" aria-label="Lista de alunos"></div>
+  <!-- Dropdown list of students opened when clicking "👥 ALUNO ▾", containing "+" and "-" inside -->
+  <div class="student-dropdown-list" id="studentDropdownList" role="menu" aria-label="Lista de alunos">
+    <div class="student-dropdown-actions">
+      <button type="button" class="student-pm-btn student-pm-plus" title="Adicionar aluno (solicita senha master)" onclick="requestMasterAction('add_student')">+</button>
+      <button type="button" class="student-pm-btn student-pm-minus" title="Remover aluno selecionado (solicita senha master)" onclick="requestMasterAction('delete_student')">-</button>
+    </div>
+    <div id="studentDropdownItems"></div>
+  </div>
 
   <main class="container">
     <div id="pdfDashboardSheet" aria-hidden="true"></div>
@@ -1120,10 +1129,10 @@
   <div class="toast" id="toastBox"></div>
 
   <script>
-    const STORAGE_KEY = "elitecoach_pro_v41_state";
-    const STUDENTS_VAULT_KEY = "elitecoach_pro_students_v41";
-    const AUTO_SNAPSHOTS_KEY = "elitecoach_pro_sheet_snapshots_v41";
-    const AUDIT_LOG_KEY = "elitecoach_pro_audit_log_v41";
+    const STORAGE_KEY = "elitecoach_pro_v42_state";
+    const STUDENTS_VAULT_KEY = "elitecoach_pro_students_v42";
+    const AUTO_SNAPSHOTS_KEY = "elitecoach_pro_sheet_snapshots_v42";
+    const AUDIT_LOG_KEY = "elitecoach_pro_audit_log_v42";
 
     const DEFAULT_STATE = {
       activeTab: "dashboard",
@@ -1242,7 +1251,7 @@
 
     function loadLocalState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("elitecoach_pro_v27_state");
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("elitecoach_pro_v41_state") || localStorage.getItem("elitecoach_pro_v27_state");
         if (raw) {
           const parsed = JSON.parse(raw);
           const merged = mergeDeepState(DEFAULT_STATE, parsed);
@@ -1284,20 +1293,30 @@
       const cloudLocked = document.getElementById("cloudLockedScreen");
       const cloudUnlocked = document.getElementById("cloudUnlockedContent");
 
-      if (isUnlocked) {
-        lockBtn.className = "lock-pill unlocked";
-        lockBtn.textContent = "Edição Liberada (Bloquear)";
-        saveLockBtn.style.display = "inline-flex";
-        if (cloudLocked) cloudLocked.style.display = "none";
-        if (cloudUnlocked) cloudUnlocked.style.display = "grid";
-      } else {
-        lockBtn.className = "lock-pill locked";
-        lockBtn.textContent = "Bloqueado (Desbloquear)";
-        saveLockBtn.style.display = "none";
-        state.editSplitMode = false;
-        if (cloudLocked) cloudLocked.style.display = "block";
-        if (cloudUnlocked) cloudUnlocked.style.display = "none";
+      if (lockBtn) {
+        if (isUnlocked) {
+          lockBtn.className = "lock-icon-btn unlocked";
+          lockBtn.textContent = "🔓";
+          lockBtn.title = "Edição liberada (clique para bloquear)";
+          lockBtn.setAttribute("aria-label", "Edição liberada");
+        } else {
+          lockBtn.className = "lock-icon-btn locked";
+          lockBtn.textContent = "🔒";
+          lockBtn.title = "Bloqueado (clique para desbloquear)";
+          lockBtn.setAttribute("aria-label", "Bloqueado");
+        }
       }
+
+      if (saveLockBtn) {
+        saveLockBtn.style.display = isUnlocked ? "inline-flex" : "none";
+      }
+
+      if (!isUnlocked) {
+        state.editSplitMode = false;
+      }
+
+      if (cloudLocked) cloudLocked.style.display = isUnlocked ? "none" : "block";
+      if (cloudUnlocked) cloudUnlocked.style.display = isUnlocked ? "grid" : "none";
 
       document.querySelectorAll("[data-editable='true']").forEach(el => { el.disabled = !isUnlocked; });
       const whInput = document.getElementById("cloudWebhookInput");
@@ -1409,7 +1428,7 @@
     }
 
     // =========================================================================
-    // STUDENT DROPDOWN ("Aluno" + arrow + list + "+" / "-" master actions)
+    // STUDENT DROPDOWN ("👥 ALUNO ▾" + list + "+" / "-" inside dropdown)
     // =========================================================================
     function getStudentKeyFromName(name) {
       return String(name || "aluno")
@@ -1422,7 +1441,7 @@
 
     function loadStudentsVault() {
       try {
-        const raw = localStorage.getItem(STUDENTS_VAULT_KEY) || localStorage.getItem("elitecoach_pro_students_v31");
+        const raw = localStorage.getItem(STUDENTS_VAULT_KEY) || localStorage.getItem("elitecoach_pro_students_v41") || localStorage.getItem("elitecoach_pro_students_v31");
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && typeof parsed === "object" && parsed.records) return parsed;
@@ -1462,7 +1481,7 @@
 
     function renderStudentSwitcher() {
       const lbl = document.getElementById("studentSelectedLabel");
-      const listEl = document.getElementById("studentDropdownList");
+      const itemsContainer = document.getElementById("studentDropdownItems");
       const vault = loadStudentsVault();
       const currentId = state.activeStudentId || vault.activeId || getStudentKeyFromName(state.profile && state.profile.name);
       if (!vault.records[currentId]) {
@@ -1477,8 +1496,8 @@
         lbl.textContent = studentSelectorBlank ? "— Selecione —" : currentName;
       }
 
-      if (listEl) {
-        listEl.innerHTML = sortedIds.map(id => {
+      if (itemsContainer) {
+        itemsContainer.innerHTML = sortedIds.map(id => {
           const rec = vault.records[id];
           const nm = (rec.profile && rec.profile.name) || id;
           const isAct = !studentSelectorBlank && id === currentId;
@@ -1496,7 +1515,7 @@
       if (barWrap) {
         const rect = barWrap.getBoundingClientRect();
         listEl.style.top = Math.round(rect.bottom + 6) + "px";
-        listEl.style.left = Math.max(12, Math.min(window.innerWidth - 262, Math.round(rect.left))) + "px";
+        listEl.style.left = Math.max(12, Math.min(window.innerWidth - 275, Math.round(rect.left))) + "px";
         listEl.style.transform = "none";
       }
       listEl.classList.toggle("open");
@@ -2430,7 +2449,7 @@ Digite o nome exato do aluno de destino:`
     function exportAllStudentsVaultJSON() {
       syncCurrentStudentIntoVault();
       const updatedVault = loadStudentsVault();
-      triggerDownload(new Blob([JSON.stringify({ action: "push", version: "V41-PTBR", exportedAt: new Date().toISOString(), activeStudentId: updatedVault.activeId, studentsVault: updatedVault.records, state: mergeDeepState(DEFAULT_STATE, state) }, null, 2)], { type: "application/json" }), `EliteCoach-TodosAlunos-Backup-${getLocalDateISO()}.json`);
+      triggerDownload(new Blob([JSON.stringify({ action: "push", version: "V42-PTBR", exportedAt: new Date().toISOString(), activeStudentId: updatedVault.activeId, studentsVault: updatedVault.records, state: mergeDeepState(DEFAULT_STATE, state) }, null, 2)], { type: "application/json" }), `EliteCoach-TodosAlunos-Backup-${getLocalDateISO()}.json`);
       showToast("Backup completo de todos os alunos exportado.");
     }
 
