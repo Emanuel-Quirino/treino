@@ -1153,10 +1153,10 @@
   <div class="toast" id="toastBox"></div>
 
   <script>
-    const STORAGE_KEY = "elitecoach_pro_v47_state";
-    const STUDENTS_VAULT_KEY = "elitecoach_pro_students_v47";
-    const AUTO_SNAPSHOTS_KEY = "elitecoach_pro_sheet_snapshots_v47";
-    const AUDIT_LOG_KEY = "elitecoach_pro_audit_log_v47";
+    const STORAGE_KEY = "elitecoach_pro_v48_state";
+    const STUDENTS_VAULT_KEY = "elitecoach_pro_students_v48";
+    const AUTO_SNAPSHOTS_KEY = "elitecoach_pro_sheet_snapshots_v48";
+    const AUDIT_LOG_KEY = "elitecoach_pro_audit_log_v48";
 
     const DEFAULT_STATE = {
   "activeTab": "dashboard",
@@ -2364,6 +2364,7 @@
       try {
         const legacyKeys = [
           STORAGE_KEY,
+          "elitecoach_pro_v47_state",
           "elitecoach_pro_v46_state",
           "elitecoach_pro_v45_state",
           "elitecoach_pro_v44_state",
@@ -2457,6 +2458,7 @@
       isUnlocked = false;
       sessionMasterKey = null;
       pendingMasterAction = null;
+      state.editSplitMode = false;
       renderAll();
       if (msg) showToast(msg);
     }
@@ -2487,10 +2489,14 @@
         return;
       }
       pendingMasterAction = actionName;
-      const label = actionName === "add_student"
-        ? "Digite a Senha de Usuário Master para cadastrar um novo aluno (➕)."
-        : "Digite a Senha de Usuário Master para excluir o aluno selecionado (➖).";
-      openUnlockModal(label);
+      const labels = {
+        add_student: "Digite a Senha de Usuário Master para cadastrar um novo aluno (➕).",
+        delete_student: "Digite a Senha de Usuário Master para excluir o aluno selecionado (➖).",
+        edit_split: "Digite a Senha de Usuário Master para editar a estrutura desta divisão de treino (✏️).",
+        edit_split_title: "Digite a Senha de Usuário Master para renomear o título desta divisão de treino (✏️).",
+        duplicate_split: "Digite a Senha de Usuário Master para duplicar esta divisão para outro aluno (📋)."
+      };
+      openUnlockModal(labels[actionName] || "Digite a Senha de Usuário Master para liberar esta ação.");
     }
 
     function executePendingMasterAction(actionName) {
@@ -2498,6 +2504,12 @@
         openNewStudentModalDirect();
       } else if (actionName === "delete_student") {
         deleteSelectedStudentProfileDirect();
+      } else if (actionName === "edit_split") {
+        toggleSplitEditModeDirect();
+      } else if (actionName === "edit_split_title") {
+        openSplitTitleEditorDirect();
+      } else if (actionName === "duplicate_split") {
+        openDuplicateSplitModalDirect();
       }
     }
 
@@ -2567,6 +2579,7 @@
       try {
         const vaultKeys = [
           STUDENTS_VAULT_KEY,
+          "elitecoach_pro_students_v47",
           "elitecoach_pro_students_v46",
           "elitecoach_pro_students_v45",
           "elitecoach_pro_students_v44",
@@ -3106,7 +3119,7 @@
         <div class="kpi-box"><div class="kpi-label">🔥 Meta Calórica (${p.goal})</div><div class="kpi-val">${m.targetKcal} <small style="font-size:0.8rem">kcal</small></div><div class="kpi-sub">TMB: ${m.tmb} kcal | GET: ${m.get} kcal</div></div>
         <div class="kpi-box"><div class="kpi-label">⚖️ Composição Corporal</div><div class="kpi-val">${m.leanMass} <small style="font-size:0.8rem">kg MM</small></div><div class="kpi-sub">Massa Gorda: ${m.fatMass} kg (${p.bf}% Gordura)</div></div>
         <div class="kpi-box"><div class="kpi-label">🏋️ Sessões e Aderência (7d)</div><div class="kpi-val">${(state.workoutHistory || []).length} <small style="font-size:0.8rem">(${adh.recentCount}/${adh.weeklyTarget} sem.)</small></div><div class="kpi-sub">Aderência: ${adh.pct}% • Ton.: ${totalTonnage.toLocaleString('pt-BR')} kg</div></div>
-        <div class="kpi-box"><div class="kpi-label">🛡️ Status de Segurança</div><div class="kpi-val" style="color:${isUnlocked ? '#10b981' : '#f59e0b'}">${isUnlocked ? '🔓 Liberado' : '🔒 Bloqueado'}</div><div class="kpi-sub">${isUnlocked ? 'Nuvem e Alunos liberados' : 'Nuvem protegida por Senha Master'}</div></div>
+        <div class="kpi-box"><div class="kpi-label">🛡️ Status de Segurança</div><div class="kpi-val" style="color:${isUnlocked ? '#10b981' : '#f59e0b'}">${isUnlocked ? '🔓 Liberado' : '🔒 Bloqueado'}</div><div class="kpi-sub">${isUnlocked ? 'Edição de Divisão, Alunos e Nuvem liberados' : 'Divisões, Alunos e Nuvem protegidos'}</div></div>
       `;
 
       const wNow = Number(state.waterMl) || 0;
@@ -3243,8 +3256,10 @@
       if (titleInpEl && document.activeElement !== titleInpEl) {
         titleInpEl.value = sp.title;
       }
-      document.getElementById("crudSplitTitleBox").style.display = state.editSplitMode ? "block" : "none";
-      document.getElementById("btnToggleCrud").textContent = state.editSplitMode ? "✅ Concluir Edição da Divisão" : "✏️ Editar Divisão";
+      if (!isUnlocked) state.editSplitMode = false;
+      const canEditSplit = Boolean(isUnlocked && state.editSplitMode);
+      document.getElementById("crudSplitTitleBox").style.display = canEditSplit ? "block" : "none";
+      document.getElementById("btnToggleCrud").textContent = canEditSplit ? "✅ Concluir Edição da Divisão" : "✏️ Editar Divisão";
 
       let liveTonnage = 0, doneSetsCount = 0, totalSetsCount = 0;
       const listHtml = (sp.exercises || []).map((ex, exIdx) => {
@@ -3265,7 +3280,7 @@
           else if (diffLoad < 0) badge = `<span class="badge badge-amber">⚠️ ${diffLoad} kg</span>`;
           ghostHtml = `<span>👻 <strong>Último (${prev.date}):</strong> ${prev.bestLoad}kg × ${prev.bestReps} reps (1RM: ${prev.est1RM}kg)</span>${badge}`;
         }
-        const crudControls = state.editSplitMode ? `
+        const crudControls = canEditSplit ? `
           <div style="background:rgba(15,23,42,0.85); padding:10px; border-radius:9px; margin-bottom:10px; border:1px dashed var(--border-light);">
             <div class="grid grid-3" style="gap:8px;">
               <div><label class="lbl">Nome do Exercício</label><input type="text" value="${escapeHtml(ex.name)}" oninput="updateExFieldLive(${exIdx}, 'name', this.value)" onchange="updateExField(${exIdx}, 'name', this.value)" /></div>
@@ -3320,6 +3335,14 @@
     function editSetDirect(exIdx, sIdx, field, val) { const s = state.splits[state.activeSplit].exercises[exIdx].sets[sIdx]; s[field] = Math.max(0, Number(val) || 0); persistLocal(); renderWorkout(); }
     function toggleSetDone(exIdx, sIdx, restSec) { const s = state.splits[state.activeSplit].exercises[exIdx].sets[sIdx]; s.done = !s.done; if (s.done) startRestTimer(restSec || 90); persistLocal(); renderWorkout(); }
     function openSplitTitleEditor() {
+      if (!isUnlocked) {
+        requestMasterAction("edit_split_title");
+        return;
+      }
+      openSplitTitleEditorDirect();
+    }
+    function openSplitTitleEditorDirect() {
+      if (!isUnlocked) return;
       if (!state.editSplitMode) {
         state.editSplitMode = true;
         renderWorkout();
@@ -3333,6 +3356,14 @@
       }, 40);
     }
     function toggleSplitEditMode() {
+      if (!isUnlocked) {
+        requestMasterAction("edit_split");
+        return;
+      }
+      toggleSplitEditModeDirect();
+    }
+    function toggleSplitEditModeDirect() {
+      if (!isUnlocked) return;
       if (state.editSplitMode) {
         const inp = document.getElementById("inputSplitTitle");
         if (inp && state.splits[state.activeSplit]) {
@@ -3345,6 +3376,7 @@
       renderWorkout();
     }
     function renameCurrentSplitLive(val) {
+      if (!requireMasterUnlock("🔒 Valide a Senha Master para editar a divisão.")) return;
       if (!state.splits[state.activeSplit]) return;
       const displayVal = val.trim() || ("Treino " + state.activeSplit);
       state.splits[state.activeSplit].title = val;
@@ -3354,6 +3386,7 @@
       persistLocal();
     }
     function renameCurrentSplit(val) {
+      if (!requireMasterUnlock("🔒 Valide a Senha Master para editar a divisão.")) return;
       if (!state.splits[state.activeSplit]) return;
       const cleanVal = (val || "").trim() || ("Treino " + state.activeSplit);
       state.splits[state.activeSplit].title = cleanVal;
@@ -3361,20 +3394,71 @@
       persistLocal();
       renderWorkout();
     }
-    function addNewExercise() { state.splits[state.activeSplit].exercises.push({ id: "ex_" + Date.now(), name: "Novo Exercício", muscle: "Peitoral", tech: "RIR 1-2", rest: 90, targetReps: "8-12", sets: [{ load: 20, reps: 10, done: false }, { load: 20, reps: 10, done: false }, { load: 20, reps: 10, done: false }] }); state.localDirty = true; persistLocal(); renderWorkout(); }
+    function addNewExercise() {
+      if (!requireMasterUnlock("🔒 Valide a Senha Master para adicionar exercícios.")) return;
+      state.splits[state.activeSplit].exercises.push({ id: "ex_" + Date.now(), name: "Novo Exercício", muscle: "Peitoral", tech: "RIR 1-2", rest: 90, targetReps: "8-12", sets: [{ load: 20, reps: 10, done: false }, { load: 20, reps: 10, done: false }, { load: 20, reps: 10, done: false }] });
+      state.localDirty = true;
+      persistLocal();
+      renderWorkout();
+    }
     function updateExFieldLive(exIdx, field, val) {
+      if (!requireMasterUnlock("🔒 Valide a Senha Master para editar exercícios.")) return;
       if (!state.splits[state.activeSplit] || !state.splits[state.activeSplit].exercises[exIdx]) return;
       state.splits[state.activeSplit].exercises[exIdx][field] = val;
       state.localDirty = true;
       persistLocal();
     }
-    function updateExField(exIdx, field, val) { state.splits[state.activeSplit].exercises[exIdx][field] = val; state.localDirty = true; persistLocal(); renderWorkout(); }
-    function addSetToEx(exIdx) { const sets = state.splits[state.activeSplit].exercises[exIdx].sets; const last = sets[sets.length - 1] || { load: 20, reps: 10 }; sets.push({ load: last.load, reps: last.reps, done: false }); persistLocal(); renderWorkout(); }
-    function removeSetFromEx(exIdx) { const sets = state.splits[state.activeSplit].exercises[exIdx].sets; if (sets.length > 1) sets.pop(); persistLocal(); renderWorkout(); }
-    function moveEx(exIdx, dir) { const arr = state.splits[state.activeSplit].exercises; const t = exIdx + dir; if (t < 0 || t >= arr.length) return; [arr[exIdx], arr[t]] = [arr[t], arr[exIdx]]; persistLocal(); renderWorkout(); }
-    function deleteEx(exIdx) { state.splits[state.activeSplit].exercises.splice(exIdx, 1); persistLocal(); renderWorkout(); }
+    function updateExField(exIdx, field, val) {
+      if (!requireMasterUnlock("🔒 Valide a Senha Master para editar exercícios.")) return;
+      state.splits[state.activeSplit].exercises[exIdx][field] = val;
+      state.localDirty = true;
+      persistLocal();
+      renderWorkout();
+    }
+    function addSetToEx(exIdx) {
+      if (!requireMasterUnlock("🔒 Valide a Senha Master para alterar séries da divisão.")) return;
+      const sets = state.splits[state.activeSplit].exercises[exIdx].sets;
+      const last = sets[sets.length - 1] || { load: 20, reps: 10 };
+      sets.push({ load: last.load, reps: last.reps, done: false });
+      state.localDirty = true;
+      persistLocal();
+      renderWorkout();
+    }
+    function removeSetFromEx(exIdx) {
+      if (!requireMasterUnlock("🔒 Valide a Senha Master para alterar séries da divisão.")) return;
+      const sets = state.splits[state.activeSplit].exercises[exIdx].sets;
+      if (sets.length > 1) sets.pop();
+      state.localDirty = true;
+      persistLocal();
+      renderWorkout();
+    }
+    function moveEx(exIdx, dir) {
+      if (!requireMasterUnlock("🔒 Valide a Senha Master para reordenar exercícios.")) return;
+      const arr = state.splits[state.activeSplit].exercises;
+      const t = exIdx + dir;
+      if (t < 0 || t >= arr.length) return;
+      [arr[exIdx], arr[t]] = [arr[t], arr[exIdx]];
+      state.localDirty = true;
+      persistLocal();
+      renderWorkout();
+    }
+    function deleteEx(exIdx) {
+      if (!requireMasterUnlock("🔒 Valide a Senha Master para excluir exercícios.")) return;
+      state.splits[state.activeSplit].exercises.splice(exIdx, 1);
+      state.localDirty = true;
+      persistLocal();
+      renderWorkout();
+    }
 
     function openDuplicateSplitModal() {
+      if (!isUnlocked) {
+        requestMasterAction("duplicate_split");
+        return;
+      }
+      openDuplicateSplitModalDirect();
+    }
+    function openDuplicateSplitModalDirect() {
+      if (!isUnlocked) return;
       const vault = loadStudentsVault();
       const currentId = state.activeStudentId || vault.activeId;
       const otherIds = getSortedStudentIds(vault).filter(id => id !== currentId);
@@ -3657,7 +3741,7 @@
       if (!requireMasterUnlock()) return;
       syncCurrentStudentIntoVault();
       const updatedVault = loadStudentsVault();
-      triggerDownload(new Blob([JSON.stringify({ action: "push", version: "V47-PTBR", exportedAt: new Date().toISOString(), activeStudentId: updatedVault.activeId, studentsVault: updatedVault.records, state: mergeDeepState(DEFAULT_STATE, state) }, null, 2)], { type: "application/json" }), `EliteCoach-TodosAlunos-Backup-${getLocalDateISO()}.json`);
+      triggerDownload(new Blob([JSON.stringify({ action: "push", version: "V48-PTBR", exportedAt: new Date().toISOString(), activeStudentId: updatedVault.activeId, studentsVault: updatedVault.records, state: mergeDeepState(DEFAULT_STATE, state) }, null, 2)], { type: "application/json" }), `EliteCoach-TodosAlunos-Backup-${getLocalDateISO()}.json`);
       showToast("📦 Backup completo de todos os alunos exportado!");
     }
 
@@ -3794,7 +3878,7 @@
     let deferredInstallPrompt = null;
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js?v=47").then(reg => {
+        navigator.serviceWorker.register("./sw.js?v=48").then(reg => {
           if (reg && reg.update) reg.update();
         }).catch(() => {});
       });
@@ -3820,6 +3904,7 @@
       sessionMasterKey = null;
       pendingMasterAction = null;
       studentSelectorBlank = true;
+      state.editSplitMode = false;
       syncHeaderOffset();
       window.addEventListener("resize", syncHeaderOffset);
       if (window.ResizeObserver) new ResizeObserver(syncHeaderOffset).observe(document.getElementById("mainHeader"));
