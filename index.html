@@ -635,11 +635,18 @@
       .pdf-splits-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
       .pdf-split-card { border: 1px solid #cbd5e1; border-radius: 8px; padding: 9px 10px; background: #ffffff; break-inside: avoid; page-break-inside: avoid; }
       .pdf-split-head { font-size: 8.8pt; font-weight: 800; color: #0f172a; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; margin-bottom: 6px; }
-      .pdf-box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; background: #ffffff; break-inside: avoid; }
-      .pdf-box-title { font-size: 9.5pt; font-weight: 800; color: #0f172a; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px; margin-bottom: 7px; }
+      .pdf-box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; background: #ffffff; margin-bottom: 11px; break-inside: auto; }
+      .pdf-box-avoid { break-inside: avoid; page-break-inside: avoid; }
+      .pdf-box-title { font-size: 9.5pt; font-weight: 800; color: #0f172a; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px; margin-bottom: 7px; display: flex; justify-content: space-between; align-items: center; }
       .pdf-table { width: 100%; border-collapse: collapse; font-size: 8pt; }
-      .pdf-table th { background: #e2e8f0 !important; color: #0f172a !important; padding: 5px 6px !important; text-align: left; border-bottom: 1px solid #94a3b8; }
-      .pdf-table td { padding: 5px 6px !important; border-bottom: 1px solid #e2e8f0; color: #1e293b; }
+      .pdf-table thead { display: table-header-group; }
+      .pdf-table tr { break-inside: avoid; page-break-inside: avoid; }
+      .pdf-table th { background: #e2e8f0 !important; color: #0f172a !important; padding: 5px 6px !important; text-align: left; border-bottom: 1px solid #94a3b8; font-size: 7.4pt; text-transform: uppercase; }
+      .pdf-table td { padding: 5px 6px !important; border-bottom: 1px solid #e2e8f0; color: #1e293b; vertical-align: top; }
+      .pdf-table tfoot td { background: #f1f5f9 !important; font-weight: 800; border-top: 1.5px solid #64748b; color: #0f172a; }
+      .pdf-pos { color: #047857 !important; font-weight: 800; }
+      .pdf-neg { color: #b45309 !important; font-weight: 800; }
+      .pdf-session-item { border: 1px solid #cbd5e1; border-radius: 7px; padding: 8px 10px; margin-bottom: 8px; background: #f8fafc; break-inside: avoid; page-break-inside: avoid; }
       .pdf-foot { margin-top: 10px; padding-top: 6px; border-top: 1px solid #cbd5e1; font-size: 7.5pt; color: #64748b; display: flex; justify-content: space-between; }
     }
 
@@ -826,6 +833,7 @@
             <button type="button" class="btn btn-secondary btn-sm" onclick="toggleGhostSessionPanel()">👻 Histórico Anterior da Divisão</button>
             <button type="button" class="btn btn-secondary btn-sm" onclick="openGlossaryModal()">📖 Siglas (RIR, 1RM, BF e Mais)</button>
             <button type="button" class="btn btn-secondary btn-sm" onclick="exportPrintableView('Treino')">🖨️ Imprimir Divisão / PDF</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="exportPrintableView('Treinos_Todos')">🖨️ Fichas (A-E) / PDF</button>
             <button type="button" class="btn btn-secondary btn-sm" id="btnToggleCrud" onclick="toggleSplitEditMode()">✏️ Editar Divisão</button>
             <button type="button" class="btn btn-secondary btn-sm" onclick="openDuplicateSplitModal()">📋 Duplicar para Aluno</button>
             <button type="button" class="btn btn-primary btn-sm" onclick="finishWorkoutSession()">✅ Concluir Treino</button>
@@ -1207,10 +1215,10 @@
   <div class="toast" id="toastBox"></div>
 
   <script>
-    const STORAGE_KEY = "elitecoach_pro_v50_state";
-    const STUDENTS_VAULT_KEY = "elitecoach_pro_students_v50";
-    const AUTO_SNAPSHOTS_KEY = "elitecoach_pro_sheet_snapshots_v50";
-    const AUDIT_LOG_KEY = "elitecoach_pro_audit_log_v50";
+    const STORAGE_KEY = "elitecoach_pro_v51_state";
+    const STUDENTS_VAULT_KEY = "elitecoach_pro_students_v51";
+    const AUTO_SNAPSHOTS_KEY = "elitecoach_pro_sheet_snapshots_v51";
+    const AUDIT_LOG_KEY = "elitecoach_pro_audit_log_v51";
     const SYNC_TOKEN_KEY = "elitecoach_pro_sync_token_v49";
     const SYNC_INTERVAL_KEY = "elitecoach_pro_sync_interval_v49";
 
@@ -2424,6 +2432,7 @@
       try {
         const legacyKeys = [
           STORAGE_KEY,
+          "elitecoach_pro_v50_state",
           "elitecoach_pro_v49_state",
           "elitecoach_pro_v48_state",
           "elitecoach_pro_v47_state",
@@ -2918,6 +2927,7 @@
       try {
         const vaultKeys = [
           STUDENTS_VAULT_KEY,
+          "elitecoach_pro_students_v50",
           "elitecoach_pro_students_v49",
           "elitecoach_pro_students_v48",
           "elitecoach_pro_students_v47",
@@ -4204,10 +4214,476 @@
     }
 
     function buildExecutivePdfDashboard(sectionLabel = "Resumo Geral") {
+      const sheetEl = document.getElementById("pdfDashboardSheet");
+      if (!sheetEl) return;
+
       const met = calcMetabolics();
       const p = state.profile || {};
+      const todayStr = new Date().toLocaleDateString("pt-BR");
+      const nowFullStr = new Date().toLocaleString("pt-BR");
+      const allSplitKeys = ["A", "B", "C", "D", "E"];
+      const activeSplitsForPdf = allSplitKeys
+        .map(k => ({ key: k, data: state.splits && state.splits[k] }))
+        .filter(item => item.data && Array.isArray(item.data.exercises) && item.data.exercises.length > 0);
+
+      const footerHtml = `<div class="pdf-foot"><span>Emanuel Quirino — Todos os direitos reservados • EliteCoach Pro</span><span>Gerado em ${nowFullStr}</span></div>`;
+
+      // =======================================================================
+      // 1. RELATÓRIO EXCLUSIVO DE TREINO (DIVISÃO ATUAL OU TODAS AS FICHAS A-E)
+      // =======================================================================
+      if (sectionLabel === "Treino" || sectionLabel === "Treinos_Todos") {
+        const isAllSplits = (sectionLabel === "Treinos_Todos");
+        const activeSplitKey = state.activeSplit || "A";
+        const activeSplitObj = (state.splits && state.splits[activeSplitKey]) || { title: "Treino " + activeSplitKey, exercises: [] };
+        const exList = activeSplitObj.exercises || [];
+        const divSetsCount = exList.reduce((acc, ex) => acc + ((ex.sets || []).length), 0);
+
+        const volMap = {};
+        let weeklyTotalSets = 0;
+        activeSplitsForPdf.forEach(item => {
+          (item.data.exercises || []).forEach(ex => {
+            const mus = ex.muscle || "Outros";
+            const sLen = (ex.sets || []).length;
+            volMap[mus] = (volMap[mus] || 0) + sLen;
+            weeklyTotalSets += sLen;
+          });
+        });
+
+        const splitHist = (state.workoutHistory || []).filter(h => isAllSplits || h.split === activeSplitKey);
+        const lastSplitSess = splitHist.length ? splitHist[splitHist.length - 1] : null;
+
+        const renderDetailedSplitBox = (spKey, spObj) => {
+          const list = spObj.exercises || [];
+          const rows = list.map((ex, idx) => {
+            const sets = ex.sets || [];
+            let best1RM = 0;
+            const setsDesc = sets.map((s, sIdx) => {
+              const ld = Number(s.load) || 0;
+              const rp = Number(s.reps) || 0;
+              const rm = calcEpley1RM(ld, rp);
+              if (rm > best1RM) best1RM = rm;
+              return `${sIdx + 1}ª: ${ld}kg×${rp}`;
+            }).join(" | ");
+            return `<tr>
+              <td><strong>${idx + 1}. ${escapeHtml(ex.name || "")}</strong></td>
+              <td>${escapeHtml(ex.muscle || "-")}</td>
+              <td>${escapeHtml(ex.tech || "-")}</td>
+              <td>${Number(ex.rest || 90)}s</td>
+              <td><strong>${sets.length}x</strong> (${escapeHtml(ex.targetReps || "8-12")})</td>
+              <td>${escapeHtml(setsDesc || "-")}</td>
+              <td><strong>${best1RM} kg</strong></td>
+            </tr>`;
+          }).join("") || `<tr><td colspan="7">Nenhum exercício cadastrado nesta divisão.</td></tr>`;
+
+          return `<div class="pdf-box">
+            <div class="pdf-box-title">
+              <span>🏋️ ${escapeHtml(spObj.title || ("Treino " + spKey))}</span>
+              <span style="font-size:8pt; color:#0f766e;">${list.length} exercício(s)</span>
+            </div>
+            <table class="pdf-table">
+              <thead>
+                <tr>
+                  <th>Exercício</th>
+                  <th>Grupamento</th>
+                  <th>Técnica / RIR</th>
+                  <th>Descanso</th>
+                  <th>Séries / Alvo</th>
+                  <th>Cargas & Reps Planejadas</th>
+                  <th>1RM Est.</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>`;
+        };
+
+        const volRowsHtml = Object.keys(volMap).map(mus => {
+          const v = volMap[mus];
+          const status = (v >= 10 && v <= 20) ? "Faixa Ideal (10–20)" : (v < 10 ? "Manutenção / Baixo" : "Alto Volume (>20)");
+          return `<tr><td><strong>${escapeHtml(mus)}</strong></td><td>${v} séries / semana</td><td>${status}</td></tr>`;
+        }).join("") || `<tr><td colspan="3">Sem volume calculado.</td></tr>`;
+
+        const bodyContent = isAllSplits
+          ? activeSplitsForPdf.map(item => renderDetailedSplitBox(item.key, item.data)).join("")
+          : renderDetailedSplitBox(activeSplitKey, activeSplitObj);
+
+        sheetEl.innerHTML = `
+          <div class="pdf-banner">
+            <div>
+              <h1 class="pdf-title">ELITECOACH PRO — ${isAllSplits ? "PLANEJAMENTO COMPLETO DE TREINOS (A–E)" : ("FICHA DE TREINO (" + escapeHtml(activeSplitKey) + ")")}</h1>
+              <div class="pdf-sub">Atleta: <strong>${escapeHtml(p.name || "Atleta")}</strong> • Peso: <strong>${Number(p.weight || 0).toFixed(1)} kg</strong> • Fase/Objetivo: <strong>${escapeHtml(p.goal || "Hipertrofia")}</strong></div>
+            </div>
+            <span class="pdf-badge">${todayStr}</span>
+          </div>
+          <div class="pdf-kpi-grid">
+            <div class="pdf-kpi"><div class="pdf-kpi-lbl">${isAllSplits ? "Divisões Ativas" : "Divisão Selecionada"}</div><div class="pdf-kpi-val">${isAllSplits ? (activeSplitsForPdf.length + " Fichas") : ("Ficha " + escapeHtml(activeSplitKey))}</div><div class="pdf-kpi-note">${isAllSplits ? "Periodização Semanal" : (exList.length + " exercícios na sessão")}</div></div>
+            <div class="pdf-kpi"><div class="pdf-kpi-lbl">${isAllSplits ? "Volume Total Semanal" : "Volume da Sessão"}</div><div class="pdf-kpi-val">${isAllSplits ? weeklyTotalSets : divSetsCount} séries</div><div class="pdf-kpi-note">${isAllSplits ? "Soma das fichas A–E" : ("Total semanal: " + weeklyTotalSets + " séries")}</div></div>
+            <div class="pdf-kpi"><div class="pdf-kpi-lbl">Sessões Concluídas</div><div class="pdf-kpi-val">${splitHist.length}</div><div class="pdf-kpi-note">${lastSplitSess ? ("Última em " + lastSplitSess.date) : "Sem sessão anterior"}</div></div>
+            <div class="pdf-kpi"><div class="pdf-kpi-lbl">Última Tonelagem</div><div class="pdf-kpi-val">${lastSplitSess ? ((Number(lastSplitSess.tonnage) || 0).toLocaleString("pt-BR") + " kg") : "—"}</div><div class="pdf-kpi-note">Progressão por 1RM Epley</div></div>
+          </div>
+          ${bodyContent}
+          <div class="pdf-box pdf-box-avoid">
+            <div class="pdf-box-title"><span>🎯 Distribuição de Volume Semanal por Grupamento Muscular</span><span>Total: ${weeklyTotalSets} séries</span></div>
+            <table class="pdf-table">
+              <thead><tr><th>Grupamento Muscular</th><th>Séries Semanais</th><th>Classificação de Volume</th></tr></thead>
+              <tbody>${volRowsHtml}</tbody>
+            </table>
+          </div>
+          ${footerHtml}
+        `;
+        return;
+      }
+
+      // =======================================================================
+      // 2. RELATÓRIO EXCLUSIVO DE NUTRIÇÃO / DIETA (SEM TREINO)
+      // =======================================================================
+      if (sectionLabel === "Dieta") {
+        const mode = state.dietDayMode || "treino";
+        const w = Number(p.weight) || 85;
+        const allMeals = state.meals || [];
+        const trainMeals = allMeals.filter(m => m.dayType === "ambos" || m.dayType === "treino");
+        const restMeals = allMeals.filter(m => m.dayType === "ambos" || m.dayType === "descanso");
+        const activeMeals = mode === "treino" ? trainMeals : restMeals;
+
+        const sumMacros = (list) => {
+          const pr = list.reduce((s, m) => s + (Number(m.prot) || 0), 0);
+          const cb = list.reduce((s, m) => s + (Number(m.carb) || 0), 0);
+          const ft = list.reduce((s, m) => s + (Number(m.fat) || 0), 0);
+          return { pr, cb, ft, kcal: (pr * 4) + (cb * 4) + (ft * 9) };
+        };
+
+        const curTot = sumMacros(activeMeals);
+        const trainTot = sumMacros(trainMeals);
+        const restTot = sumMacros(restMeals);
+        const hasSpecificCycling = allMeals.some(m => m.dayType === "treino" || m.dayType === "descanso");
+
+        const renderMealTableBox = (title, list, totals) => {
+          const rows = list.map(m => {
+            const pr = Number(m.prot) || 0, cb = Number(m.carb) || 0, ft = Number(m.fat) || 0;
+            const kc = (pr * 4) + (cb * 4) + (ft * 9);
+            const tipoLbl = m.dayType === "treino" ? "Treino" : (m.dayType === "descanso" ? "Descanso" : "Fixa (Ambos)");
+            return `<tr>
+              <td><strong>${escapeHtml(m.slot || "")}</strong></td>
+              <td>${tipoLbl}</td>
+              <td>${escapeHtml(m.food || "")}</td>
+              <td>${pr}g</td>
+              <td>${cb}g</td>
+              <td>${ft}g</td>
+              <td><strong>${kc} kcal</strong></td>
+            </tr>`;
+          }).join("") || `<tr><td colspan="7">Nenhuma refeição cadastrada.</td></tr>`;
+
+          return `<div class="pdf-box">
+            <div class="pdf-box-title">
+              <span>${title}</span>
+              <span style="font-size:8pt; color:#0f766e;">Total: ${totals.kcal} kcal (P: ${totals.pr}g • C: ${totals.cb}g • G: ${totals.ft}g)</span>
+            </div>
+            <table class="pdf-table">
+              <thead>
+                <tr><th>Horário / Refeição</th><th>Estratégia</th><th>Alimentos e Quantidades</th><th>Prot</th><th>Carb</th><th>Gord</th><th>Calorias</th></tr>
+              </thead>
+              <tbody>${rows}</tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="3">TOTAL PLANEJADO DO DIA</td>
+                  <td>${totals.pr}g (${(totals.pr / w).toFixed(2)} g/kg)</td>
+                  <td>${totals.cb}g (${(totals.cb / w).toFixed(2)} g/kg)</td>
+                  <td>${totals.ft}g (${(totals.ft / w).toFixed(2)} g/kg)</td>
+                  <td>${totals.kcal} kcal</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>`;
+        };
+
+        const suppRows = (state.supplements || []).map((sp, i) =>
+          `<tr><td>${i + 1}</td><td><strong>${escapeHtml(sp.name || "")}</strong></td><td>${sp.done ? "Check diário concluído" : "Uso conforme protocolo"}</td></tr>`
+        ).join("") || `<tr><td colspan="3">Nenhum suplemento cadastrado no protocolo.</td></tr>`;
+
+        const mealBoxesHtml = hasSpecificCycling
+          ? (renderMealTableBox("🔥 Plano Alimentar — Dia de Treino (Alto Carboidrato)", trainMeals, trainTot) +
+             renderMealTableBox("🧘 Plano Alimentar — Dia de Descanso", restMeals, restTot))
+          : renderMealTableBox("🍲 Plano Alimentar Detalhado", activeMeals, curTot);
+
+        sheetEl.innerHTML = `
+          <div class="pdf-banner">
+            <div>
+              <h1 class="pdf-title">ELITECOACH PRO — PLANO ALIMENTAR E PROTOCOLO NUTRICIONAL</h1>
+              <div class="pdf-sub">Atleta: <strong>${escapeHtml(p.name || "Atleta")}</strong> • Peso: <strong>${w.toFixed(1)} kg</strong> (${Number(p.bf || 0).toFixed(1)}% BF) • Fase: <strong>${escapeHtml(p.goal || "Manutenção")}</strong></div>
+            </div>
+            <span class="pdf-badge">${todayStr}</span>
+          </div>
+          <div class="pdf-kpi-grid">
+            <div class="pdf-kpi"><div class="pdf-kpi-lbl">Meta Energética (${escapeHtml(p.goal || "Alvo")})</div><div class="pdf-kpi-val">${met.targetKcal} kcal</div><div class="pdf-kpi-note">TMB: ${met.tmb} | GET: ${met.get} kcal</div></div>
+            <div class="pdf-kpi"><div class="pdf-kpi-lbl">Proteínas (${mode.toUpperCase()})</div><div class="pdf-kpi-val">${curTot.pr} g</div><div class="pdf-kpi-note">${(curTot.pr / w).toFixed(2)} g/kg corporal</div></div>
+            <div class="pdf-kpi"><div class="pdf-kpi-lbl">Carboidratos (${mode.toUpperCase()})</div><div class="pdf-kpi-val">${curTot.cb} g</div><div class="pdf-kpi-note">${(curTot.cb / w).toFixed(2)} g/kg corporal</div></div>
+            <div class="pdf-kpi"><div class="pdf-kpi-lbl">Gorduras & Hidratação</div><div class="pdf-kpi-val">${curTot.ft} g</div><div class="pdf-kpi-note">${(curTot.ft / w).toFixed(2)} g/kg • Água: ${met.waterGoal} ml/dia</div></div>
+          </div>
+          ${mealBoxesHtml}
+          <div class="pdf-box pdf-box-avoid">
+            <div class="pdf-box-title"><span>💊 Protocolo de Suplementação e Ergogênicos</span><span>Hidratação Alvo: ${met.waterGoal} ml/dia (40 ml/kg)</span></div>
+            <table class="pdf-table">
+              <thead><tr><th style="width:40px;">#</th><th>Suplemento / Posologia</th><th>Observação</th></tr></thead>
+              <tbody>${suppRows}</tbody>
+            </table>
+          </div>
+          ${footerHtml}
+        `;
+        return;
+      }
+
+      // =======================================================================
+      // 3. RELATÓRIO EXCLUSIVO DE EVOLUÇÃO ANTROPOMÉTRICA & 1RM
+      // =======================================================================
+      if (sectionLabel === "Evolução") {
+        const evals = state.evaluations || [];
+        const selB = document.getElementById("selEvalBefore");
+        const selA = document.getElementById("selEvalAfter");
+        const idx1 = selB ? (Number(selB.value) || 0) : 0;
+        const idx2 = selA ? (Number(selA.value) || Math.max(0, evals.length - 1)) : Math.max(0, evals.length - 1);
+        const ev1 = evals[idx1] || evals[0] || { date: todayStr, weight: p.weight || 0, bf: p.bf || 0, chest: 0, waist: 0, abs: 0, armR: 0, thigh: 0, calf: 0 };
+        const ev2 = evals[idx2] || evals[evals.length - 1] || ev1;
+
+        const mm1 = +(Number(ev1.weight || 0) * (1 - Number(ev1.bf || 0) / 100)).toFixed(1);
+        const mm2 = +(Number(ev2.weight || 0) * (1 - Number(ev2.bf || 0) / 100)).toFixed(1);
+        const mg1 = +(Number(ev1.weight || 0) - mm1).toFixed(1);
+        const mg2 = +(Number(ev2.weight || 0) - mm2).toFixed(1);
+
+        const compareMetrics = [
+          { label: "Peso Corporal", v1: Number(ev1.weight || 0), v2: Number(ev2.weight || 0), unit: " kg", goodUp: p.goal !== "Cutting" },
+          { label: "Percentual de Gordura (BF)", v1: Number(ev1.bf || 0), v2: Number(ev2.bf || 0), unit: "%", goodUp: false },
+          { label: "Massa Magra Livre de Gordura", v1: mm1, v2: mm2, unit: " kg", goodUp: true },
+          { label: "Massa Gorda Absoluta", v1: mg1, v2: mg2, unit: " kg", goodUp: false },
+          { label: "Peitoral", v1: Number(ev1.chest || 0), v2: Number(ev2.chest || 0), unit: " cm", goodUp: true },
+          { label: "Cintura", v1: Number(ev1.waist || 0), v2: Number(ev2.waist || 0), unit: " cm", goodUp: false },
+          { label: "Abdômen", v1: Number(ev1.abs || 0), v2: Number(ev2.abs || 0), unit: " cm", goodUp: false },
+          { label: "Braço Direito", v1: Number(ev1.armR || 0), v2: Number(ev2.armR || 0), unit: " cm", goodUp: true },
+          { label: "Coxa", v1: Number(ev1.thigh || 0), v2: Number(ev2.thigh || 0), unit: " cm", goodUp: true },
+          { label: "Panturrilha", v1: Number(ev1.calf || 0), v2: Number(ev2.calf || 0), unit: " cm", goodUp: true }
+        ];
+
+        const compareRowsHtml = compareMetrics.map(m => {
+          const diff = +(m.v2 - m.v1).toFixed(1);
+          const diffStr = (diff > 0 ? "+" : "") + diff + m.unit;
+          const isGood = diff === 0 ? null : ((diff > 0 && m.goodUp) || (diff < 0 && !m.goodUp));
+          const cls = isGood === null ? "" : (isGood ? "pdf-pos" : "pdf-neg");
+          const statusTxt = diff === 0 ? "Estável" : (isGood ? "Evolução Positiva" : "Atenção / Ajuste");
+          return `<tr>
+            <td><strong>${escapeHtml(m.label)}</strong></td>
+            <td>${m.v1}${m.unit}</td>
+            <td><strong>${m.v2}${m.unit}</strong></td>
+            <td class="${cls}">${diffStr}</td>
+            <td>${statusTxt}</td>
+          </tr>`;
+        }).join("");
+
+        const allEvalRowsHtml = evals.map(ev => {
+          const wv = Number(ev.weight || 0), bfv = Number(ev.bf || 0);
+          const mm = (wv * (1 - bfv / 100)).toFixed(1);
+          return `<tr>
+            <td><strong>${escapeHtml(ev.date || "-")}</strong></td>
+            <td>${wv} kg</td>
+            <td>${bfv}%</td>
+            <td><strong>${mm} kg</strong></td>
+            <td>${ev.chest || "-"} cm</td>
+            <td>${ev.waist || "-"} cm</td>
+            <td>${ev.abs || "-"} cm</td>
+            <td>${ev.armR || "-"} cm</td>
+            <td>${ev.thigh || "-"} cm</td>
+            <td>${ev.calf || "-"} cm</td>
+          </tr>`;
+        }).join("") || `<tr><td colspan="10">Nenhuma avaliação física registrada.</td></tr>`;
+
+        // Evolução de 1RM por exercício a partir do histórico
+        const rmMap = {};
+        (state.workoutHistory || []).forEach(h => {
+          (h.exercises || []).forEach(e => {
+            const key = e.name || "Exercício";
+            const rm = Number(e.est1RM) || 0;
+            if (!rmMap[key]) {
+              rmMap[key] = { name: key, muscle: e.muscle || "-", firstDate: h.date, firstRM: rm, lastDate: h.date, lastRM: rm, bestRM: rm };
+            } else {
+              rmMap[key].lastDate = h.date;
+              rmMap[key].lastRM = rm;
+              if (rm > rmMap[key].bestRM) rmMap[key].bestRM = rm;
+            }
+          });
+        });
+
+        const rmRowsHtml = Object.values(rmMap).map(r => {
+          const delta = +(r.lastRM - r.firstRM).toFixed(1);
+          const deltaStr = (delta > 0 ? "+" : "") + delta + " kg";
+          return `<tr>
+            <td><strong>${escapeHtml(r.name)}</strong></td>
+            <td>${escapeHtml(r.muscle)}</td>
+            <td>${r.firstRM} kg <small>(${escapeHtml(r.firstDate)})</small></td>
+            <td><strong>${r.lastRM} kg</strong> <small>(${escapeHtml(r.lastDate)})</small></td>
+            <td><strong>${r.bestRM} kg</strong></td>
+            <td class="${delta >= 0 ? "pdf-pos" : "pdf-neg"}">${deltaStr}</td>
+          </tr>`;
+        }).join("") || `<tr><td colspan="6">Conclua sessões de treino para registrar a curva de progressão de 1RM.</td></tr>`;
+
+        const dW = +(Number(ev2.weight || 0) - Number(ev1.weight || 0)).toFixed(1);
+        const dBF = +(Number(ev2.bf || 0) - Number(ev1.bf || 0)).toFixed(1);
+        const dMM = +(mm2 - mm1).toFixed(1);
+
+        sheetEl.innerHTML = `
+          <div class="pdf-banner">
+            <div>
+              <h1 class="pdf-title">ELITECOACH PRO — RELATÓRIO DE EVOLUÇÃO FÍSICA E FORÇA (1RM)</h1>
+              <div class="pdf-sub">Atleta: <strong>${escapeHtml(p.name || "Atleta")}</strong> • Período Comparado: <strong>${escapeHtml(ev1.date || "-")} ➔ ${escapeHtml(ev2.date || "-")}</strong> • Fase: <strong>${escapeHtml(p.goal || "Bulking")}</strong></div>
+            </div>
+            <span class="pdf-badge">${todayStr}</span>
+          </div>
+          <div class="pdf-kpi-grid">
+            <div class="pdf-kpi"><div class="pdf-kpi-lbl">Peso Corporal</div><div class="pdf-kpi-val">${Number(ev2.weight || 0).toFixed(1)} kg</div><div class="pdf-kpi-note">Antes: ${ev1.weight} kg (${dW >= 0 ? "+" + dW : dW} kg)</div></div>
+            <div class="pdf-kpi"><div class="pdf-kpi-lbl">Gordura Corporal (BF)</div><div class="pdf-kpi-val">${Number(ev2.bf || 0).toFixed(1)}%</div><div class="pdf-kpi-note">Antes: ${ev1.bf}% (${dBF >= 0 ? "+" + dBF : dBF}%)</div></div>
+            <div class="pdf-kpi"><div class="pdf-kpi-lbl">Massa Magra</div><div class="pdf-kpi-val">${mm2.toFixed(1)} kg</div><div class="pdf-kpi-note">Antes: ${mm1} kg (${dMM >= 0 ? "+" + dMM : dMM} kg)</div></div>
+            <div class="pdf-kpi"><div class="pdf-kpi-lbl">Avaliações Registradas</div><div class="pdf-kpi-val">${evals.length}</div><div class="pdf-kpi-note">Acompanhamento Antropométrico</div></div>
+          </div>
+          <div class="pdf-box">
+            <div class="pdf-box-title"><span>🔍 Comparativo Antropométrico (Antes x Depois)</span><span>${escapeHtml(ev1.date || "-")} vs ${escapeHtml(ev2.date || "-")}</span></div>
+            <table class="pdf-table">
+              <thead><tr><th>Medida / Indicador</th><th>Avaliação Inicial (${escapeHtml(ev1.date || "-")})</th><th>Avaliação Selecionada (${escapeHtml(ev2.date || "-")})</th><th>Variação (Δ)</th><th>Análise</th></tr></thead>
+              <tbody>${compareRowsHtml}</tbody>
+            </table>
+          </div>
+          <div class="pdf-box">
+            <div class="pdf-box-title"><span>📋 Histórico Completo de Avaliações Físicas</span><span>${evals.length} registro(s)</span></div>
+            <table class="pdf-table">
+              <thead><tr><th>Data</th><th>Peso</th><th>BF%</th><th>Massa Magra</th><th>Peito</th><th>Cintura</th><th>Abdômen</th><th>Braço</th><th>Coxa</th><th>Panturrilha</th></tr></thead>
+              <tbody>${allEvalRowsHtml}</tbody>
+            </table>
+          </div>
+          <div class="pdf-box">
+            <div class="pdf-box-title"><span>💪 Evolução de Força Estimada (1RM Epley)</span><span>Baseado nas sessões concluídas</span></div>
+            <table class="pdf-table">
+              <thead><tr><th>Exercício</th><th>Grupamento</th><th>1RM Inicial</th><th>1RM Atual</th><th>Recorde (PR)</th><th>Evolução</th></tr></thead>
+              <tbody>${rmRowsHtml}</tbody>
+            </table>
+          </div>
+          ${footerHtml}
+        `;
+        return;
+      }
+
+      // =======================================================================
+      // 4. RELATÓRIO EXCLUSIVO DE HISTÓRICO DE SESSÕES, CARGAS & EVOLUÇÃO
+      // =======================================================================
+      if (sectionLabel === "Histórico") {
+        const filterEl = document.getElementById("filterHistorySplit");
+        const filterVal = filterEl ? filterEl.value : "ALL";
+        const chronological = (state.workoutHistory || []).filter(h => filterVal === "ALL" || h.split === filterVal);
+        const reversedList = chronological.slice().reverse();
+
+        const totalTon = chronological.reduce((s, h) => s + (Number(h.tonnage) || 0), 0);
+        const avgTon = chronological.length ? Math.round(totalTon / chronological.length) : 0;
+        const maxTon = chronological.reduce((mx, h) => Math.max(mx, Number(h.tonnage) || 0), 0);
+        const firstSessTon = chronological.length ? (Number(chronological[0].tonnage) || 0) : 0;
+        const lastSessTon = chronological.length ? (Number(chronological[chronological.length - 1].tonnage) || 0) : 0;
+        const tonDelta = lastSessTon - firstSessTon;
+
+        // Evolução de cargas e recordes dentro do histórico filtrado
+        const exEvoMap = {};
+        chronological.forEach(h => {
+          (h.exercises || []).forEach(e => {
+            const nm = e.name || "Exercício";
+            const ld = Number(e.bestLoad) || 0;
+            const rm = Number(e.est1RM) || 0;
+            if (!exEvoMap[nm]) {
+              exEvoMap[nm] = {
+                name: nm,
+                muscle: e.muscle || "-",
+                sessions: 1,
+                firstLoad: ld,
+                lastLoad: ld,
+                bestLoad: ld,
+                firstRM: rm,
+                lastRM: rm,
+                bestRM: rm
+              };
+            } else {
+              exEvoMap[nm].sessions += 1;
+              exEvoMap[nm].lastLoad = ld;
+              exEvoMap[nm].lastRM = rm;
+              if (ld > exEvoMap[nm].bestLoad) exEvoMap[nm].bestLoad = ld;
+              if (rm > exEvoMap[nm].bestRM) exEvoMap[nm].bestRM = rm;
+            }
+          });
+        });
+
+        const exEvoRows = Object.values(exEvoMap).map(item => {
+          const dLoad = +(item.lastLoad - item.firstLoad).toFixed(1);
+          const dRM = +(item.lastRM - item.firstRM).toFixed(1);
+          return `<tr>
+            <td><strong>${escapeHtml(item.name)}</strong></td>
+            <td>${escapeHtml(item.muscle)}</td>
+            <td>${item.sessions}x</td>
+            <td>${item.firstLoad} kg</td>
+            <td><strong>${item.lastLoad} kg</strong> (${dLoad >= 0 ? "+" + dLoad : dLoad} kg)</td>
+            <td><strong>${item.bestRM} kg</strong></td>
+            <td class="${dRM >= 0 ? "pdf-pos" : "pdf-neg"}">${dRM >= 0 ? "+" + dRM : dRM} kg</td>
+          </tr>`;
+        }).join("") || `<tr><td colspan="7">Nenhuma sessão encontrada para o filtro selecionado.</td></tr>`;
+
+        const sessionBlocksHtml = reversedList.map((h, idx) => {
+          const exRows = (h.exercises || []).map(e => `<tr>
+            <td><strong>${escapeHtml(e.name || "")}</strong></td>
+            <td>${escapeHtml(e.muscle || "-")}</td>
+            <td>${escapeHtml(e.setsSummary || (e.bestLoad + "kg × " + e.bestReps + " reps"))}</td>
+            <td>${Number(e.bestLoad || 0)} kg</td>
+            <td><strong>${Number(e.est1RM || 0)} kg</strong></td>
+          </tr>`).join("") || `<tr><td colspan="5">Sem exercícios detalhados nesta sessão.</td></tr>`;
+
+          return `<div class="pdf-session-item">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; font-size:8.5pt;">
+              <div><strong>📅 ${escapeHtml(h.date || "-")} — Ficha ${escapeHtml(h.split || "")}: ${escapeHtml(h.splitTitle || "")}</strong></div>
+              <div style="color:#0f766e; font-weight:800;">Tonelagem: ${(Number(h.tonnage) || 0).toLocaleString("pt-BR")} kg</div>
+            </div>
+            <table class="pdf-table">
+              <thead><tr><th>Exercício Executado</th><th>Grupamento</th><th>Séries Realizadas</th><th>Melhor Carga</th><th>1RM Estimado</th></tr></thead>
+              <tbody>${exRows}</tbody>
+            </table>
+          </div>`;
+        }).join("") || `<div class="pdf-box">Nenhuma sessão concluída registrada no histórico.</div>`;
+
+        const filterTitle = filterVal === "ALL" ? "Todas as Fichas (A–E)" : ("Apenas Ficha " + filterVal);
+
+        sheetEl.innerHTML = `
+          <div class="pdf-banner">
+            <div>
+              <h1 class="pdf-title">ELITECOACH PRO — HISTÓRICO DE TREINOS E EVOLUÇÃO DE CARGAS</h1>
+              <div class="pdf-sub">Atleta: <strong>${escapeHtml(p.name || "Atleta")}</strong> • Filtro Aplicado: <strong>${escapeHtml(filterTitle)}</strong> • Sessões Listadas: <strong>${chronological.length}</strong></div>
+            </div>
+            <span class="pdf-badge">${todayStr}</span>
+          </div>
+          <div class="pdf-kpi-grid">
+            <div class="pdf-kpi"><div class="pdf-kpi-lbl">Sessões Concluídas</div><div class="pdf-kpi-val">${chronological.length}</div><div class="pdf-kpi-note">${escapeHtml(filterTitle)}</div></div>
+            <div class="pdf-kpi"><div class="pdf-kpi-lbl">Tonelagem Acumulada</div><div class="pdf-kpi-val">${totalTon.toLocaleString("pt-BR")} kg</div><div class="pdf-kpi-note">Média: ${avgTon.toLocaleString("pt-BR")} kg/sessão</div></div>
+            <div class="pdf-kpi"><div class="pdf-kpi-lbl">Recorde de Volume</div><div class="pdf-kpi-val">${maxTon.toLocaleString("pt-BR")} kg</div><div class="pdf-kpi-note">Maior tonelagem em 1 treino</div></div>
+            <div class="pdf-kpi"><div class="pdf-kpi-lbl">Evolução de Tonelagem</div><div class="pdf-kpi-val">${tonDelta >= 0 ? "+" + tonDelta.toLocaleString("pt-BR") : tonDelta.toLocaleString("pt-BR")} kg</div><div class="pdf-kpi-note">1ª sessão vs última sessão</div></div>
+          </div>
+          <div class="pdf-box">
+            <div class="pdf-box-title"><span>📈 Síntese de Evolução de Cargas e Recordes (PRs)</span><span>Comparativo Inicial vs Atual</span></div>
+            <table class="pdf-table">
+              <thead><tr><th>Exercício</th><th>Grupamento</th><th>Freq.</th><th>Carga Inicial</th><th>Carga Atual (Δ)</th><th>Recorde 1RM</th><th>Evolução 1RM</th></tr></thead>
+              <tbody>${exEvoRows}</tbody>
+            </table>
+          </div>
+          <div class="pdf-box">
+            <div class="pdf-box-title"><span>🗂️ Detalhamento Cronológico das Sessões Realizadas</span><span>Da mais recente para a mais antiga</span></div>
+            ${sessionBlocksHtml}
+          </div>
+          ${footerHtml}
+        `;
+        return;
+      }
+
+      // =======================================================================
+      // 5. RELATÓRIO COMPLETO CONSOLIDADO (ABA NUVEM E EXCEL — 4 PILARES)
+      // =======================================================================
       const evals = state.evaluations || [];
-      const firstEv = evals[0] || { weight: p.weight, bf: p.bf };
+      const firstEv = evals[0] || { date: todayStr, weight: p.weight, bf: p.bf };
       const lastEv = evals[evals.length - 1] || firstEv;
       const dWeight = +(Number(lastEv.weight || p.weight) - Number(firstEv.weight || p.weight)).toFixed(1);
       const dBf = +(Number(lastEv.bf || p.bf) - Number(firstEv.bf || p.bf)).toFixed(1);
@@ -4223,12 +4699,6 @@
       const totalTon = hist.reduce((s, h) => s + (Number(h.tonnage) || 0), 0);
       const maxTon = hist.reduce((mx, h) => Math.max(mx, Number(h.tonnage) || 0), 0);
 
-      const isFullReport = (sectionLabel === "Completo" || sectionLabel === "Resumo Geral");
-      const allSplitKeys = ["A", "B", "C", "D", "E"];
-      const activeSplitsForPdf = allSplitKeys
-        .map(k => ({ key: k, data: state.splits && state.splits[k] }))
-        .filter(item => item.data && Array.isArray(item.data.exercises) && item.data.exercises.length > 0);
-
       const allSplitCardsHtml = activeSplitsForPdf.map(item => {
         const rowsHtml = item.data.exercises.map(ex => {
           const sList = ex.sets || [];
@@ -4238,30 +4708,29 @@
         return `<div class="pdf-split-card"><div class="pdf-split-head">🏋️ ${escapeHtml(item.data.title || ("Treino " + item.key))}</div><table class="pdf-table"><thead><tr><th>Exercício</th><th>Séries/Reps</th><th>Carga</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
       }).join("");
 
-      const activeSplitKey = state.activeSplit || "A";
-      const activeSplitObj = (state.splits && state.splits[activeSplitKey]) || { title: "Treino " + activeSplitKey, exercises: [] };
-      const activeSplitRows = (activeSplitObj.exercises || []).map(ex => {
-        const sList = ex.sets || [];
-        const topLoad = sList.reduce((mx, s) => Math.max(mx, Number(s.load) || 0), 0);
-        return `<tr><td>${escapeHtml(ex.name || "")}</td><td>${sList.length}x (${escapeHtml(ex.targetReps || "8-12")})</td><td><strong>${topLoad} kg</strong></td></tr>`;
-      }).join("") || `<tr><td colspan="3">Sem exercícios na divisão.</td></tr>`;
-
       const mealRows = activeMeals.map(m => {
         const pr = Number(m.prot) || 0, cb = Number(m.carb) || 0, ft = Number(m.fat) || 0;
         const kc = (pr * 4) + (cb * 4) + (ft * 9);
         return `<tr><td><strong>${escapeHtml(m.slot || "")}</strong></td><td>${escapeHtml(m.food || "")}</td><td>${pr}g</td><td>${cb}g</td><td>${ft}g</td><td><strong>${kc}</strong></td></tr>`;
       }).join("") || `<tr><td colspan="6">Nenhuma refeição cadastrada.</td></tr>`;
 
-      const sheetEl = document.getElementById("pdfDashboardSheet");
-      if (!sheetEl) return;
+      const evalSummaryRows = evals.map(ev => {
+        const wv = Number(ev.weight || 0), bfv = Number(ev.bf || 0);
+        const mm = (wv * (1 - bfv / 100)).toFixed(1);
+        return `<tr><td><strong>${escapeHtml(ev.date || "-")}</strong></td><td>${wv} kg</td><td>${bfv}%</td><td><strong>${mm} kg</strong></td><td>${ev.waist || "-"} cm</td><td>${ev.armR || "-"} cm</td><td>${ev.thigh || "-"} cm</td></tr>`;
+      }).join("") || `<tr><td colspan="7">Sem avaliações registradas.</td></tr>`;
+
+      const recentHistRows = hist.slice(-8).reverse().map(h =>
+        `<tr><td><strong>${escapeHtml(h.date || "-")}</strong></td><td>Ficha ${escapeHtml(h.split || "")}</td><td>${escapeHtml(h.splitTitle || "")}</td><td><strong>${(Number(h.tonnage) || 0).toLocaleString("pt-BR")} kg</strong></td></tr>`
+      ).join("") || `<tr><td colspan="4">Sem sessões concluídas.</td></tr>`;
 
       sheetEl.innerHTML = `
         <div class="pdf-banner">
           <div>
-            <h1 class="pdf-title">ELITECOACH PRO — RESUMO EXECUTIVO (${escapeHtml(sectionLabel.toUpperCase())})</h1>
+            <h1 class="pdf-title">ELITECOACH PRO — DOSSIÊ COMPLETO DO ATLETA</h1>
             <div class="pdf-sub">Atleta: <strong>${escapeHtml(p.name || "Atleta")}</strong> • Objetivo: <strong>${escapeHtml(p.goal || "Bulking")}</strong> • TMB: ${met.tmb} kcal • GET: ${met.get} kcal • Água: ${met.waterGoal} ml/dia</div>
           </div>
-          <span class="pdf-badge">${new Date().toLocaleDateString("pt-BR")}</span>
+          <span class="pdf-badge">${todayStr}</span>
         </div>
         <div class="pdf-kpi-grid">
           <div class="pdf-kpi"><div class="pdf-kpi-lbl">Peso Atual e Evolução</div><div class="pdf-kpi-val">${Number(p.weight || 0).toFixed(1)} kg</div><div class="pdf-kpi-note">Variação: ${dWeight >= 0 ? "+" + dWeight : dWeight} kg</div></div>
@@ -4269,9 +4738,11 @@
           <div class="pdf-kpi"><div class="pdf-kpi-lbl">Meta e Macros (${mode.toUpperCase()})</div><div class="pdf-kpi-val">${totKcal} kcal</div><div class="pdf-kpi-note">P: ${totP}g • C: ${totC}g • G: ${totF}g</div></div>
           <div class="pdf-kpi"><div class="pdf-kpi-lbl">Volume e Força</div><div class="pdf-kpi-val">${totalTon.toLocaleString("pt-BR")} kg</div><div class="pdf-kpi-note">${hist.length} sessões • Recorde: ${maxTon.toLocaleString("pt-BR")} kg</div></div>
         </div>
-        ${isFullReport ? `<div class="pdf-splits-grid">${allSplitCardsHtml}</div>` : `<div class="pdf-box" style="margin-bottom:12px;"><div class="pdf-box-title">🏋️ ${escapeHtml(activeSplitObj.title || ("Treino " + activeSplitKey))}</div><table class="pdf-table"><thead><tr><th>Exercício</th><th>Séries/Reps</th><th>Carga</th></tr></thead><tbody>${activeSplitRows}</tbody></table></div>`}
-        <div class="pdf-box"><div class="pdf-box-title">🥗 Plano Alimentar Ativo</div><table class="pdf-table"><thead><tr><th>Horário / Refeição</th><th>Alimentos e Quantidades</th><th>Prot</th><th>Carb</th><th>Gord</th><th>Kcal</th></tr></thead><tbody>${mealRows}</tbody></table></div>
-        <div class="pdf-foot"><span>Emanuel Quirino — Todos os direitos reservados.</span><span>Gerado em ${new Date().toLocaleString("pt-BR")}</span></div>
+        <div class="pdf-splits-grid">${allSplitCardsHtml}</div>
+        <div class="pdf-box"><div class="pdf-box-title"><span>🥗 Plano Alimentar (${mode.toUpperCase()})</span><span>Total: ${totKcal} kcal</span></div><table class="pdf-table"><thead><tr><th>Horário / Refeição</th><th>Alimentos e Quantidades</th><th>Prot</th><th>Carb</th><th>Gord</th><th>Kcal</th></tr></thead><tbody>${mealRows}</tbody></table></div>
+        <div class="pdf-box"><div class="pdf-box-title"><span>📈 Evolução de Medidas Antropométricas</span><span>${evals.length} avaliação(ões)</span></div><table class="pdf-table"><thead><tr><th>Data</th><th>Peso</th><th>BF%</th><th>Massa Magra</th><th>Cintura</th><th>Braço</th><th>Coxa</th></tr></thead><tbody>${evalSummaryRows}</tbody></table></div>
+        <div class="pdf-box"><div class="pdf-box-title"><span>🗂️ Últimas Sessões Registradas no Histórico</span><span>Total: ${hist.length} sessão(ões)</span></div><table class="pdf-table"><thead><tr><th>Data</th><th>Ficha</th><th>Divisão</th><th>Tonelagem</th></tr></thead><tbody>${recentHistRows}</tbody></table></div>
+        ${footerHtml}
       `;
     }
 
@@ -4294,7 +4765,7 @@
       if (!requireMasterUnlock()) return;
       syncCurrentStudentIntoVault();
       const updatedVault = loadStudentsVault();
-      triggerDownload(new Blob([JSON.stringify({ action: "push", version: "V50-PTBR", exportedAt: new Date().toISOString(), activeStudentId: updatedVault.activeId, studentsVault: updatedVault.records, state: mergeDeepState(DEFAULT_STATE, state) }, null, 2)], { type: "application/json" }), `EliteCoach-TodosAlunos-Backup-${getLocalDateISO()}.json`);
+      triggerDownload(new Blob([JSON.stringify({ action: "push", version: "V51-PTBR", exportedAt: new Date().toISOString(), activeStudentId: updatedVault.activeId, studentsVault: updatedVault.records, state: mergeDeepState(DEFAULT_STATE, state) }, null, 2)], { type: "application/json" }), `EliteCoach-TodosAlunos-Backup-${getLocalDateISO()}.json`);
       showToast("📦 Backup completo de todos os alunos exportado!");
     }
 
@@ -4431,7 +4902,7 @@
     let deferredInstallPrompt = null;
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js?v=50").then(reg => {
+        navigator.serviceWorker.register("./sw.js?v=51").then(reg => {
           if (reg && reg.update) reg.update();
         }).catch(() => {});
       });
