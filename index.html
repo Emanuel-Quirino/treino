@@ -1135,10 +1135,10 @@
   <div class="toast" id="toastBox"></div>
 
   <script>
-    const STORAGE_KEY = "elitecoach_pro_v45_state";
-    const STUDENTS_VAULT_KEY = "elitecoach_pro_students_v45";
-    const AUTO_SNAPSHOTS_KEY = "elitecoach_pro_sheet_snapshots_v45";
-    const AUDIT_LOG_KEY = "elitecoach_pro_audit_log_v45";
+    const STORAGE_KEY = "elitecoach_pro_v46_state";
+    const STUDENTS_VAULT_KEY = "elitecoach_pro_students_v46";
+    const AUTO_SNAPSHOTS_KEY = "elitecoach_pro_sheet_snapshots_v46";
+    const AUDIT_LOG_KEY = "elitecoach_pro_audit_log_v46";
 
     const DEFAULT_STATE = {
   "activeTab": "dashboard",
@@ -2346,6 +2346,7 @@
       try {
         const legacyKeys = [
           STORAGE_KEY,
+          "elitecoach_pro_v45_state",
           "elitecoach_pro_v44_state",
           "elitecoach_pro_v43_state",
           "elitecoach_pro_v42_state",
@@ -2547,6 +2548,7 @@
       try {
         const vaultKeys = [
           STUDENTS_VAULT_KEY,
+          "elitecoach_pro_students_v45",
           "elitecoach_pro_students_v44",
           "elitecoach_pro_students_v43",
           "elitecoach_pro_students_v42",
@@ -3042,7 +3044,9 @@
 
     function renderAll() {
       document.getElementById("headerAthleteSub").textContent =
-        `${state.profile.name} • ${state.profile.weight} kg (${state.profile.bf}% Gordura) • ${state.profile.goal}`;
+        studentSelectorBlank
+          ? "Periodização, Nutrição e Segurança na Nuvem"
+          : `${state.profile.name} • ${state.profile.weight} kg (${state.profile.bf}% Gordura) • ${state.profile.goal}`;
       renderDashboard();
       renderWorkout();
       renderNutrition();
@@ -3291,8 +3295,9 @@
       if (!otherIds.length) { showToast("Cadastre outro aluno primeiro para duplicar esta divisão.", true); return; }
       const spKey = state.activeSplit || "A";
       const spObj = (state.splits && state.splits[spKey]) || { title: "Treino " + spKey };
-      const availableList = otherIds.map(id => "• " + ((vault.records[id].profile && vault.records[id].profile.name) || id)).join("\\n");
-      const targetName = window.prompt("Duplicar \\"" + spObj.title + "\\" para qual aluno?\\n\\nAlunos disponíveis:\\n" + availableList + "\\n\\nDigite o nome exato do aluno de destino:");
+      const nl = String.fromCharCode(10);
+      const availableList = otherIds.map(id => "• " + ((vault.records[id].profile && vault.records[id].profile.name) || id)).join(nl);
+      const targetName = window.prompt('Duplicar "' + spObj.title + '" para qual aluno?' + nl + nl + 'Alunos disponíveis:' + nl + availableList + nl + nl + 'Digite o nome exato do aluno de destino:');
       if (!targetName) return;
       const destId = otherIds.find(id => {
         const nm = String((vault.records[id].profile && vault.records[id].profile.name) || id).toLowerCase().trim();
@@ -3566,7 +3571,7 @@
       if (!requireMasterUnlock()) return;
       syncCurrentStudentIntoVault();
       const updatedVault = loadStudentsVault();
-      triggerDownload(new Blob([JSON.stringify({ action: "push", version: "V45-PTBR", exportedAt: new Date().toISOString(), activeStudentId: updatedVault.activeId, studentsVault: updatedVault.records, state: mergeDeepState(DEFAULT_STATE, state) }, null, 2)], { type: "application/json" }), `EliteCoach-TodosAlunos-Backup-${getLocalDateISO()}.json`);
+      triggerDownload(new Blob([JSON.stringify({ action: "push", version: "V46-PTBR", exportedAt: new Date().toISOString(), activeStudentId: updatedVault.activeId, studentsVault: updatedVault.records, state: mergeDeepState(DEFAULT_STATE, state) }, null, 2)], { type: "application/json" }), `EliteCoach-TodosAlunos-Backup-${getLocalDateISO()}.json`);
       showToast("📦 Backup completo de todos os alunos exportado!");
     }
 
@@ -3603,7 +3608,8 @@
           rows.push([k, sp.title || "", ex.name || "", ex.muscle || "", (ex.sets || []).length, loadNum, repsNum, calcEpley1RM(loadNum, repsNum)]);
         });
       });
-      const csv = "\uFEFF" + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\\r\\n");
+      const crlf = String.fromCharCode(13, 10);
+      const csv = "\uFEFF" + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(";")).join(crlf);
       triggerDownload(new Blob([csv], { type: "text/csv;charset=utf-8;" }), `EliteCoach-Treinos-${getLocalDateISO()}.csv`);
       showToast("📄 Arquivo CSV (UTF-8) exportado!");
     }
@@ -3701,7 +3707,11 @@
 
     let deferredInstallPrompt = null;
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js?v=46").then(reg => {
+          if (reg && reg.update) reg.update();
+        }).catch(() => {});
+      });
     }
     window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstallPrompt = e; const btn = document.getElementById("btnInstallPwa"); if (btn) btn.style.display = "inline-flex"; });
     window.addEventListener("appinstalled", () => { deferredInstallPrompt = null; const btn = document.getElementById("btnInstallPwa"); if (btn) btn.style.display = "none"; showToast("📲 Aplicativo instalado na tela inicial!"); });
